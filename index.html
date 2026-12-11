@@ -239,7 +239,11 @@ async function ghGet(path){
 async function ghPut(path,text,sha,msg){
   const put=s=>fetch(api(path),{method:'PUT',headers:{...hdr(),'Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64e(text),branch:cfg.branch,...(s?{sha:s}:{})})});
   let r=await put(sha);
-  if(r.status===409||r.status===422){ const cur=await ghGet(path); r=await put(cur.sha); } // someone else saved first: overwrite with ours
+  if(r.status===409||r.status===422){ // someone else saved first (another device or the auto-fill robot)
+    const cur=await ghGet(path);
+    if(path==='games.json'&&Array.isArray(cur.data)){ base=cur.data; rebuild(); text=gamesText(games); } // keep their changes, re-apply ours
+    r=await put(cur.sha);
+  }
   if(!r.ok) throw new Error('GitHub error '+r.status);
   return (await r.json()).content.sha;
 }
@@ -272,6 +276,7 @@ function gapsOf(g){
   else if(g.score!=null&&g.ttb===g.score) out.push('time to beat looks wrong');
   if(g.score==null&&g.platform!=='Switch') out.push('Steam score');
   if(!g.purchased) out.push('purchase date');
+  if(g.dlc) out.push('looks like DLC, not a game');
   return out;
 }
 function rebuild(){
@@ -324,6 +329,11 @@ async function checkTop(){
   }catch(e){}
   checking=false;
 }
+async function refreshRemote(){
+  if(!canEdit()||!loaded||pushing||Object.keys(over).length||document.hidden) return;
+  try{ const g=await ghGet('games.json'); if(g.sha&&g.sha!==gamesSha&&Array.isArray(g.data)&&!Object.keys(over).length){ gamesSha=g.sha; base=g.data; rebuild(); } }catch(e){}
+}
+setInterval(refreshRemote,60000); document.addEventListener('visibilitychange',refreshRemote);
 async function load(){
   try{
     if(canEdit()){
@@ -464,7 +474,7 @@ function render(){
       const miss=new Set(g.gaps), hint=x=>miss.has(x)?' <span class="gap">missing</span>':'';
       h+=`<div class="attn"><div class="attn-card">${card(g,{})}</div>
       <form class="panel attn-form" id="attnForm" data-id="${esc(g.id)}">
-        <p class="note" style="margin:0 0 10px">Game ${rows.length-todo.length+1} of ${rows.length} · missing ${esc(g.gaps.join(', '))}</p>
+        <p class="note" style="margin:0 0 10px">Game ${rows.length-todo.length+1} of ${rows.length} · missing ${esc(g.gaps.join(', '))}${!g.lookup&&(g.score==null||!g.ttb)&&g.platform!=='Switch'?' · auto-fill hasn\'t looked this one up yet':g.lookup?` · auto-fill checked ${esc(fmtDate(g.lookup.date))}`:''}</p>
         <div class="grid">
           <label><span>Platform${hint('platform')}</span><select name="platform"><option value="">(not set)</option>${['PC','Steam Deck','Switch'].map(p=>`<option${g.platform===p?' selected':''}>${p}</option>`).join('')}</select></label>
           <label><span>Steam score${hint('Steam score')}</span><input name="score" inputmode="decimal" value="${esc(g.score??'')}"></label>
@@ -477,7 +487,7 @@ function render(){
   }else if(view==='add'){
     if(v.querySelector('#paste')) return; // keep the add form intact while data refreshes
     h=`<h2 class="view">Add games</h2>
-    <div class="panel"><p class="intro">Copy rows from Steam&#39;s <a href="https://store.steampowered.com/account/licenses/">Licenses and product keys</a> page and paste them here: the purchase date and title are picked up, and soundtracks, demos and games you already have are left out. Plain titles (one per line) or rows from your spreadsheet work too. New games land in Needs attention until their Steam score and time to beat are filled in: ask Claude in the project to fill them in.</p>
+    <div class="panel"><p class="intro">Select all on Steam&#39;s <a href="https://store.steampowered.com/account/licenses/">Licenses and product keys</a> page, copy, and paste it here. The purchase date and title are picked up; shop tags like "Retail (ROW)" are tidied away; soundtracks, packs, demos, ads, drivers, free licences and games you already have are left out. Plain titles (one per line) or rows from your spreadsheet work too. You can paste the whole page, headers and all, one page at a time. A few minutes after you add games, the Steam score and time to beat fill in by themselves (from Steam reviews and HowLongToBeat). Anything it can't find stays in Needs attention.</p>
       <textarea id="paste" aria-label="Games to add" placeholder="11 Dec, 2026&#9;Hades&#9;Steam Store&#10;Celeste&#10;Balatro"></textarea>
       <div class="grid" style="margin-top:12px">
         <label>Platform for these games<select id="pastePlat"><option value="">(not set)</option><option>PC</option><option>Steam Deck</option><option>Switch</option></select></label>
@@ -495,20 +505,43 @@ function render(){
 
 // ---------- paste import ----------
 let pending=[];
+// Steam's "Licenses and product key activations" page: strip shop suffixes and skip non-games
+const LIC_ROW=/^\d{1,2}\s*[A-Za-z]{3,9},?\s*\d{4}\t/;
+const JUNK=/advertising|driver|promotional package|soundtrack|\bost\b|\bdemo\b|playtest|free weekend|dedicated server|\bsdk\b|artbook|art book|season pass|\bdlc\b|\bpack$|bonus content|wallpaper|\bbeta$|\btest server\b|benchmark/i;
+function cleanTitle(t){
+  t=t.replace(/\s+/g,' ').trim();
+  let prev;
+  do{ prev=t;
+    t=t.replace(/\s*\[[^\]]*\]\s*$/,'')                                   // [Digital]
+     .replace(/\s*\(\s*retail\b.*$/i,'')                                  // (Retail (ROW))
+     .replace(/\s*-?\s*\bretail\b.*$/i,'')                                // - Retail (ROW), retail 2025 (Rest of World)
+     .replace(/\s*\((row|eu|na_eu|na|ww|global|europe|rest of world|uk|emea|us|world|steam)\)\s*$/i,'')
+     .replace(/\s*\(v\d+(\.\d+)*\)\s*$/i,'')                              // (V1.0)
+     .replace(/\s*-\s*post launch.*$/i,'')
+     .replace(/\s*-\s*[^-]*\bgrant$/i,'')                                 // - Steam Frame Grant
+     .replace(/\s*-\s*(standard|complete|ultimate|deluxe|definitive|gold|digital|premium|game of the year)\s+edition$/i,'')
+     .replace(/\s+\|\s+.*$/,'')                                           // Keylocker | Turn Based ...
+     .replace(/[\s\-–:]+$/,'').trim();
+  }while(t!==prev);
+  return t;
+}
 function parsePaste(){
   const plat=$('#pastePlat').value, d=$('#pasteDate').value||todayISO();
   const have=new Set(games.map(g=>norm(g.title)));
   const seen=new Set(); const add=[], skip=[], junk=[];
-  for(const line of $('#paste').value.split(/\r?\n/)){
+  const lines=$('#paste').value.split(/\r?\n/);
+  const licence=lines.some(l=>LIC_ROW.test(l));   // a pasted Steam page: only its licence rows count
+  for(const line of lines){
     if(!line.trim()) continue;
+    if(licence&&!LIC_ROW.test(line)) continue;
     const f=line.split('\t').map(s=>s.trim());
     if(/^(game title|date)$/i.test(f[0])) continue;
-    // Steam licences page rows: Date, Item, Acquisition method
-    const steam=f.length>=2&&parseDate(f[0])&&!parseDate(f[1]);
-    const t=(steam?f[1]:f[0]).replace(/\s+/g,' ').trim(); const k=norm(t); if(!t) continue;
-    if(/soundtrack|\bost\b|demo|playtest|free weekend|dedicated server|\bsdk\b|artbook|season pass|\bdlc\b/i.test(t)){junk.push(t);continue}
+    let raw=licence?f[1]:f[0]; if(!raw) continue;
+    if(licence&&/^Remove(?=\S)/.test(raw)){junk.push(raw.replace(/^Remove/,'')+' (free licence)');continue}
+    if(JUNK.test(raw)){junk.push(raw);continue}
+    const t=licence?cleanTitle(raw):raw.replace(/\s+/g,' ').trim(); const k=norm(t); if(!t) continue;
     if(have.has(k)||seen.has(k)){skip.push(t);continue} seen.add(k);
-    const g=steam?{title:t,purchased:parseDate(f[0]),score:null,ttb:null,platform:plat||null,completed:null}
+    const g=licence?{title:t,purchased:parseDate(f[0]),score:null,ttb:null,platform:plat||null,completed:null}
       :{title:t,purchased:f.length>1?parseDate(f[1]):d,score:num(f[2]),ttb:num(f[3]),platform:f[4]||plat||null,completed:parseDate(f[5])};
     add.push(g);
   }

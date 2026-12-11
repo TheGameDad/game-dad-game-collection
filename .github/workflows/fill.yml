@@ -1,0 +1,28 @@
+name: Fill game details
+
+on:
+  push:
+    branches: [main]
+    paths: [games.json]
+  schedule:
+    - cron: "17 */6 * * *"   # keep working through big batches
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fill-game-details
+  cancel-in-progress: false
+
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install howlongtobeatpy
+      - run: python .github/scripts/fill.py
