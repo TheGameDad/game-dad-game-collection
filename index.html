@@ -300,14 +300,15 @@ a.tile:hover{background:var(--glass)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* now playing */
 .hero .hb{width:100%}
-.nowbar{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:block;width:100%;height:30px;margin-top:16px;border-radius:15px;background:rgb(255 255 255/.18);overflow:hidden;color:#fff}
+.nowbar{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;z-index:2;left:0;right:0;bottom:0;display:block;height:22px;background:rgb(0 0 0/.45);overflow:hidden;color:#fff}
+.hero.now .hb{padding-bottom:calc(clamp(22px,3vw,40px) + 10px)}
 .nowbar:hover .nbt svg{opacity:1}
-.nowbar:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.nbfill{position:absolute;inset:0 auto 0 0;width:var(--p);min-width:30px;border-radius:15px;background:#2f9e4f}
-.nbt{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;height:100%;padding:0 14px;font-size:13px;font-weight:600;text-shadow:0 1px 2px rgb(0 0 0/.45)}
-.nbt b{font-size:14px}
+.nowbar:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.nbfill{position:absolute;inset:0 auto 0 0;width:var(--p);background:#2f9e4f}
+.nbt{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;height:100%;padding:0 clamp(22px,3vw,40px);font-size:12px;font-weight:600;text-shadow:0 1px 2px rgb(0 0 0/.45)}
+.nbt b{font-size:12px}
 .nbt>span:last-child{display:inline-flex;align-items:center;gap:6px;font-weight:500}
-.nbt svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;opacity:.7}
+.nbt svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;opacity:.7}
 #hrsDlg form{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
 /* finished page */
 .yjump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
@@ -447,7 +448,7 @@ body.ro .beatmini{display:none}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 00:20</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 00:25</span></p>
   </div>
 </aside>
 <div class="content">
@@ -832,12 +833,12 @@ function heroCard(g,fromQueue,isNow){
   const yrs=g.purchased?(new Date()-new Date(g.purchased))/(365.25*864e5):null;
   const owned=yrs==null?'':yrs>=1?`${fmtN(Math.round(yrs*10)/10)} years`:`${Math.max(1,Math.round(yrs*12))} months`;
   const crown='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5l4.6 4 4.4-6.5 4.4 6.5 4.6-4-1.8 10.5H4.8zM4.8 19.5h14.4V21H4.8z"/></svg>';
-  return `<article class="hero" style="--h:${hue(g.title)}">${src?`<img class="bg${wide?'':' port'}" src="${esc(src)}" alt="" ${wide&&cover?`onerror="this.onerror=function(){this.remove()};this.classList.add('port');this.src='${esc(cover)}'"`:`onerror="this.remove()"`}>`:''}
+  return `<article class="hero${isNow?' now':''}" style="--h:${hue(g.title)}">${src?`<img class="bg${wide?'':' port'}" src="${esc(src)}" alt="" ${wide&&cover?`onerror="this.onerror=function(){this.remove()};this.classList.add('port');this.src='${esc(cover)}'"`:`onerror="this.remove()"`}>`:''}
   <div class="hb"><span class="kick">${crown.replace('<svg','<svg width="14" height="14" fill="currentColor"')}${isNow?'Now playing':fromQueue?'Up next · first in your queue':'Top of your unbeaten list'}</span>
   <h3>${esc(g.title)}</h3>
   <div class="hmeta">${g.score!=null?`<span class="sc">★ ${g.scoreSrc==='metacritic'?g.score.toFixed(0)+' Metacritic':g.score.toFixed(1)+' on Steam'}</span>`:''}${g.ttb?`<span>${esc(fmtN(g.ttb))} hours to beat</span>`:''}${g.platform?`<span class="tag">${esc(g.platform)}</span>`:''}</div>
   ${isNow?'':owned?`<p>In your library for ${owned}, since ${esc(fmtDate(g.purchased))}.${fromQueue?' Beat it and a random game from your Backlog list takes its place.':''}</p>`:fromQueue?'<p>Beat it and a random game from your Backlog list takes its place.</p>':''}
-  <div class="hbtns"><button class="btn primary" type="button" data-beat="${esc(g.id)}" data-from="${queue.includes(g.id)?'queue':''}">${crown}I've beaten this</button><button class="btn ghost" type="button" data-edit="${esc(g.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-1 4h2v2h-2zm0 4h2v6h-2z"/></svg>Details</button>${isNow?'':`<button class="btn ghost" type="button" data-nowset="${esc(g.id)}">Start playing</button>`}</div>${isNow?nowBar(g):''}</div></article>`;
+  <div class="hbtns"><button class="btn primary" type="button" data-beat="${esc(g.id)}" data-from="${queue.includes(g.id)?'queue':''}">${crown}I've beaten this</button><button class="btn ghost" type="button" data-edit="${esc(g.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-1 4h2v2h-2zm0 4h2v6h-2z"/></svg>Details</button>${isNow?'':`<button class="btn ghost" type="button" data-nowset="${esc(g.id)}">Start playing</button>`}</div></div>${isNow?nowBar(g):''}</article>`;
 }
 function homeView(all,fin,back,gapN){
   const Y=new Date().getFullYear(), ty=yearStats(fin,Y), ly=yearStats(fin,Y-1);
