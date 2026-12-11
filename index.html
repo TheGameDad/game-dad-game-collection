@@ -294,6 +294,36 @@ a.tile:hover{background:var(--glass)}
 .side-foot .note{font-size:12px;opacity:.85}
 .side-foot .copy{margin-top:2px}
 @media(max-width:800px){.flinks{flex-direction:row;flex-wrap:wrap;gap:10px 18px}}
+/* unbeaten page + news ticker */
+.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:6px 0 18px}
+.phead .intro{margin:0}
+.ticker{display:flex;align-items:stretch;margin:0 0 6px;border:1px solid var(--line);border-radius:14px;background:var(--glass);backdrop-filter:blur(14px);overflow:hidden;min-height:48px}
+.tlabel{display:flex;align-items:center;padding:0 16px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;background:light-dark(#17130f,#fff);color:light-dark(#fff,#111);white-space:nowrap}
+.tview{flex:1;overflow:hidden;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.ttrack{display:flex;align-items:center;gap:22px;width:max-content;padding-left:22px;animation:tick var(--tdur,60s) linear infinite}
+.tcopy{display:contents}.ttrack>*,.tcopy>*{flex:none}
+.ticker:hover .ttrack,.ticker:focus-within .ttrack{animation-play-state:paused}
+@keyframes tick{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.ttrack{animation:none}.tview{overflow-x:auto}.tcopy{display:none}}
+.tdot{color:var(--muted);opacity:.6}
+.news{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:14px}
+.news svg{width:16px;height:16px;flex:none;fill:currentColor}
+.news time{font-size:12px;font-weight:600;opacity:.7;padding:1px 7px;border-radius:8px;background:var(--glass-hi);color:var(--ink)}
+.news b{font-weight:700;color:inherit}
+.news.up{color:light-dark(#1f8a3c,#5ad17a)}.news.down{color:light-dark(#c0392b,#ff6b5e)}.news.won{color:light-dark(#a87c06,#f5c542)}
+.news>span{color:inherit}
+.changes{margin-top:34px}.changes ul{list-style:none;padding:0}.changes li{padding:8px 0;border-bottom:1px solid var(--line)}.changes li:last-child{border-bottom:0}
+.changes .news{white-space:normal}
+.movers .news{white-space:normal}
+.cutoff{margin:40px 0 4px;color:var(--warn);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.cutoff::before,.cutoff::after{border-top:1px solid;opacity:.5}
+.cutoff span{padding:6px 14px;border:1px solid;border-radius:20px}
+.pills{gap:8px;padding:4px 0 10px}
+.pill{background:var(--glass);border-color:var(--line);font-weight:600;color:var(--ink);opacity:.85}
+.pill:hover{opacity:1}
+.pill[aria-pressed=true]{background:light-dark(#17130f,#fff);color:light-dark(#fff,#111);border-color:transparent;opacity:1}
+.rank{min-width:30px;padding:3px 9px;font-size:14px;font-weight:800;background:rgb(0 0 0/.6);box-shadow:inset 0 0 0 1px rgb(255 255 255/.15)}
+@media(max-width:600px){.tlabel{padding:0 10px;font-size:11px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent.replace(/[▲▼]/g,'').trim()||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -327,7 +357,7 @@ a.tile:hover{background:var(--glass)}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 11 Dec, 21:40</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 11 Dec, 22:10</span></p>
   </div>
 </aside>
 <div class="content">
@@ -655,6 +685,27 @@ function pickPool(back){
   let pool=pick.from==='queue'?queue.map(id=>games.find(g=>g.id===id)).filter(g=>g&&!g.completed):pick.from==='top'?back.filter(g=>top.has(g.id)):back;
   return pool.filter(g=>max>=1e9||(g.ttb&&g.ttb<=max));
 }
+// ---------- top 100 news ticker ----------
+const UP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l7 9h-4.5v5h-5v-5H5z"/></svg>';
+const DOWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19l-7-9h4.5V5h5v5H19z"/></svg>';
+const CROWN_I='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5l4.6 4 4.4-6.5 4.4 6.5 4.6-4-1.8 10.5H4.8zM4.8 19.5h14.4V21H4.8z"/></svg>';
+const shortDate=iso=>{if(!iso)return '';const[,m,d]=iso.split('-');return (+d)+' '+MN[+m-1]};
+function newsItem(e,long){
+  const when=`<time datetime="${esc(e.date||'')}">${esc(shortDate(e.date))}</time>`;
+  if(e.kind==='in') return `<span class="news up">${UP}<span><b>${esc(e.title)}</b> entered at #${esc(e.nowRank)}</span>${when}</span>`;
+  if(e.kind==='beaten') return `<span class="news won">${CROWN_I}<span><b>${esc(e.title)}</b> left: you beat it${long?` (was #${esc(e.wasRank)})`:''}</span>${when}</span>`;
+  const why=e.kind==='removed'?'removed':'dropped out';
+  return `<span class="news down">${DOWN}<span><b>${esc(e.title)}</b> ${why} (was #${esc(e.wasRank)}${long&&e.nowRank?`, now #${esc(e.nowRank)}`:''})${long&&e.by&&e.by.length?` · pushed out by ${esc(e.by.join(', '))}`:''}</span>${when}</span>`;
+}
+function ticker(){
+  const items=topLog.slice(0,20); if(!items.length) return '';
+  const run=items.map(e=>newsItem(e)).join('<span class="tdot" aria-hidden="true">•</span>');
+  return `<section class="ticker" aria-label="Latest top 100 changes"><span class="tlabel">Top 100</span><div class="tview"><div class="ttrack" style="--tdur:${Math.max(30,items.length*5)}s">${run}<span class="tdot" aria-hidden="true">•</span><span aria-hidden="true" class="tcopy">${run}</span><span class="tdot" aria-hidden="true">•</span></div></div></section>`;
+}
+function changesList(){
+  if(!topLog.length) return '';
+  return `<details class="panel changes"><summary>All top 100 changes (${topLog.length})</summary><ul>${topLog.slice(0,60).map(e=>`<li>${newsItem(e,1)}</li>`).join('')}</ul></details>`;
+}
 const CHEV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const rowh=(title,href,small)=>`<h3 class="rowh">${href?`<a href="${href}">${title}${CHEV}</a>`:title}${small?`<small>${small}</small>`:''}</h3>`;
 const rowscroll=(rows,o={})=>`<div class="rowscroll">${rows.map(g=>card(g,o)).join('')}</div>`;
@@ -688,7 +739,7 @@ function homeView(all,fin,back,gapN){
   const bars=MN.map((m,i)=>`<div class="mcol"><div class="mbars"><span class="bar last" style="height:${ly.months[i]/mx*100}%" title="${m} ${Y-1}: ${ly.months[i]} game${ly.months[i]===1?'':'s'}"></span><span class="bar this" style="height:${ty.months[i]/mx*100}%" title="${m} ${Y}: ${ty.months[i]} game${ty.months[i]===1?'':'s'}"></span></div><span class="mlab">${m}</span></div>`).join('');
   // pick for me
   const pool=pickPool(back); let pg=pick.id&&pool.find(g=>g.id===pick.id);
-  const movers=topLog.slice(0,5).map(e=>`<li>${e.kind==='in'?`▲ <b>${esc(e.title)}</b> entered at #${esc(e.nowRank)}`:e.kind==='beaten'?`👑 <b>${esc(e.title)}</b> beaten, left from #${esc(e.wasRank)}`:e.kind==='removed'?`✕ <b>${esc(e.title)}</b> removed (was #${esc(e.wasRank)})`:`▼ <b>${esc(e.title)}</b> dropped out (was #${esc(e.wasRank)})`}</li>`).join('');
+  const movers=topLog.slice(0,5).map(e=>`<li>${newsItem(e)}</li>`).join('');
   // fun facts
   const withH=fin.filter(g=>playedH(g)>0);
   const longest=withH.reduce((a,g)=>!a||playedH(g)>playedH(a)?g:a,null), quickest=withH.reduce((a,g)=>!a||playedH(g)<playedH(a)?g:a,null);
@@ -754,17 +805,15 @@ function render(){
     const r=ranked(), rank=new Map(r.map((g,i)=>[g.id,i+1]));
         const rows=filtered(r), inTop=rows.filter(g=>rank.get(g.id)<=100), rest=rows.filter(g=>rank.get(g.id)>100);
     const unscored=filtered(back.filter(g=>g.score==null));
-    const log=topLog.slice(0,8).map(e=>`<li>${e.kind==='beaten'?`<b>${esc(e.title)}</b> left the top 100 because you beat it (was #${esc(e.wasRank)})`
-        :e.kind==='removed'?`<b>${esc(e.title)}</b> left the top 100 because it was removed (was #${esc(e.wasRank)})`
-        :e.kind==='out'?`<b>${esc(e.title)}</b> dropped out of the top 100 (was #${esc(e.wasRank)}${e.nowRank?`, now #${esc(e.nowRank)}`:''})${e.by&&e.by.length?` · pushed out by ${esc(e.by.join(', '))}`:''}`
-        :`<b>${esc(e.title)}</b> entered the top 100 at #${esc(e.nowRank)}`} <span class="note">${esc(fmtDate(e.date))}</span></li>`).join('');
-    h=`<h2 class="view">Unbeaten games</h2><p class="intro">${back.length} games still to beat, ranked by Steam score. Your top 100 sits above the line.</p>`+
-      (log?`<details class="panel changes"${topLog.some(e=>e.date===todayISO())?' open':''}><summary>Top 100 changes (${topLog.length})</summary><ul>${log}</ul></details>`:'')+
-      (inTop.length?grid(inTop,{rank}):'')+
+    const qv=$('#q').value.trim();
+    h=`<header class="phead"><div><h2 class="view">${qv?`Unbeaten games matching “${esc(qv)}”`:'Unbeaten games'}</h2><p class="intro">${back.length} games still to beat, ranked by score. Your top 100 sits above the line.</p></div></header>`+
+      ticker()+
+      (inTop.length?rowh('Your top 100',null,`${inTop.length} game${inTop.length===1?'':'s'}${isFiltered()?' matching':''}`)+grid(inTop,{rank}):'')+
       `<div class="cutoff" role="separator"><span>Top 100 cut-off</span></div>`+
-      (rest.length?grid(rest,{rank}):'')+
-      (unscored.length?`<h3 class="year">No Steam score yet<small>${unscored.length} game${unscored.length>1?'s':''}</small></h3>`+grid(unscored):'')+
-      (!rows.length&&!unscored.length?empty(isFiltered()?'No games match your search.':'Nothing left to beat. Impressive.'):'');
+      (rest.length?rowh('The rest of your backlog',null,`${rest.length} games, still ranked`)+grid(rest,{rank}):'')+
+      (unscored.length?rowh('No score yet',null,`${unscored.length} game${unscored.length>1?'s':''}`)+grid(unscored):'')+
+      (!rows.length&&!unscored.length?empty(isFiltered()?'No games match your search.':'Nothing left to beat. Impressive.'):'')+
+      changesList();
   }else if(view==='all'){
     const rows=S(filtered(all));
     const qv=$('#q').value.trim(); h=`<h2 class="view">${qv?`Results for “${esc(qv)}”`:'All'}</h2><p class="intro">${rows.length} of ${all.length} games${qv?' match your search':''}.</p>`+(rows.length?grid(rows):empty('No games match.'));
