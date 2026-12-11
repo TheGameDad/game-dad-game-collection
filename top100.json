@@ -33,7 +33,6 @@
   "32",
   "33",
   "35",
-  "37",
   "umxj4b36r3alh",
   "38",
   "39",
@@ -60,7 +59,6 @@
   "62",
   "umxj41emj8qoo",
   "63",
-  "umxj41emjmyw7",
   "64",
   "65",
   "66",
@@ -91,7 +89,6 @@
   "93",
   "95",
   "96",
-  "98",
   "99",
   "100",
   "101",
@@ -99,8 +96,11 @@
   "102",
   "umxj4b36r82tw",
   "umxj4b36rnhr9",
-  "umxj41emjw105",
-  "103"
+  "103",
+  "104",
+  "106",
+  "108",
+  "109"
  ],
  "titles": {
   "1": "Stardew Valley",
@@ -129,7 +129,6 @@
   "32": "Devil May Cry 5",
   "33": "Dorfromantik",
   "35": "Post Void",
-  "37": "Dying Light",
   "38": "Enter the Gungeon",
   "39": "Titanfall 2",
   "40": "SOMA",
@@ -180,12 +179,15 @@
   "93": "Supraland",
   "95": "Journey",
   "96": "Guardians of the Galaxy",
-  "98": "Carrion",
   "99": "ISLANDERS",
   "100": "Cassette Beasts",
   "101": "Symphony of War: The Nephilim Saga",
   "102": "The Stanley Parable: Ultra Deluxe",
   "103": "In Sound Mind",
+  "104": "Fallout",
+  "106": "Cocoon",
+  "108": "Descenders",
+  "109": "Disco Elysium",
   "umxj41emj5627": "Half-Life: Alyx",
   "umxj41emj1zar": "Chants of Sennaar",
   "umxj4b36rhetf": "Balatro",
@@ -195,17 +197,107 @@
   "umxj4b36r3alh": "Lil Gator Game",
   "umxj697r5834r": "Metroid Prime Remastered",
   "umxj41emj8qoo": "Until Then",
-  "umxj41emjmyw7": "Bills Must Be Paid",
   "umxj41emjvi0v": "SONIC X SHADOW GENERATIONS",
   "umxj41emjb1zx": "Squeakross: Home Squeak Home",
   "umxj41emjt8q8": "Star★Vaders",
   "umxj4b36r3gsa": "Nine Sols",
   "umxj4b36r82tw": "Like a Dragon Gaiden: The Man Who Erased His Name",
-  "umxj4b36rnhr9": "Against the Storm",
-  "umxj41emjw105": "Librarian: Tidy Up the Arcane Library!"
+  "umxj4b36rnhr9": "Against the Storm"
  },
- "updated": "2026-12-11T16:23:45.741Z",
+ "updated": "2026-12-11T16:25:04.891Z",
  "log": [
+  {
+   "kind": "in",
+   "id": "109",
+   "title": "Disco Elysium",
+   "date": "2026-12-11",
+   "at": "2026-12-11T16:25:04.891Z",
+   "nowRank": 100,
+   "wasRank": null
+  },
+  {
+   "kind": "in",
+   "id": "108",
+   "title": "Descenders",
+   "date": "2026-12-11",
+   "at": "2026-12-11T16:25:04.891Z",
+   "nowRank": 99,
+   "wasRank": null
+  },
+  {
+   "kind": "in",
+   "id": "106",
+   "title": "Cocoon",
+   "date": "2026-12-11",
+   "at": "2026-12-11T16:25:04.891Z",
+   "nowRank": 98,
+   "wasRank": null
+  },
+  {
+   "kind": "in",
+   "id": "104",
+   "title": "Fallout",
+   "date": "2026-12-11",
+   "at": "2026-12-11T16:25:04.891Z",
+   "nowRank": 97,
+   "wasRank": null
+  },
+  {
+   "kind": "beaten",
+   "id": "umxj41emjw105",
+   "title": "Librarian: Tidy Up the Arcane Library!",
+   "date": "2026-12-11",
+   "at": "2026-12-11T16:25:04.891Z",
+   "wasRank": 99,
+   "nowRank": null,
+   "by": [
+    "Fallout",
+    "Cocoon",
+    "Descenders"
+   ]
+  },
+  {
+   "kind": "beaten",
+   "id": "98",
+   "title": "Carrion",
+   "date": "2026-12-11",
+   "at": "2026-12-11T16:25:04.891Z",
+   "wasRank": 91,
+   "nowRank": null,
+   "by": [
+    "Fallout",
+    "Cocoon",
+    "Descenders"
+   ]
+  },
+  {
+   "kind": "beaten",
+   "id": "umxj41emjmyw7",
+   "title": "Bills Must Be Paid",
+   "date": "2026-12-11",
+   "at": "2026-12-11T16:25:04.891Z",
+   "wasRank": 60,
+   "nowRank": null,
+   "by": [
+    "Fallout",
+    "Cocoon",
+    "Descenders"
+   ]
+  },
+  {
+   "kind": "beaten",
+   "id": "37",
+   "title": "Dying Light",
+   "date": "2026-12-11",
+   "at": "2026-12-11T16:25:04.891Z",
+   "wasRank": 33,
+   "nowRank": null,
+   "by": [
+    "Fallout",
+    "Cocoon",
+    "Descenders"
+   ]
+  },
   {
    "kind": "in",
    "id": "103",
