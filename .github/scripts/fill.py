@@ -184,6 +184,15 @@ def main():
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "selftest":
+        for u in ["https://store.steampowered.com/appreviews/413150?json=1&language=all&purchase_type=all&num_per_page=0",
+                  "https://store.steampowered.com/appreviews/413150?json=1&language=all&purchase_type=all&num_per_page=1&filter=all",
+                  "https://store.steampowered.com/appreviews/413150?json=1"]:
+            try:
+                req = urllib.request.Request(u, headers=UA)
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    print("RAW", r.status, r.geturl(), r.read(300))
+            except Exception as e:
+                print("RAW ERR", u, e)
         for t in ["Stardew Valley", "Trepang2", "Sea of Stars: Sunset Edition", "Dead Cells: The Bad Seed"]:
             hit = steam_find(t)
             aid = hit and hit["id"]
