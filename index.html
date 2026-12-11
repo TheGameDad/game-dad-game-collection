@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Dad Game Collection</title>
+<meta name="claude:search" content="A personal game library tracker in a plain wireframe style. Browse a top 100 by Steam score, an up-next backlog, finished games grouped by year and a Switch shelf, search and sort any column, edit games, and paste a list of titles to add many at once. A needs-attention view lists games with missing details.">
+<script src="config.js"></script>
+<style>
+/* VOICE: plain functional wireframe, ready to be restyled later.
+   IDEA: a library ledger with shelves (tabs) and one table per shelf.
+   PICTURE: the working table itself.
+   COLOUR and TYPE: neutral greys, one accent, system font. All in variables.
+   LAYOUT: header with tabs, toolbar, table; dialogs for edit and add. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#141414);--panel:light-dark(#f4f4f4,#1e1e1e);--line:light-dark(#d9d9d9,#333);
+  --ink:light-dark(#151515,#ececec);--muted:light-dark(#666,#9a9a9a);--accent:light-dark(#1d4ed8,#7aa2ff);
+  --warn:light-dark(#b45309,#f0a54a);--gold:#f5c542;--ok:light-dark(#15803d,#6fd08c);--radius:6px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,12px)}
+header.site{border-bottom:1px solid var(--line);padding-top:16px}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;justify-content:space-between}
+.brand h1{margin:0;font-size:28px;line-height:1.1}
+.stats{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--muted);font-size:14px}
+.stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;margin-top:12px}
+nav.tabs a{flex:none;padding:10px 14px;text-decoration:none;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--accent);font-weight:600}
+.badge{display:inline-block;min-width:22px;padding:0 6px;margin-left:4px;border-radius:11px;background:var(--warn);color:#fff;font-size:12px;text-align:center;font-weight:600}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0}
+.toolbar input[type=search]{flex:1 1 260px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);font-size:16px}
+.toolbar select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.small{min-height:34px;padding:0 10px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.intro{color:var(--muted);margin:0 0 4px;font-size:15px}
+h2.view{font-size:22px;margin:18px 0 4px}
+h3.year{font-size:18px;margin:26px 0 6px;display:flex;gap:10px;align-items:baseline}
+h3.year small{color:var(--muted);font-weight:400;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap}
+th button{all:unset;cursor:pointer}th button:focus-visible{outline:2px solid var(--accent)}
+th[aria-sort] button::after{content:" ▲";font-size:10px}th[aria-sort=descending] button::after{content:" ▼"}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.d{white-space:nowrap}
+td.t button{all:unset;cursor:pointer;color:var(--ink)}td.t button:hover{text-decoration:underline}
+.done{color:var(--ok);font-size:13px;margin-left:6px;white-space:nowrap}
+.gap{color:var(--warn);font-size:13px}
+.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius);margin:12px 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+label input,label select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);font-size:16px;color:var(--ink)}
+textarea{width:100%;min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.note{font-size:13px;color:var(--muted)}
+.fixes{display:flex;flex-wrap:wrap;gap:6px}
+dialog{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);color:var(--ink);width:min(640px,94vw);padding:20px}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+dialog h2{margin:0 0 12px;font-size:20px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:var(--radius);font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+/* card grid */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 16px;margin:10px 0 8px}
+.card{position:relative;display:flex;flex-direction:column;gap:8px}
+.cover{all:unset;box-sizing:border-box;position:relative;display:grid;place-items:center;aspect-ratio:3/4;width:100%;border-radius:var(--radius);cursor:pointer;overflow:hidden;
+  background:linear-gradient(150deg,hsl(var(--h) 42% 58%),hsl(calc(var(--h) + 40) 46% 32%));color:#fff;box-shadow:0 1px 2px rgb(0 0 0/.15);transition:transform .15s}
+.cover:hover{transform:translateY(-3px)}
+.cover:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ini{font-size:clamp(28px,5vw,40px);font-weight:700;opacity:.9;text-shadow:0 2px 6px rgb(0 0 0/.25)}
+.rank{position:absolute;top:8px;left:8px;min-width:28px;padding:2px 7px;border-radius:14px;background:rgb(0 0 0/.55);font-size:13px;font-weight:700;text-align:center}
+.info h3{margin:0;font-size:15px;line-height:1.25;font-weight:600;overflow-wrap:anywhere}
+.meta{margin:2px 0 0;display:flex;flex-wrap:wrap;gap:2px 10px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.meta span{white-space:nowrap}
+.card .gap{margin:4px 0}
+.card .fixes{margin-top:6px}
+/* finished: gold frame plus a rubber stamp */
+.card.done .cover{box-shadow:0 0 0 3px var(--gold),0 4px 14px rgb(0 0 0/.2)}
+.card.done .ini{opacity:.3}
+.card.done .cover::after{content:"";position:absolute;inset:0;background:rgb(0 0 0/.28)}
+.stamp{position:absolute;z-index:1;display:flex;flex-direction:column;align-items:center;padding:6px 12px 4px;border:3px double var(--gold);border-radius:6px;color:var(--gold);
+  background:rgb(0 0 0/.35);transform:rotate(-14deg);font-weight:800;font-size:clamp(16px,2.6vw,20px);line-height:1;text-transform:uppercase}
+.stamp small{font-size:11px;font-weight:600;margin-top:3px;text-transform:none}
+.card.cheer .stamp{animation:thump .55s cubic-bezier(.2,1.6,.4,1) both}
+.card.cheer .cover{animation:shake .5s .25s}
+@keyframes thump{from{transform:rotate(-14deg) scale(3);opacity:0}to{transform:rotate(-14deg) scale(1);opacity:1}}
+@keyframes shake{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){.card.cheer .stamp,.card.cheer .cover{animation:none}.cover{transition:none}}
+.cutoff{display:flex;align-items:center;gap:12px;margin:26px 0 18px;color:var(--warn);font-weight:700;font-size:14px}
+.cutoff::before,.cutoff::after{content:"";flex:1;border-top:3px dashed var(--warn)}
+.changes summary{cursor:pointer;font-weight:600;min-height:28px}
+.changes ul{margin:8px 0 0;padding-left:20px;font-size:14px}.changes li{margin:4px 0}
+body.ro a[href="#add"],body.ro #newBtn,body.ro [data-new],body.ro .fixes{display:none}
+body.ro .cover{cursor:default}
+footer{color:var(--muted);font-size:13px;padding:30px 0 40px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent.replace(/[▲▼]/g,'').trim()||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <div class="brand"><h1>Game Dad Game Collection</h1><div class="stats" id="stats">Loading your library…</div></div>
+  <nav class="tabs" id="tabs" aria-label="Sections">
+    <a href="#all">All</a>
+    <a href="#up-next">Up next</a>
+    <a href="#finished">Finished</a>
+    <a href="#switch">Switch</a>
+    <a href="#attention">Needs attention <span class="badge" id="gapBadge" hidden>0</span></a>
+    <a href="#add">Add games</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <div class="toolbar" id="toolbar">
+    <input type="search" id="q" placeholder="Search titles" aria-label="Search titles" autocomplete="off">
+    <select id="plat" aria-label="Platform filter"><option value="">All platforms</option><option>PC</option><option>Steam Deck</option><option>Switch</option><option value="-">No platform set</option></select>
+    <select id="sort" aria-label="Sort by"><option value="score-d">Best score first</option><option value="score-a">Lowest score first</option><option value="title-a">Title A to Z</option><option value="ttb-a">Shortest first</option><option value="ttb-d">Longest first</option><option value="purchased-d">Recently bought</option><option value="completed-d">Recently finished</option></select>
+    <button class="btn" id="newBtn" type="button">+ New game</button>
+  </div>
+  <div id="view"></div>
+</main>
+
+<footer class="wrap">
+  <span id="storeNote">Loading…</span>
+  <div class="row"><button class="btn small" id="ghBtn" type="button">Connect GitHub to edit</button><button class="btn small" id="copyTsv" type="button">Copy all as spreadsheet rows</button><button class="btn small" id="copyJson" type="button">Copy all as JSON</button></div>
+</footer>
+
+<dialog id="dlg"><form id="editForm" method="dialog">
+  <h2 id="dlgTitle">Edit game</h2>
+  <div class="grid">
+    <label style="grid-column:1/-1">Title<input name="title" required></label>
+    <label>Platform<select name="platform"><option value="">(not set)</option><option>PC</option><option>Steam Deck</option><option>Switch</option></select></label>
+    <label>Steam score<input name="score" inputmode="decimal" placeholder="e.g. 92.5"></label>
+    <label>Time to beat (hours)<input name="ttb" inputmode="decimal" placeholder="e.g. 12"></label>
+    <label>Date purchased<input name="purchased" type="date"></label>
+    <label>Date completed<input name="completed" type="date"></label>
+  </div>
+  <div class="row">
+    <button class="btn primary" value="save" type="submit">Save</button>
+    <button class="btn" type="button" id="finishToday">Finished today</button>
+    <button class="btn" type="button" id="fetchOne" disabled title="Coming later">Auto-fill from Steam (soon)</button>
+    <button class="btn" type="button" id="cancelEdit">Cancel</button>
+    <button class="btn" type="button" id="delGame" style="margin-left:auto">Remove</button>
+  </div>
+  <p class="note" id="dlgNote"></p>
+</form></dialog>
+<dialog id="ghDlg"><form id="ghForm" method="dialog">
+  <h2>Connect GitHub</h2>
+  <p class="note">Your token is kept in this browser only and is never put in the repo. Use a fine-grained token limited to this one repository, with Contents set to Read and write.</p>
+  <div class="grid">
+    <label>GitHub username<input name="owner" autocomplete="off" required></label>
+    <label>Repository name<input name="repo" autocomplete="off" required></label>
+    <label>Branch<input name="branch" autocomplete="off" value="main"></label>
+    <label style="grid-column:1/-1">Personal access token<input name="token" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+  </div>
+  <div class="row"><button class="btn primary" type="submit">Test and save</button><button class="btn" type="button" id="ghCancel">Cancel</button><button class="btn" type="button" id="ghForget" style="margin-left:auto">Forget token</button></div>
+  <p class="note" id="ghNote" role="status"></p>
+</form></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const pad=n=>String(n).padStart(2,'0');
+const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+// Accepts "28 Jan, 2022", "Jan 29, 2019", "1Oct 2022", "28th June 2024", "2024-06-28"
+function parseDate(s){
+  s=String(s||'').trim(); if(!s) return null;
+  let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/); if(m) return m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);
+  m=s.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})$/); if(m) return m[3]+'-'+pad(+m[2])+'-'+pad(+m[1]); // UK style d/m/y
+  const toks=s.match(/[A-Za-z]+|\d+/g)||[]; const nums=toks.filter(t=>/^\d+$/.test(t)).map(Number);
+  const mon=toks.map(t=>MON.indexOf(t.slice(0,3).toLowerCase())).find(i=>i>=0);
+  if(mon==null||mon<0||nums.length<2) return null;
+  const y=nums.find(n=>n>31), d=nums.find(n=>n<=31); if(!y||!d) return null;
+  return y+'-'+pad(mon+1)+'-'+pad(d);
+}
+const fmtDate=iso=>{if(!iso)return '';const[y,m,d]=iso.split('-');return (+d)+' '+MN[+m-1]+' '+y};
+const toDate=iso=>{const[y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d)};
+function timePassed(a,b){
+  if(!a||!b) return ''; const A=toDate(a),B=toDate(b); if(B<A) return '';
+  let months=(B.getFullYear()-A.getFullYear())*12+B.getMonth()-A.getMonth(); if(B.getDate()<A.getDate()) months--;
+  if(months<1){const d=Math.round((B-A)/864e5);return d+(d===1?' day':' days')}
+  const y=Math.floor(months/12),mo=months%12;
+  return [y?y+(y>1?' years':' year'):'',mo?mo+(mo>1?' months':' month'):''].filter(Boolean).join(' ');
+}
+const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
+const fmtN=(v,dp)=>v==null?'':(dp?v.toFixed(dp):String(v));
+
+// ---------- data ----------
+// ---------- storage: GitHub repo ----------
+// games.json and top100.json live in the repo. Visitors read the published files.
+// With a token (saved only in this browser) edits are committed straight to the repo.
+const CFG_LS='gp.github.v1', PEND_LS='gp.pending.v1';
+let cfg={...(window.GP_CONFIG||{})};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem(CFG_LS)||'{}'))}catch(e){}
+cfg.branch=cfg.branch||'main';
+let base=[], over={}, games=[], gamesSha=null, topFile=null, topSha=null;
+try{over=JSON.parse(localStorage.getItem(PEND_LS)||'{}')}catch(e){over={}}
+const canEdit=()=>!!(cfg.token&&cfg.owner&&cfg.repo);
+const b64e=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=0x8000)r+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(r)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const api=p=>`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${p}`;
+const hdr=()=>({'Authorization':'Bearer '+cfg.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
+async function ghGet(path){
+  const r=await fetch(api(path)+'?ref='+encodeURIComponent(cfg.branch)+'&t='+Date.now(),{headers:hdr(),cache:'no-store'});
+  if(r.status===404) return {sha:null,data:null};
+  if(!r.ok) throw new Error(r.status===401?'The token was refused (401)':r.status===403?'The token lacks access to this repo (403)':'GitHub error '+r.status);
+  const j=await r.json(); return {sha:j.sha,data:JSON.parse(b64d(j.content))};
+}
+async function ghPut(path,text,sha,msg){
+  const put=s=>fetch(api(path),{method:'PUT',headers:{...hdr(),'Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64e(text),branch:cfg.branch,...(s?{sha:s}:{})})});
+  let r=await put(sha);
+  if(r.status===409||r.status===422){ const cur=await ghGet(path); r=await put(cur.sha); } // someone else saved first: overwrite with ours
+  if(!r.ok) throw new Error('GitHub error '+r.status);
+  return (await r.json()).content.sha;
+}
+const gamesText=list=>'[\n'+list.map(({gaps,deleted,...g})=>JSON.stringify(g)).join(',\n')+'\n]\n';
+function setStatus(t,bad){const n=$('#storeNote');n.textContent=t;n.style.color=bad?'var(--warn)':''}
+function statusIdle(){
+  if(canEdit()) setStatus(Object.keys(over).length?'Unsaved changes, sending to GitHub…':`All changes saved to GitHub (${cfg.owner}/${cfg.repo}).`);
+  else setStatus('Read only. Connect GitHub to edit.');
+  $('#ghBtn').textContent=canEdit()?'GitHub settings':'Connect GitHub to edit';
+  document.body.classList.toggle('ro',!canEdit());
+}
+let pushT=null, pushing=false, again=false;
+function schedulePush(){ if(!canEdit()) return; clearTimeout(pushT); pushT=setTimeout(push,1200); setStatus('Saving to GitHub…'); }
+async function push(){
+  if(pushing){again=true;return} pushing=true;
+  const sent=JSON.stringify(over);
+  try{
+    gamesSha=await ghPut('games.json',gamesText(games),gamesSha,'Update games ('+todayISO()+')');
+    base=games.map(({gaps,...g})=>g);
+    if(JSON.stringify(over)===sent) over={};
+    try{localStorage.setItem(PEND_LS,JSON.stringify(over))}catch(e){}
+    statusIdle();
+  }catch(e){ setStatus('Not saved to GitHub: '+e.message+'. Your changes are kept in this browser and will retry.',true); clearTimeout(pushT); pushT=setTimeout(push,30000); }
+  pushing=false; if(again){again=false;push()}
+}
+function gapsOf(g){
+  const out=[];
+  if(!g.platform) out.push('platform');
+  if(g.ttb==null||g.ttb===0) out.push('time to beat');
+  else if(g.score!=null&&g.ttb===g.score) out.push('time to beat looks wrong');
+  if(g.score==null&&g.platform!=='Switch') out.push('Steam score');
+  if(!g.purchased) out.push('purchase date');
+  return out;
+}
+function rebuild(){
+  const map=new Map(base.map(g=>[String(g.id),{...g,id:String(g.id)}]));
+  for(const [id,o] of Object.entries(over)){ if(o.deleted) map.delete(id); else map.set(id,{...(map.get(id)||{}),...o,id}); }
+  games=[...map.values()].map(g=>({...g,gaps:gapsOf(g)}));
+  render();
+  checkTop();
+}
+function save(id,rec){
+  over[id]=rec;
+  try{localStorage.setItem(PEND_LS,JSON.stringify(over))}catch(e){}
+  rebuild(); schedulePush();
+}
+// ---------- top 100 tracking (top100.json in the repo) ----------
+const ranked=()=>games.filter(g=>g.score!=null).sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title));
+let topLog=[], checking=false, loaded=false;
+async function checkTop(){
+  if(!loaded||!canEdit()||checking||!games.length) return;
+  checking=true;
+  try{
+    const r=ranked(), top=r.slice(0,100), ids=top.map(g=>g.id);
+    const prev=topFile||{log:[]}, log=Array.isArray(prev.log)?prev.log.slice():[];
+    const now=new Date().toISOString(), today=todayISO();
+    if(Array.isArray(prev.ids)&&prev.ids.length===ids.length&&prev.ids.every((x,i)=>x===ids[i])){checking=false;return}
+    if(Array.isArray(prev.ids)){
+      const cur=new Set(ids), was=new Set(prev.ids), pos=new Map(r.map((g,i)=>[g.id,i+1]));
+      const ins=top.filter(g=>!was.has(g.id));
+      for(const id of prev.ids) if(!cur.has(id)){
+        const g=games.find(x=>x.id===id);
+        log.unshift({kind:'out',id,title:(prev.titles&&prev.titles[id])||(g&&g.title)||'A game',date:today,at:now,wasRank:prev.ids.indexOf(id)+1,nowRank:pos.get(id)||null,by:ins.map(x=>x.title).slice(0,3)});
+      }
+      for(const g of ins) log.unshift({kind:'in',id:g.id,title:g.title,date:today,at:now,nowRank:pos.get(g.id),wasRank:null});
+    }
+    const next={ids,titles:Object.fromEntries(top.map(g=>[g.id,g.title])),updated:now,log:log.slice(0,500)};
+    topSha=await ghPut('top100.json',JSON.stringify(next,null,1)+'\n',topSha,'Update top 100 ('+today+')');
+    topFile=next; topLog=next.log; if(view==='all') render();
+  }catch(e){}
+  checking=false;
+}
+async function load(){
+  try{
+    if(canEdit()){
+      const g=await ghGet('games.json'), t=await ghGet('top100.json');
+      if(!g.data) throw new Error('games.json was not found in '+cfg.owner+'/'+cfg.repo);
+      base=g.data; gamesSha=g.sha; topFile=t.data; topSha=t.sha;
+    }else{
+      base=await (await fetch('games.json',{cache:'no-store'})).json();
+      try{topFile=await (await fetch('top100.json',{cache:'no-store'})).json()}catch(e){topFile=null}
+    }
+  }catch(e){
+    setStatus('Could not reach GitHub ('+e.message+'). Showing the published copy.',true);
+    try{base=await (await fetch('games.json',{cache:'no-store'})).json()}catch(x){$('#view').innerHTML=empty('Could not load the game list. Reload the page to try again.');return}
+  }
+  topLog=(topFile&&topFile.log)||[]; loaded=true;
+  if(!$('#storeNote').style.color) statusIdle(); else document.body.classList.toggle('ro',!canEdit());
+  route(); rebuild(); if(Object.keys(over).length) schedulePush();
+}
+
+// ---------- views ----------
+const VIEWS=['all','up-next','finished','switch','attention','add'];
+let view='all'; const sortState={};
+const COLS={
+  rank:{h:'#',n:1},title:{h:'Title'},score:{h:'Steam score',n:1},ttb:{h:'Hours to beat',n:1},
+  platform:{h:'Platform'},purchased:{h:'Purchased'},completed:{h:'Completed'},passed:{h:'Time passed'},gaps:{h:'Missing'},fix:{h:''}
+};
+const cellVal=(g,c)=>c==='passed'?(g.completed&&g.purchased?toDate(g.completed)-toDate(g.purchased):null):c==='gaps'?g.gaps.length:g[c];
+function sortRows(rows,key,dir){
+  const k=dir==='asc'?1:-1;
+  return rows.slice().sort((a,b)=>{const x=cellVal(a,key),y=cellVal(b,key);
+    if(x==null&&y==null)return 0; if(x==null)return 1; if(y==null)return -1;
+    return (typeof x==='string'?x.localeCompare(y,undefined,{sensitivity:'base'}):x-y)*k;});
+}
+function cell(g,c,i){
+  switch(c){
+    case 'rank': return `<td class="n">${i+1}</td>`;
+    case 'title': return `<td class="t"><button type="button" data-edit="${esc(g.id)}">${esc(g.title)}</button>${g.completed&&view!=='finished'?'<span class="done">✓ finished</span>':''}</td>`;
+    case 'score': return `<td class="n">${g.score==null?'<span class="gap">–</span>':fmtN(g.score,2)}</td>`;
+    case 'ttb': return `<td class="n">${g.ttb==null||g.ttb===0?'<span class="gap">–</span>':esc(fmtN(g.ttb))}</td>`;
+    case 'platform': return `<td>${g.platform?esc(g.platform):'<span class="gap">not set</span>'}</td>`;
+    case 'purchased': return `<td class="d">${esc(fmtDate(g.purchased))}</td>`;
+    case 'completed': return `<td class="d">${esc(fmtDate(g.completed))}</td>`;
+    case 'passed': return `<td class="d">${esc(timePassed(g.purchased,g.completed))}</td>`;
+    case 'gaps': return `<td class="gap">${esc(g.gaps.join(', '))}</td>`;
+    case 'fix': return `<td><div class="fixes"><button class="btn small" type="button" data-edit="${esc(g.id)}">Fill in</button><button class="btn small" type="button" disabled title="Coming later">Fetch</button></div></td>`;
+  }
+}
+function table(rows,cols,defKey,defDir,sortable=true){
+  const st=sortState[view]||{key:defKey,dir:defDir};
+  const data=sortable?sortRows(rows,st.key,st.dir):rows;
+  const head=cols.map(c=>{const C=COLS[c];const so=sortable&&c!=='rank'&&c!=='fix';
+    const aria=so&&st.key===c?` aria-sort="${st.dir==='asc'?'ascending':'descending'}"`:'';
+    return `<th class="${C.n?'n':''}"${aria}>${so?`<button type="button" data-sort="${c}">${C.h}</button>`:C.h}</th>`}).join('');
+  return `<div class="scroll"><table class="stack"><thead><tr>${head}</tr></thead><tbody>${data.map((g,i)=>`<tr>${cols.map(c=>cell(g,c,i)).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function filtered(list){
+  const q=$('#q').value.trim().toLowerCase(), p=$('#plat').value;
+  return list.filter(g=>(!q||g.title.toLowerCase().includes(q))&&(!p||(p==='-'?!g.platform:g.platform===p)));
+}
+const isFiltered=()=>!!($('#q').value.trim()||$('#plat').value);
+const DEF_SORT={'top100':'score-d','up-next':'score-d','finished':'completed-d','switch':'title-a','all':'title-a','attention':'score-d'};
+const sortSel=()=>{const v=sortState[view]||DEF_SORT[view]||'title-a';$('#sort').value=v;const[k,d]=v.split('-');return rows=>sortRows(rows,k,d==='a'?'asc':'desc')};
+let justDone=null;
+const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h%360};
+const initials=t=>(t.replace(/[^\p{L}\p{N} ]/gu,'').split(/\s+/).filter(w=>w&&!/^(the|a|of)$/i.test(w)).slice(0,2).map(w=>w[0]).join('')||t[0]||'?').toUpperCase();
+function card(g,o){
+  const r=o.rank&&o.rank.get(g.id), done=!!g.completed;
+  const when=done?MN[+g.completed.slice(5,7)-1]+' '+g.completed.slice(0,4):'';
+  const meta=[g.score!=null?`<span title="Steam score">★ ${g.score.toFixed(1)}</span>`:'',g.ttb?`<span title="Time to beat">${esc(fmtN(g.ttb))} h</span>`:'',g.platform?`<span>${esc(g.platform)}</span>`:''].join('');
+  return `<article class="card${done?' done':''}${g.id===justDone?' cheer':''}">
+<button class="cover" type="button" data-edit="${esc(g.id)}" style="--h:${hue(g.title)}" aria-label="Edit ${esc(g.title)}${done?', beaten':''}"><span class="ini" aria-hidden="true">${esc(initials(g.title))}</span>${r?`<span class="rank">${r}</span>`:''}${done?`<span class="stamp" aria-hidden="true">Beaten!<small>${when}</small></span>`:''}</button>
+<div class="info"><h3>${esc(g.title)}</h3><p class="meta">${meta}</p>${o.gaps?`<p class="gap">Missing ${esc(g.gaps.join(', '))}</p><div class="fixes"><button class="btn small" type="button" data-edit="${esc(g.id)}">Fill in</button><button class="btn small" type="button" disabled title="Coming later">Fetch</button></div>`:''}</div></article>`;
+}
+const grid=(rows,o={})=>`<div class="cards">${rows.map(g=>card(g,o)).join('')}</div>`;
+const empty=msg=>`<div class="empty">${msg}</div>`;
+function render(){
+  const all=games, fin=all.filter(g=>g.completed), back=all.filter(g=>!g.completed);
+  const hrs=back.reduce((s,g)=>s+(g.ttb&&g.ttb!==g.score?g.ttb:0),0);
+  const gapN=all.filter(g=>g.gaps.length).length;
+  $('#stats').innerHTML=`<span><b>${all.length}</b> games</span><span><b>${fin.length}</b> finished</span><span><b>${back.length}</b> to play</span><span>about <b>${Math.round(hrs).toLocaleString()}</b> hours of backlog</span>`;
+  const b=$('#gapBadge'); b.textContent=gapN; b.hidden=!gapN;
+  for(const a of document.querySelectorAll('#tabs a')) { if(a.getAttribute('href')==='#'+view) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); }
+  $('#toolbar').hidden=view==='add'; $('#sort').hidden=view==='all';
+  const v=$('#view'); let h='';
+  const S=sortSel();
+  if(view==='all'){
+    const r=ranked(), rank=new Map(r.map((g,i)=>[g.id,i+1]));
+    const beat=r.slice(0,100).filter(g=>g.completed).length;
+    const rows=filtered(r), inTop=rows.filter(g=>rank.get(g.id)<=100), rest=rows.filter(g=>rank.get(g.id)>100);
+    const unscored=filtered(all.filter(g=>g.score==null));
+    const log=topLog.slice(0,8).map(e=>`<li>${e.kind==='out'
+        ?`<b>${esc(e.title)}</b> dropped out of the top 100 (was #${esc(e.wasRank)}${e.nowRank?`, now #${esc(e.nowRank)}`:', removed'})${e.by&&e.by.length?` · pushed out by ${esc(e.by.join(', '))}`:''}`
+        :`<b>${esc(e.title)}</b> entered the top 100 at #${esc(e.nowRank)}`} <span class="note">${esc(fmtDate(e.date))}</span></li>`).join('');
+    h=`<h2 class="view">All</h2><p class="intro">Every game ranked by Steam score, with your top 100 above the line. You've beaten ${beat} of your top 100.</p>`+
+      (log?`<details class="panel changes"${topLog.some(e=>e.date===todayISO())?' open':''}><summary>Top 100 changes (${topLog.length})</summary><ul>${log}</ul></details>`:'')+
+      (inTop.length?grid(inTop,{rank}):'')+
+      `<div class="cutoff" role="separator"><span>Top 100 cut-off</span></div>`+
+      (rest.length?grid(rest,{rank}):'')+
+      (unscored.length?`<h3 class="year">No Steam score yet<small>${unscored.length} game${unscored.length>1?'s':''}</small></h3>`+grid(unscored):'')+
+      (!rows.length&&!unscored.length?empty('No games match.'):'');
+  }else if(view==='up-next'){
+    const rows=S(filtered(back.filter(g=>g.platform!=='Switch')));
+    h=`<h2 class="view">Up next</h2><p class="intro">${rows.length} games still to play.</p>`+(rows.length?grid(rows):empty(isFiltered()?'No games match your search.':'Nothing left to play. Impressive.'));
+  }else if(view==='finished'){
+    const rows=S(filtered(fin)); const by={};
+    for(const g of rows){const y=g.completed.slice(0,4);(by[y]=by[y]||[]).push(g)}
+    const years=Object.keys(by).sort().reverse();
+    h=`<h2 class="view">Finished</h2><p class="intro">${rows.length} games beaten, grouped by the year you finished them.</p>`+
+      (years.length?years.map(y=>{const hs=by[y].reduce((s,g)=>s+(g.ttb||0),0);return `<h3 class="year">${y}<small>${by[y].length} game${by[y].length>1?'s':''} · about ${Math.round(hs)} hours</small></h3>`+grid(by[y])}).join(''):empty('No finished games match.'));
+  }else if(view==='switch'){
+    const rows=S(filtered(all.filter(g=>g.platform==='Switch')));
+    h=`<h2 class="view">Switch</h2><p class="intro">Switch games kept apart from your Steam library. Add them by hand; Steam score is optional here.</p>
+      <div class="row"><button class="btn primary" type="button" data-new="Switch">+ Add a Switch game</button></div>`+
+      (rows.length?grid(rows):empty('No Switch games yet.'));
+  }else if(view==='attention'){
+    const rows=S(filtered(all.filter(g=>g.gaps.length)));
+    h=`<h2 class="view">Needs attention</h2><p class="intro">${rows.length} games are missing details. Use Fill in to add them by hand; Fetch will auto-fill from Steam in a later version.</p>`+(rows.length?grid(rows,{gaps:true}):empty(isFiltered()?'No games match your search.':'Every game is complete.'));
+  }else if(view==='add'){
+    if(v.querySelector('#paste')) return; // keep the add form intact while data refreshes
+    h=`<h2 class="view">Add games</h2>
+    <div class="panel"><p class="intro">Paste one game per line. Plain titles are added with today as the purchase date. You can also paste rows straight from the spreadsheet (tab separated): Title, Date Purchased, Steam Score, Time to Beat, Platform, Date Completed. Games already in your library are skipped.</p>
+      <textarea id="paste" aria-label="Games to add" placeholder="Hades&#10;Celeste&#10;Balatro"></textarea>
+      <div class="grid" style="margin-top:12px">
+        <label>Platform for these games<select id="pastePlat"><option value="">(not set)</option><option>PC</option><option>Steam Deck</option><option>Switch</option></select></label>
+        <label>Purchase date for plain titles<input type="date" id="pasteDate"></label>
+      </div>
+      <div class="row"><button class="btn" type="button" id="preview">Preview</button><button class="btn primary" type="button" id="doAdd" disabled>Add games</button><span class="note" id="pasteNote"></span></div>
+      <div id="pastePrev"></div>
+    </div>
+    <div class="row"><button class="btn" type="button" data-new="">Add one game with all its details</button></div>`;
+    v.innerHTML=h; $('#pasteDate').value=todayISO(); return;
+  }
+  v.innerHTML=h;
+}
+
+// ---------- paste import ----------
+let pending=[];
+function parsePaste(){
+  const plat=$('#pastePlat').value, d=$('#pasteDate').value||todayISO();
+  const have=new Set(games.map(g=>g.title.toLowerCase().trim()));
+  const seen=new Set(); const add=[], skip=[];
+  for(const line of $('#paste').value.split(/\r?\n/)){
+    if(!line.trim()) continue;
+    const f=line.split('\t').map(s=>s.trim());
+    if(/^game title$/i.test(f[0])) continue;
+    const t=f[0]; const k=t.toLowerCase();
+    if(have.has(k)||seen.has(k)){skip.push(t);continue} seen.add(k);
+    const g={title:t,purchased:f.length>1?parseDate(f[1]):d,score:num(f[2]),ttb:num(f[3]),platform:f[4]||plat||null,completed:parseDate(f[5])};
+    add.push(g);
+  }
+  return {add,skip};
+}
+function previewPaste(){
+  const {add,skip}=parsePaste(); pending=add;
+  $('#doAdd').disabled=!add.length;
+  $('#pasteNote').textContent=`${add.length} to add`+(skip.length?`, ${skip.length} already in your library`:'');
+  $('#pastePrev').innerHTML=add.length?`<div class="scroll"><table class="stack"><thead><tr><th>Title</th><th class="n">Steam score</th><th class="n">Hours</th><th>Platform</th><th>Purchased</th><th>Completed</th></tr></thead><tbody>${add.map(g=>`<tr><td>${esc(g.title)}</td><td class="n">${esc(fmtN(g.score,2))}</td><td class="n">${esc(fmtN(g.ttb))}</td><td>${esc(g.platform||'')}</td><td>${esc(fmtDate(g.purchased))}</td><td>${esc(fmtDate(g.completed))}</td></tr>`).join('')}</tbody></table></div>`+(skip.length?`<p class="note">Skipped: ${esc(skip.join(', '))}</p>`:''):'';
+}
+function doAdd(){
+  const n=pending.length; if(!n) return;
+  for(const g of pending){const id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); over[id]=g;}
+  try{localStorage.setItem(PEND_LS,JSON.stringify(over))}catch(e){}
+  pending=[]; $('#paste').value=''; $('#pastePrev').innerHTML=''; $('#doAdd').disabled=true;
+  $('#pasteNote').textContent=`Added ${n} game${n>1?'s':''}. Missing details show under Needs attention.`;
+  rebuild(); schedulePush();
+}
+
+// ---------- edit dialog ----------
+const dlg=$('#dlg'), form=$('#editForm'); let editId=null;
+function openEdit(id,preset){
+  if(!canEdit()){toast('Read only. Connect GitHub to edit.');return}
+  editId=id; const g=id?games.find(x=>x.id===id):{title:'',platform:preset||null,purchased:todayISO()};
+  if(!g) return;
+  $('#dlgTitle').textContent=id?'Edit game':'New game';
+  form.title.value=g.title||''; form.platform.value=g.platform||''; form.score.value=g.score??''; form.ttb.value=g.ttb??'';
+  form.purchased.value=g.purchased||''; form.completed.value=g.completed||'';
+  $('#delGame').hidden=!id;
+  $('#dlgNote').textContent=id&&g.gaps.length?'Missing: '+g.gaps.join(', '):'';
+  dlg.showModal(); form.title.focus();
+}
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const title=form.title.value.trim(); if(!title){form.title.focus();return}
+  const rec={title,platform:form.platform.value||null,score:num(form.score.value),ttb:num(form.ttb.value),purchased:form.purchased.value||null,completed:form.completed.value||null};
+  const id=editId||('u'+Date.now().toString(36));
+  const prev=over[id]||{}; const was=editId&&games.find(x=>x.id===editId); justDone=rec.completed&&!(was&&was.completed)?id:null; save(id,{...prev,...rec,deleted:false}); setTimeout(()=>{justDone=null},1500);
+  dlg.close(); toast(justDone?'Beaten! '+title+' moved to Finished':editId?'Saved':'Added '+title);
+});
+$('#cancelEdit').onclick=()=>dlg.close();
+$('#finishToday').onclick=()=>{form.completed.value=todayISO()};
+$('#delGame').onclick=()=>{
+  if($('#delGame').dataset.arm!=='1'){$('#delGame').dataset.arm='1';$('#delGame').textContent='Select again to remove';return}
+  const id=editId; const g=games.find(x=>x.id===id); save(id,{...(over[id]||{}),deleted:true}); dlg.close(); toast('Removed '+(g?g.title:''));
+};
+dlg.addEventListener('close',()=>{$('#delGame').dataset.arm='';$('#delGame').textContent='Remove'});
+
+// ---------- GitHub settings ----------
+const ghDlg=$('#ghDlg'), ghF=$('#ghForm');
+$('#ghBtn').onclick=()=>{ghF.owner.value=cfg.owner||'';ghF.repo.value=cfg.repo||'';ghF.branch.value=cfg.branch||'main';ghF.token.value=cfg.token||'';$('#ghNote').textContent='';ghDlg.showModal()};
+$('#ghCancel').onclick=()=>ghDlg.close();
+$('#ghForget').onclick=()=>{delete cfg.token;try{localStorage.setItem(CFG_LS,JSON.stringify({owner:cfg.owner,repo:cfg.repo,branch:cfg.branch}))}catch(e){};ghDlg.close();statusIdle();rebuild();toast('Token removed from this browser')};
+ghF.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const next={owner:ghF.owner.value.trim(),repo:ghF.repo.value.trim(),branch:ghF.branch.value.trim()||'main',token:ghF.token.value.trim()};
+  const old=cfg; cfg={...cfg,...next}; $('#ghNote').textContent='Checking…';
+  try{
+    const g=await ghGet('games.json'); if(!g.data) throw new Error('games.json is not in that repo yet');
+    try{localStorage.setItem(CFG_LS,JSON.stringify(cfg))}catch(x){}
+    ghDlg.close(); toast('Connected. Edits now save to GitHub.'); loaded=false; load();
+  }catch(err){cfg=old; $('#ghNote').textContent='Could not connect: '+err.message;}
+});
+
+// ---------- misc ----------
+let tt; function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg)}catch(e){toast('Copy was blocked by the browser')}}
+$('#copyTsv').onclick=()=>copy(['Game Title\tDate Purchased\tSteam Score\tTime to Beat (in Hours)\tPlatform\tDate Completed\tTime Passed',
+  ...sortRows(games,'score','desc').map(g=>[g.title,fmtDate(g.purchased),fmtN(g.score,2),fmtN(g.ttb),g.platform||'',fmtDate(g.completed),timePassed(g.purchased,g.completed)].join('\t'))].join('\n'),'Copied, paste into your spreadsheet');
+$('#copyJson').onclick=()=>copy(JSON.stringify(games.map(({gaps,...g})=>g),null,1),'Copied JSON');
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-edit],[data-sort],[data-new],#preview,#doAdd'); if(!t) return;
+  if(t.dataset.edit) openEdit(t.dataset.edit);
+  else if(t.dataset.sort){const k=t.dataset.sort,cur=sortState[view]||{};
+    const numeric=['score','ttb','completed','purchased','passed','gaps'].includes(k);
+    sortState[view]={key:k,dir:cur.key===k?(cur.dir==='asc'?'desc':'asc'):(numeric?'desc':'asc')}; render();}
+  else if(t.dataset.new!=null) openEdit(null,t.dataset.new||null);
+  else if(t.id==='preview') previewPaste();
+  else if(t.id==='doAdd') doAdd();
+});
+$('#newBtn').onclick=()=>openEdit(null,view==='switch'?'Switch':null);
+let qt; $('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(render,120)});
+$('#plat').addEventListener('change',render);
+$('#sort').addEventListener('change',e=>{sortState[view]=e.target.value;render()});
+function route(){const h=location.hash.slice(1); view=VIEWS.includes(h)?h:'all'; $('#view').innerHTML=''; $('#q').value=''; $('#plat').value=''; render(); window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+load();
+}
+</script>
+</body>
+</html>
