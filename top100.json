@@ -42,6 +42,7 @@
   "40",
   "41",
   "42",
+  "umxj697r5834r",
   "43",
   "44",
   "45",
@@ -99,8 +100,7 @@
   "102",
   "umxj4b36r82tw",
   "umxj4b36rnhr9",
-  "umxj41emjw105",
-  "103"
+  "umxj41emjw105"
  ],
  "titles": {
   "1": "Stardew Valley",
@@ -187,7 +187,6 @@
   "100": "Cassette Beasts",
   "101": "Symphony of War: The Nephilim Saga",
   "102": "The Stanley Parable: Ultra Deluxe",
-  "103": "In Sound Mind",
   "umxj41emj5627": "Half-Life: Alyx",
   "umxj41emj1zar": "Chants of Sennaar",
   "umxj4b36rhetf": "Balatro",
@@ -195,6 +194,7 @@
   "umxj4b36r8gdd": "Persona 5 Royal",
   "umxj41emjkqp7": "Neon White",
   "umxj4b36r3alh": "Lil Gator Game",
+  "umxj697r5834r": "Metroid Prime Remastered",
   "umxj41emj8qoo": "Until Then",
   "umxj41emjmyw7": "Bills Must Be Paid",
   "umxj41emjvi0v": "SONIC X SHADOW GENERATIONS",
@@ -204,8 +204,29 @@
   "umxj4b36rnhr9": "Against the Storm",
   "umxj41emjw105": "Librarian: Tidy Up the Arcane Library!"
  },
- "updated": "2026-12-11T15:39:27.050Z",
+ "updated": "2026-12-11T16:00:24.031Z",
  "log": [
+  {
+   "kind": "in",
+   "id": "umxj697r5834r",
+   "title": "Metroid Prime Remastered",
+   "date": "2026-12-11",
+   "at": "2026-12-11T16:00:24.031Z",
+   "nowRank": 42,
+   "wasRank": null
+  },
+  {
+   "kind": "out",
+   "id": "103",
+   "title": "In Sound Mind",
+   "date": "2026-12-11",
+   "at": "2026-12-11T16:00:24.031Z",
+   "wasRank": 100,
+   "nowRank": 101,
+   "by": [
+    "Metroid Prime Remastered"
+   ]
+  },
   {
    "kind": "in",
    "id": "umxj4b36rhetf",
