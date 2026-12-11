@@ -76,7 +76,6 @@
   "77",
   "78",
   "79",
-  "80",
   "82",
   "83",
   "84",
@@ -100,7 +99,8 @@
   "104",
   "108",
   "109",
-  "umxj4b36rjpvg"
+  "umxj4b36rjpvg",
+  "umxj4b36r5fo1"
  ],
  "titles": {
   "1": "Stardew Valley",
@@ -166,7 +166,6 @@
   "77": "Borderlands 2",
   "78": "LEGO Marvel Super Heroes",
   "79": "Sticky Business",
-  "80": "Psychonauts",
   "82": "Yakuza: Like a Dragon",
   "83": "Pikuniku",
   "84": "Amnesia: The Dark Descent",
@@ -202,10 +201,32 @@
   "umxj4b36r3gsa": "Nine Sols",
   "umxj4b36r82tw": "Like a Dragon Gaiden: The Man Who Erased His Name",
   "umxj4b36rnhr9": "Against the Storm",
-  "umxj4b36rjpvg": "Shogun Showdown"
+  "umxj4b36rjpvg": "Shogun Showdown",
+  "umxj4b36r5fo1": "1000xRESIST"
  },
- "updated": "2026-12-11T22:01:03.397Z",
+ "updated": "2026-12-11T22:07:58.800Z",
  "log": [
+  {
+   "kind": "in",
+   "id": "umxj4b36r5fo1",
+   "title": "1000xRESIST",
+   "date": "2026-12-11",
+   "at": "2026-12-11T22:07:58.800Z",
+   "nowRank": 100,
+   "wasRank": null
+  },
+  {
+   "kind": "beaten",
+   "id": "80",
+   "title": "Psychonauts",
+   "date": "2026-12-11",
+   "at": "2026-12-11T22:07:58.800Z",
+   "wasRank": 76,
+   "nowRank": null,
+   "by": [
+    "1000xRESIST"
+   ]
+  },
   {
    "kind": "in",
    "id": "umxj4b36rjpvg",
