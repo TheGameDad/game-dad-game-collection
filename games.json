@@ -832,13 +832,13 @@
 {"title":"Donkey Kong Bonanza","purchased":null,"score":null,"ttb":null,"platform":"Switch","completed":null,"id":"umxj697r562c3","lookup":{"mc":false,"hltb":false,"date":"2026-12-11"}},
 {"title":"Metroid Prime Remastered","purchased":null,"score":94,"ttb":14,"platform":"Switch","completed":null,"id":"umxj697r5834r","scoreSrc":"metacritic","cover":"https://howlongtobeat.com/games/250px-MetroidPrimebox.jpg","lookup":{"date":"2026-12-11","mc":true,"hltb":true},"played":null},
 {"title":"SilkSong","purchased":null,"score":null,"ttb":null,"platform":"Switch","completed":null,"id":"umxj697r5oxpz","lookup":{"mc":false,"hltb":false,"date":"2026-12-11"}},
-{"title":"Devil May Cry 3","platform":null,"purchased":null,"score":null,"ttb":null,"completed":"2025-02-07","played":12,"id":"umxj73xvokpaa"},
-{"title":"Max Payne","platform":null,"purchased":null,"score":null,"ttb":null,"completed":"2025-03-27","played":8,"id":"umxj73xvozf6u"},
-{"title":"Mario 64","platform":null,"purchased":null,"score":null,"ttb":null,"completed":"2025-04-08","played":6,"id":"umxj73xvomfc9"},
-{"title":"Mario Kart 8","platform":null,"purchased":null,"score":null,"ttb":null,"completed":"2025-04-22","played":15,"id":"umxj73xvo83hi"},
-{"title":"Links Awakening","platform":null,"purchased":null,"score":null,"ttb":null,"completed":"2025-05-08","played":15,"id":"umxj73xvote6g"},
-{"title":"Switch 2 Welcome Tour","platform":null,"purchased":null,"score":null,"ttb":null,"completed":"2025-06-13","played":10,"id":"umxj73xvo730h"},
-{"title":"Super Mario Wonder","platform":null,"purchased":null,"score":null,"ttb":null,"completed":"2025-06-20","played":25,"id":"umxj73xvotumm"},
-{"title":"Super Mario Sunshine","platform":null,"purchased":null,"score":null,"ttb":null,"completed":"2025-11-05","played":15,"id":"umxj73xvobc9h"},
-{"title":"Super Mario Galaxy","platform":null,"purchased":null,"score":null,"ttb":null,"completed":"2025-11-07","played":14,"id":"umxj73xvoekoe"}
+{"title":"Devil May Cry 3","platform":null,"purchased":null,"score":null,"ttb":12.0,"completed":"2025-02-07","played":12,"id":"umxj73xvokpaa","lookup":{"date":"2026-12-11","steam":false,"hltb":true,"art":"2026-12-11"},"cover":"https://howlongtobeat.com/games/2498_Devil_May_Cry_3_Dantes_Awakening.png"},
+{"title":"Max Payne","platform":null,"purchased":null,"score":85.8,"ttb":8.0,"completed":"2025-03-27","played":8,"id":"umxj73xvozf6u","appid":12140,"lookup":{"date":"2026-12-11","steam":true,"hltb":true},"cover":"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/12140/library_600x900.jpg?t=1737136163"},
+{"title":"Mario 64","platform":null,"purchased":null,"score":null,"ttb":2.0,"completed":"2025-04-08","played":6,"id":"umxj73xvomfc9","lookup":{"date":"2026-12-11","steam":false,"hltb":true,"art":"2026-12-11"},"cover":"https://howlongtobeat.com/games/2741_Dr_Mario_64.png"},
+{"title":"Mario Kart 8","platform":null,"purchased":null,"score":null,"ttb":6.0,"completed":"2025-04-22","played":15,"id":"umxj73xvo83hi","lookup":{"date":"2026-12-11","steam":false,"hltb":true,"art":"2026-12-11"},"cover":"https://howlongtobeat.com/games/MarioKart8Boxart.jpg"},
+{"title":"Links Awakening","platform":null,"purchased":null,"score":null,"ttb":null,"completed":"2025-05-08","played":15,"id":"umxj73xvote6g","lookup":{"date":"2026-12-11","steam":false,"hltb":false,"art":"2026-12-11"}},
+{"title":"Switch 2 Welcome Tour","platform":null,"purchased":null,"score":null,"ttb":5.5,"completed":"2025-06-13","played":10,"id":"umxj73xvo730h","lookup":{"date":"2026-12-11","steam":false,"hltb":true,"art":"2026-12-11"},"cover":"https://howlongtobeat.com/games/166266_Nintendo_Switch_2_Welcome_Tour.jpg"},
+{"title":"Super Mario Wonder","platform":null,"purchased":null,"score":null,"ttb":10.0,"completed":"2025-06-20","played":25,"id":"umxj73xvotumm","lookup":{"date":"2026-12-11","steam":false,"hltb":true,"art":"2026-12-11"},"cover":"https://howlongtobeat.com/games/130444_Super_Mario_Bros_Wonder.jpg"},
+{"title":"Super Mario Sunshine","platform":null,"purchased":null,"score":null,"ttb":15.0,"completed":"2025-11-05","played":15,"id":"umxj73xvobc9h","lookup":{"date":"2026-12-11","steam":false,"hltb":true,"art":"2026-12-11"},"cover":"https://howlongtobeat.com/games/9386_Super_Mario_Sunshine.jpg"},
+{"title":"Super Mario Galaxy","platform":null,"purchased":null,"score":null,"ttb":13.0,"completed":"2025-11-07","played":14,"id":"umxj73xvoekoe","lookup":{"date":"2026-12-11","steam":false,"hltb":true,"art":"2026-12-11"},"cover":"https://howlongtobeat.com/games/9377_Super_Mario_Galaxy.jpg"}
 ]
