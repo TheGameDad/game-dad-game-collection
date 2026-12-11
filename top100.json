@@ -10,6 +10,7 @@
   "7",
   "8",
   "9",
+  "umxj41emj1zar",
   "10",
   "11",
   "12",
@@ -32,6 +33,7 @@
   "28",
   "29",
   "30",
+  "umxj4b36r8gdd",
   "umxj41emjkqp7",
   "31",
   "32",
@@ -40,6 +42,7 @@
   "35",
   "36",
   "37",
+  "umxj4b36r3alh",
   "38",
   "39",
   "40",
@@ -96,10 +99,7 @@
   "87",
   "88",
   "89",
-  "90",
-  "91",
-  "92",
-  "93"
+  "90"
  ],
  "titles": {
   "1": "Stardew Valley",
@@ -192,19 +192,88 @@
   "88": "Sid Meier's Civilization IV: Beyond the Sword",
   "89": "Yoku's Island Express",
   "90": "Leap Year",
-  "91": "BioShock Infinite",
-  "92": "Superliminal",
-  "93": "Supraland",
   "umxj41emj5627": "Half-Life: Alyx",
+  "umxj41emj1zar": "Chants of Sennaar",
   "umxj41emjd5gv": "Dead Cells",
+  "umxj4b36r8gdd": "Persona 5 Royal",
   "umxj41emjkqp7": "Neon White",
+  "umxj4b36r3alh": "Lil Gator Game",
   "umxj41emj8qoo": "Until Then",
   "umxj41emjmyw7": "Bills Must Be Paid",
   "umxj41emjvi0v": "SONIC X SHADOW GENERATIONS",
   "umxj41emjb1zx": "Squeakross: Home Squeak Home"
  },
- "updated": "2026-12-11T15:06:26.889Z",
+ "updated": "2026-12-11T15:21:10.800Z",
  "log": [
+  {
+   "kind": "in",
+   "id": "umxj4b36r3alh",
+   "title": "Lil Gator Game",
+   "date": "2026-12-11",
+   "at": "2026-12-11T15:21:10.800Z",
+   "nowRank": 43,
+   "wasRank": null
+  },
+  {
+   "kind": "in",
+   "id": "umxj4b36r8gdd",
+   "title": "Persona 5 Royal",
+   "date": "2026-12-11",
+   "at": "2026-12-11T15:21:10.800Z",
+   "nowRank": 34,
+   "wasRank": null
+  },
+  {
+   "kind": "in",
+   "id": "umxj41emj1zar",
+   "title": "Chants of Sennaar",
+   "date": "2026-12-11",
+   "at": "2026-12-11T15:21:10.800Z",
+   "nowRank": 11,
+   "wasRank": null
+  },
+  {
+   "kind": "out",
+   "id": "93",
+   "title": "Supraland",
+   "date": "2026-12-11",
+   "at": "2026-12-11T15:21:10.800Z",
+   "wasRank": 100,
+   "nowRank": 103,
+   "by": [
+    "Chants of Sennaar",
+    "Persona 5 Royal",
+    "Lil Gator Game"
+   ]
+  },
+  {
+   "kind": "out",
+   "id": "92",
+   "title": "Superliminal",
+   "date": "2026-12-11",
+   "at": "2026-12-11T15:21:10.800Z",
+   "wasRank": 99,
+   "nowRank": 102,
+   "by": [
+    "Chants of Sennaar",
+    "Persona 5 Royal",
+    "Lil Gator Game"
+   ]
+  },
+  {
+   "kind": "out",
+   "id": "91",
+   "title": "BioShock Infinite",
+   "date": "2026-12-11",
+   "at": "2026-12-11T15:21:10.800Z",
+   "wasRank": 98,
+   "nowRank": 101,
+   "by": [
+    "Chants of Sennaar",
+    "Persona 5 Royal",
+    "Lil Gator Game"
+   ]
+  },
   {
    "kind": "in",
    "id": "umxj41emjb1zx",
