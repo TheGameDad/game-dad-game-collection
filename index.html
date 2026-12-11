@@ -214,7 +214,7 @@ body.ro .qctl,body.ro #queueBtn,body.ro .qadd{display:none}
     <button class="btn small" id="themeBtn" type="button" aria-label="Colour mode">Auto</button>
     <button class="btn small" id="ghBtn" type="button">Connect GitHub to edit</button>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note" id="buildTag">Version: 11 Dec, 16:40</p>
+    <p class="note" id="buildTag">Version: 11 Dec, 16:50</p>
   </div>
 </aside>
 <div class="content">
@@ -637,9 +637,10 @@ function render(){
     const byId=new Map(all.map(g=>[g.id,g])), qs=queue.map(id=>byId.get(id)).filter(g=>g&&!g.completed);
     const rows=filtered(qs), pos=new Map(qs.map((g,i)=>[g.id,i+1]));
     h=`<h2 class="view">Queue</h2><p class="intro">What you're playing now and next, in order. Beaten games drop off by themselves.</p>
-      <div class="panel qadd"><label for="qPaste">Paste a list of titles, one per line, to add them from your library</label>
-      <textarea id="qPaste" style="min-height:110px;margin-top:6px" placeholder="Hollow Knight&#10;Outer Wilds"></textarea>
-      <div class="row"><button class="btn primary" type="button" id="qAdd">Add to queue</button><span class="note" id="qNote" role="status"></span></div></div>`+
+      ${canEdit()?`<div class="panel qadd"><label for="qPaste">Paste a list of games, one per line. Numbers at the start ("3 - The Pathless") are ignored; the list order is kept. Each line is matched to your library, like Log beaten games.</label>
+      <textarea id="qPaste" style="min-height:110px;margin-top:6px" placeholder="1 - Hollow Knight&#10;2 - Outer Wilds"></textarea>
+      <div class="row"><label class="note"><input type="checkbox" id="qReplace"> Replace my current queue with this list</label><button class="btn" type="button" id="qPreview">Preview</button><button class="btn primary" type="button" id="qApply" disabled>Add to queue</button><span class="note" id="qNote" role="status"></span></div>
+      <div id="qPrev"></div></div>`:''}`+
       (rows.length?grid(rows,{queue:true,pos}):empty(isFiltered()?'No games match your search.':'Your queue is empty. Paste some titles above, or open a game and select Add to queue.'));
   }else if(view==='finished'){
     const rows=S(filtered(fin)); const by={};
@@ -693,7 +694,7 @@ function render(){
   if(keepB&&$('#beatBox')){$('#beatBox').open=keepB.open;$('#beatPaste').value=keepB.val;$('#beatNote').textContent=keepB.note;$('#beatApply').disabled=keepB.dis;$('#beatApply').textContent=keepB.lbl;if(beatRows.length)drawBeat();}
   if(openBeat&&$('#beatBox')){openBeat=false;$('#beatBox').open=true;$('#beatPaste').focus()}
   if(keepSw&&$('#swList')) $('#swList').value=keepSw; if(keepSwN&&$('#swNote')) $('#swNote').textContent=keepSwN;
-  if(keepQ!=null&&$('#qPaste')){$('#qPaste').value=keepQ;$('#qNote').textContent=keepN}
+  if(keepQ!=null&&$('#qPaste')){$('#qPaste').value=keepQ;$('#qNote').textContent=keepN; if(qRows.length) drawQ();}
 }
 
 // ---------- paste import ----------
@@ -912,6 +913,50 @@ $('#delGame').onclick=()=>{
 dlg.addEventListener('close',()=>{$('#delGame').dataset.arm='';$('#delGame').textContent='Remove'});
 
 // ---------- queue, pills, theme ----------
+let qRows=[];
+const cleanListLine=l=>l.replace(/^[\s*•◦▪‣·●○■□>\-–—]+/,'').replace(/^(\[[ xX✓✔]?\]|[☐☑☒✓✔✅])\s*/,'').replace(/^\d{1,3}\s*[-.):–—]\s*/,'').replace(/\s*[(\[]\s*[\d.,]+\s*(h|hrs?|hours?)\s*[)\]]\s*$/i,'').trim();
+function qPreview(){
+  const seen=new Set();
+  qRows=$('#qPaste').value.split(/\r\n|[\r\n\u2028\u2029]/).map(cleanListLine).filter(t=>t&&!/^total\b/i.test(t)).map(t=>{
+    const c=games.map(g=>[Math.max(...noteVariants(t).map(v=>matchScore(v,g.title)))+(g.completed?0:0.02),g]).filter(x=>x[0]>=0.5).sort((a,b)=>b[0]-a[0]).slice(0,4);
+    const best=c[0]; let choice=best&&best[0]>=0.7?best[1].id:'new';
+    if(best&&best[0]>=0.7&&best[1].completed) choice='skip';
+    if(choice!=='new'&&choice!=='skip'){ if(seen.has(choice)) choice='skip'; seen.add(choice); }
+    return {title:t,cands:c.map(x=>({id:x[1].id,score:x[0]})),choice,sure:!!best&&best[0]>=0.9};
+  });
+  drawQ();
+}
+function qOutcome(r){
+  if(r.choice==='skip'){const g=r.cands[0]&&games.find(x=>x.id===r.cands[0].id);return {txt:g&&g.completed&&r.cands[0].score>=0.7?`Skipped: ${g.title} is already beaten`:'Skipped',act:false}}
+  if(r.choice==='new') return {txt:'Not in your library: added as a new game and queued',act:true};
+  const g=games.find(x=>x.id===r.choice);
+  if(g.completed) return {txt:'Already beaten, so it won\'t show in the queue',act:false};
+  if(!$('#qReplace').checked&&queue.includes(g.id)) return {txt:'Already in your queue',act:false};
+  return {txt:'Queued',act:true};
+}
+function drawQ(){
+  let pos=$('#qReplace').checked?0:queue.filter(id=>{const g=games.find(x=>x.id===id);return g&&!g.completed}).length;
+  const body=qRows.map((r,i)=>{const o=qOutcome(r); if(o.act) pos++;
+    const opts=r.cands.map(c=>{const g=games.find(x=>x.id===c.id);return `<option value="${esc(c.id)}"${r.choice===c.id?' selected':''}>${esc(g.title)}${g.completed?' (beaten)':''}</option>`}).join('')
+      +`<option value="new"${r.choice==='new'?' selected':''}>Add as a new game</option><option value="skip"${r.choice==='skip'?' selected':''}>Skip this line</option>`;
+    const flag=r.choice!=='new'&&r.choice!=='skip'&&!r.sure?' <span class="pill-warn">check</span>':'';
+    return `<tr${o.act?'':' class="muted"'}><td class="n">${o.act?'#'+pos:''}</td><td>${esc(r.title)}</td><td><select data-qi="${i}" aria-label="Match for ${esc(r.title)}">${opts}</select>${flag}</td><td>${esc(o.txt)}</td></tr>`}).join('');
+  const n=qRows.filter(r=>qOutcome(r).act).length;
+  $('#qApply').disabled=!n; $('#qApply').textContent=n?($('#qReplace').checked?`Make these ${n} my queue`:`Add ${n} to queue`):'Add to queue';
+  $('#qNote').textContent=qRows.length?`${qRows.length} lines read, ${n} to add.`:'Nothing found: paste one game per line.';
+  $('#qPrev').innerHTML=qRows.length?`<div class="scroll"><table class="stack"><thead><tr><th class="n">Place</th><th>From your list</th><th>Matches</th><th>What happens</th></tr></thead><tbody>${body}</tbody></table></div>`:'';
+}
+function qApply(){
+  const ids=[];
+  for(const r of qRows){const o=qOutcome(r); if(!o.act) continue;
+    if(r.choice==='new'){const id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);over[id]={title:r.title,platform:null,purchased:null,score:null,ttb:null,completed:null};ids.push(id)}
+    else ids.push(r.choice);}
+  if(ids.some(id=>over[id]&&!games.find(g=>g.id===id))){try{localStorage.setItem(PEND_LS,JSON.stringify(over))}catch(e){} rebuild(); schedulePush();}
+  queue=$('#qReplace').checked?ids:[...queue,...ids.filter(id=>!queue.includes(id))];
+  saveQueue(); const n=ids.length; qRows=[]; $('#qPaste').value='';
+  render(); if($('#qNote')) $('#qNote').textContent=`Queued ${n} game${n===1?'':'s'}.`;
+}
+document.addEventListener('change',e=>{if(e.target.dataset.qi!=null){qRows[+e.target.dataset.qi].choice=e.target.value;drawQ()}else if(e.target.id==='qReplace'&&qRows.length)drawQ()});
 function addTitlesToQueue(text){
   const lines=text.split(/\r?\n/).map(l=>l.split('\t').map(x=>x.trim()).filter(Boolean)).filter(f=>f.length);
   const added=[], already=[], missing=[], beaten=[];
@@ -927,11 +972,13 @@ function addTitlesToQueue(text){
   return {added,already,missing,beaten};
 }
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-pf],[data-st],[data-qmove],[data-qrm],#qAdd,#queueBtn,#themeBtn'); if(!t) return;
+  const t=e.target.closest('[data-pf],[data-st],[data-qmove],[data-qrm],#qAdd,#qPreview,#qApply,#queueBtn,#themeBtn'); if(!t) return;
   if(t.dataset.pf!=null){platF=t.dataset.pf;render()}
   else if(t.dataset.st!=null){stF=t.dataset.st;render()}
   else if(t.dataset.qmove){const i=queue.indexOf(t.dataset.id),j=i+(+t.dataset.qmove); if(i<0||j<0||j>=queue.length)return; [queue[i],queue[j]]=[queue[j],queue[i]]; saveQueue();}
   else if(t.dataset.qrm){queue=queue.filter(x=>x!==t.dataset.qrm); saveQueue(); toast('Removed from queue')}
+  else if(t.id==='qPreview') qPreview();
+  else if(t.id==='qApply') qApply();
   else if(t.id==='qAdd'){const r=addTitlesToQueue($('#qPaste').value); $('#qPaste').value='';
     const msg=[r.added.length?`Added ${r.added.length}`:'',r.already.length?`${r.already.length} already queued`:'',r.beaten.length?`Already beaten: ${r.beaten.join(', ')}`:'',r.missing.length?`Not in your library: ${r.missing.join(', ')}`:''].filter(Boolean).join('. ');
     render(); if($('#qNote')) $('#qNote').textContent=msg||'Nothing to add.';}
