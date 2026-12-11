@@ -7,14 +7,12 @@
   "4",
   "umxj41emj5627",
   "5",
-  "6",
   "8",
   "umxj41emj1zar",
   "11",
   "umxj4b36rhetf",
   "12",
   "umxj41emjd5gv",
-  "13",
   "14",
   "15",
   "17",
@@ -100,7 +98,9 @@
   "umxj4b36r3gsa",
   "102",
   "umxj4b36r82tw",
-  "umxj4b36rnhr9"
+  "umxj4b36rnhr9",
+  "umxj41emjw105",
+  "103"
  ],
  "titles": {
   "1": "Stardew Valley",
@@ -108,11 +108,9 @@
   "3": "Left 4 Dead 2",
   "4": "Slay the Spire",
   "5": "Binding of Isaac: Rebirth",
-  "6": "Hollow Knight",
   "8": "Dishonored",
   "11": "Subnautica",
   "12": "Hotline Miami",
-  "13": "Resident Evil 2",
   "14": "Brotato",
   "15": "Factorio",
   "17": "Persona 4 Golden",
@@ -187,6 +185,7 @@
   "100": "Cassette Beasts",
   "101": "Symphony of War: The Nephilim Saga",
   "102": "The Stanley Parable: Ultra Deluxe",
+  "103": "In Sound Mind",
   "umxj41emj5627": "Half-Life: Alyx",
   "umxj41emj1zar": "Chants of Sennaar",
   "umxj4b36rhetf": "Balatro",
@@ -202,10 +201,55 @@
   "umxj41emjt8q8": "Star★Vaders",
   "umxj4b36r3gsa": "Nine Sols",
   "umxj4b36r82tw": "Like a Dragon Gaiden: The Man Who Erased His Name",
-  "umxj4b36rnhr9": "Against the Storm"
+  "umxj4b36rnhr9": "Against the Storm",
+  "umxj41emjw105": "Librarian: Tidy Up the Arcane Library!"
  },
- "updated": "2026-12-11T16:05:35.042Z",
+ "updated": "2026-12-11T16:23:45.741Z",
  "log": [
+  {
+   "kind": "in",
+   "id": "103",
+   "title": "In Sound Mind",
+   "date": "2026-12-11",
+   "at": "2026-12-11T16:23:45.741Z",
+   "nowRank": 100,
+   "wasRank": null
+  },
+  {
+   "kind": "in",
+   "id": "umxj41emjw105",
+   "title": "Librarian: Tidy Up the Arcane Library!",
+   "date": "2026-12-11",
+   "at": "2026-12-11T16:23:45.741Z",
+   "nowRank": 99,
+   "wasRank": null
+  },
+  {
+   "kind": "beaten",
+   "id": "13",
+   "title": "Resident Evil 2",
+   "date": "2026-12-11",
+   "at": "2026-12-11T16:23:45.741Z",
+   "wasRank": 14,
+   "nowRank": null,
+   "by": [
+    "Librarian: Tidy Up the Arcane Library!",
+    "In Sound Mind"
+   ]
+  },
+  {
+   "kind": "beaten",
+   "id": "6",
+   "title": "Hollow Knight",
+   "date": "2026-12-11",
+   "at": "2026-12-11T16:23:45.741Z",
+   "wasRank": 7,
+   "nowRank": null,
+   "by": [
+    "Librarian: Tidy Up the Arcane Library!",
+    "In Sound Mind"
+   ]
+  },
   {
    "kind": "in",
    "id": "umxj41emjt8q8",
