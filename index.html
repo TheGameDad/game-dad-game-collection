@@ -324,6 +324,19 @@ a.tile:hover{background:var(--glass)}
 .pill[aria-pressed=true]{background:light-dark(#17130f,#fff);color:light-dark(#fff,#111);border-color:transparent;opacity:1}
 .rank{min-width:30px;padding:3px 9px;font-size:14px;font-weight:800;background:rgb(0 0 0/.6);box-shadow:inset 0 0 0 1px rgb(255 255 255/.15)}
 @media(max-width:600px){.tlabel{padding:0 10px;font-size:11px}}
+/* queue highlight */
+.switch{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:24px;border:1px solid var(--line);background:var(--glass);font-size:14px;font-weight:600;white-space:nowrap}
+.switch small{font-weight:400;color:var(--muted)}
+.switch .knob{position:relative;width:38px;height:22px;border-radius:11px;background:var(--glass-hi);box-shadow:inset 0 0 0 1px var(--line);transition:background .15s}
+.switch .knob::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.4);transition:transform .15s}
+.switch[aria-checked=true] .knob{background:#2fbf5b}
+.switch[aria-checked=true] .knob::after{transform:translateX(16px)}
+.switch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.switch .knob,.switch .knob::after{transition:none}}
+.card.inq .cover{box-shadow:0 0 0 3px #3ddc6e,0 10px 30px rgb(0 0 0/.35)}
+.card.inq .art::after{content:"";position:absolute;inset:0;z-index:1;background:rgb(40 200 95/.16);pointer-events:none}
+.qtag{position:absolute;top:12px;right:12px;z-index:2;padding:4px 9px;border-radius:14px;background:#2fbf5b;color:#06210f;font-size:12px;font-weight:800;white-space:nowrap}
+@media(max-width:600px){.phead{flex-direction:column;align-items:flex-start}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent.replace(/[▲▼]/g,'').trim()||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -357,7 +370,7 @@ a.tile:hover{background:var(--glass)}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 11 Dec, 22:10</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 11 Dec, 22:20</span></p>
   </div>
 </aside>
 <div class="content">
@@ -660,8 +673,9 @@ function card(g,o){
   const r=(o.rank&&o.rank.get(g.id))||(o.queue&&o.pos&&o.pos.get(g.id)), done=!!g.completed;
   const when=done?MN[+g.completed.slice(5,7)-1]+' '+g.completed.slice(0,4):'';
   const meta=[g.score!=null?`<span title="Steam score">★ ${g.score.toFixed(1)}</span>`:'',g.ttb?`<span title="Time to beat">${esc(fmtN(g.ttb))} h</span>`:''].join('');
-  return `<article class="card${done?' done':''}${g.id===justDone?' cheer':''}">
-<button class="cover" type="button" data-edit="${esc(g.id)}" title="${esc(g.title)}" style="--h:${hue(g.title)}" aria-label="Edit ${esc(g.title)}${done?', beaten':''}"><span class="art">${/^https:\/\//.test(g.cover||'')?`<span class="ttl" aria-hidden="true">${esc(g.title)}</span><img src="${esc(g.cover)}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="ttl" aria-hidden="true">${esc(g.title)}</span>`}</span><span class="fade" aria-hidden="true"></span><span class="ov" aria-hidden="true"><span class="plat">${esc(g.platform||'No platform')}</span><b class="t">${esc(g.title)}</b><span class="stats2">${g.score!=null?`<span class="sc" title="${g.scoreSrc==='metacritic'?'Metacritic score':'Steam score'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>${g.scoreSrc==='metacritic'?`${g.score.toFixed(0)}<small class="src">MC</small>`:g.score.toFixed(1)}</span>`:''}${g.ttb?`<span title="Time to beat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6zM11 6.5v6.1l4.6 2.8 1-1.7-3.6-2.2V6.5z"/></svg>${esc(fmtN(g.ttb))}H</span>`:''}</span></span><span class="gloss" aria-hidden="true"></span>${done?`<span class="crown" title="Beaten ${when}">${when}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5l4.6 4 4.4-6.5 4.4 6.5 4.6-4-1.8 10.5H4.8zM4.8 19.5h14.4V21H4.8z"/></svg></span>`:''}${r?`<span class="rank">${r}</span>`:''}</button>
+  const qn=showQ&&view==='unbeaten'&&!done?queue.indexOf(g.id)+1:0;
+  return `<article class="card${done?' done':''}${qn?' inq':''}${g.id===justDone?' cheer':''}">
+<button class="cover" type="button" data-edit="${esc(g.id)}" title="${esc(g.title)}" style="--h:${hue(g.title)}" aria-label="Edit ${esc(g.title)}${done?', beaten':''}"><span class="art">${/^https:\/\//.test(g.cover||'')?`<span class="ttl" aria-hidden="true">${esc(g.title)}</span><img src="${esc(g.cover)}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="ttl" aria-hidden="true">${esc(g.title)}</span>`}</span><span class="fade" aria-hidden="true"></span><span class="ov" aria-hidden="true"><span class="plat">${esc(g.platform||'No platform')}</span><b class="t">${esc(g.title)}</b><span class="stats2">${g.score!=null?`<span class="sc" title="${g.scoreSrc==='metacritic'?'Metacritic score':'Steam score'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>${g.scoreSrc==='metacritic'?`${g.score.toFixed(0)}<small class="src">MC</small>`:g.score.toFixed(1)}</span>`:''}${g.ttb?`<span title="Time to beat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6zM11 6.5v6.1l4.6 2.8 1-1.7-3.6-2.2V6.5z"/></svg>${esc(fmtN(g.ttb))}H</span>`:''}</span></span><span class="gloss" aria-hidden="true"></span>${qn?`<span class="qtag">Play next #${qn}</span>`:''}${done?`<span class="crown" title="Beaten ${when}">${when}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5l4.6 4 4.4-6.5 4.4 6.5 4.6-4-1.8 10.5H4.8zM4.8 19.5h14.4V21H4.8z"/></svg></span>`:''}${r?`<span class="rank">${r}</span>`:''}</button>
 <div class="info"><h3 class="sr">${esc(g.title)}</h3>${o.gaps?`<p class="gap">Missing ${esc(g.gaps.join(', '))}</p><div class="fixes"><button class="btn small" type="button" data-edit="${esc(g.id)}">Fill in</button><button class="btn small" type="button" disabled title="Coming later">Fetch</button></div>`:''}${o.beatBtn&&!g.completed?`<button class="beatbtn" type="button" data-beat="${esc(g.id)}" data-from="${esc(o.beatBtn)}">👑 I've beaten this</button>`:''}</div></article>`;
 }
 const grid=(rows,o={})=>`<div class="cards">${rows.map(g=>card(g,o)).join('')}</div>`;
@@ -685,6 +699,9 @@ function pickPool(back){
   let pool=pick.from==='queue'?queue.map(id=>games.find(g=>g.id===id)).filter(g=>g&&!g.completed):pick.from==='top'?back.filter(g=>top.has(g.id)):back;
   return pool.filter(g=>max>=1e9||(g.ttb&&g.ttb<=max));
 }
+// ---------- queue highlight toggle (Unbeaten games) ----------
+let showQ=false; try{showQ=localStorage.getItem('gp.showq')==='1'}catch(e){}
+document.addEventListener('click',e=>{const b=e.target.closest('#showQ'); if(!b) return; showQ=!showQ; try{localStorage.setItem('gp.showq',showQ?'1':'0')}catch(x){} render()});
 // ---------- top 100 news ticker ----------
 const UP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l7 9h-4.5v5h-5v-5H5z"/></svg>';
 const DOWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19l-7-9h4.5V5h5v5H19z"/></svg>';
@@ -806,7 +823,7 @@ function render(){
         const rows=filtered(r), inTop=rows.filter(g=>rank.get(g.id)<=100), rest=rows.filter(g=>rank.get(g.id)>100);
     const unscored=filtered(back.filter(g=>g.score==null));
     const qv=$('#q').value.trim();
-    h=`<header class="phead"><div><h2 class="view">${qv?`Unbeaten games matching “${esc(qv)}”`:'Unbeaten games'}</h2><p class="intro">${back.length} games still to beat, ranked by score. Your top 100 sits above the line.</p></div></header>`+
+    h=`<header class="phead"><div><h2 class="view">${qv?`Unbeaten games matching “${esc(qv)}”`:'Unbeaten games'}</h2><p class="intro">${back.length} games still to beat, ranked by score. Your top 100 sits above the line.</p></div><button type="button" class="switch" id="showQ" role="switch" aria-checked="${showQ}"><span class="knob" aria-hidden="true"></span>Highlight my queue${showQ?` <small>${queue.filter(id=>{const g=games.find(x=>x.id===id);return g&&!g.completed}).length} games</small>`:''}</button></header>`+
       ticker()+
       (inTop.length?rowh('Your top 100',null,`${inTop.length} game${inTop.length===1?'':'s'}${isFiltered()?' matching':''}`)+grid(inTop,{rank}):'')+
       `<div class="cutoff" role="separator"><span>Top 100 cut-off</span></div>`+
