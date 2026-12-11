@@ -131,6 +131,7 @@ footer{color:var(--muted);font-size:13px;padding:30px 0 40px}
 .ov b{font-size:15px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ov .stats2{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:14px;font-variant-numeric:tabular-nums}
 .ov .stats2 span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.ov .src{font-size:10px;font-weight:700;opacity:.75;margin-left:2px}
 .ov svg{width:15px;height:15px;flex:none;fill:currentColor}
 .gloss{position:absolute;inset:0;border-radius:14px;pointer-events:none;box-shadow:inset 0 0 0 1px rgb(255 255 255/.08)}
 .card.done .art::after{content:"";position:absolute;inset:0;background:rgb(0 0 0/.3)}
@@ -209,7 +210,7 @@ body.ro .qctl,body.ro #queueBtn,body.ro .qadd{display:none}
   <div class="grid">
     <label style="grid-column:1/-1">Title<input name="title" required></label>
     <label>Platform<select name="platform"></select></label>
-    <label>Steam score<input name="score" inputmode="decimal" placeholder="e.g. 92.5"></label>
+    <label>Score (Steam or Metacritic)<input name="score" inputmode="decimal" placeholder="e.g. 92.5"></label>
     <label>Time to beat (hours)<input name="ttb" inputmode="decimal" placeholder="e.g. 12"></label>
     <label>Date purchased<input name="purchased" type="date"></label>
     <label>Date completed<input name="completed" type="date"></label>
@@ -334,7 +335,7 @@ function gapsOf(g){
   if(!g.platform) out.push('platform');
   if(g.ttb==null||g.ttb===0) out.push('time to beat');
   else if(g.score!=null&&g.ttb===g.score) out.push('time to beat looks wrong');
-  if(g.score==null&&(!g.platform||STEAMY.has(g.platform))) out.push('Steam score');
+  if(g.score==null) out.push(!g.platform||STEAMY.has(g.platform)?'Steam score':'Metacritic score');
   if(!g.purchased) out.push('purchase date');
   if(g.dlc) out.push('looks like DLC, not a game');
   return out;
@@ -489,7 +490,7 @@ function card(g,o){
   const when=done?MN[+g.completed.slice(5,7)-1]+' '+g.completed.slice(0,4):'';
   const meta=[g.score!=null?`<span title="Steam score">★ ${g.score.toFixed(1)}</span>`:'',g.ttb?`<span title="Time to beat">${esc(fmtN(g.ttb))} h</span>`:''].join('');
   return `<article class="card${done?' done':''}${g.id===justDone?' cheer':''}">
-<button class="cover" type="button" data-edit="${esc(g.id)}" title="${esc(g.title)}" style="--h:${hue(g.title)}" aria-label="Edit ${esc(g.title)}${done?', beaten':''}"><span class="art">${/^https:\/\//.test(g.cover||'')?`<span class="ttl" aria-hidden="true">${esc(g.title)}</span><img src="${esc(g.cover)}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="ttl" aria-hidden="true">${esc(g.title)}</span>`}</span><span class="fade" aria-hidden="true"></span><span class="ov" aria-hidden="true"><b>${esc(g.platform||'No platform')}</b><span class="stats2">${g.score!=null?`<span title="Steam score"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>${g.score.toFixed(1)}</span>`:''}${g.ttb?`<span title="Time to beat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6zM11 6.5v6.1l4.6 2.8 1-1.7-3.6-2.2V6.5z"/></svg>${esc(fmtN(g.ttb))}H</span>`:''}</span></span><span class="gloss" aria-hidden="true"></span>${done?`<span class="crown" title="Beaten ${when}">${when}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5l4.6 4 4.4-6.5 4.4 6.5 4.6-4-1.8 10.5H4.8zM4.8 19.5h14.4V21H4.8z"/></svg></span>`:''}${r?`<span class="rank">${r}</span>`:''}</button>
+<button class="cover" type="button" data-edit="${esc(g.id)}" title="${esc(g.title)}" style="--h:${hue(g.title)}" aria-label="Edit ${esc(g.title)}${done?', beaten':''}"><span class="art">${/^https:\/\//.test(g.cover||'')?`<span class="ttl" aria-hidden="true">${esc(g.title)}</span><img src="${esc(g.cover)}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="ttl" aria-hidden="true">${esc(g.title)}</span>`}</span><span class="fade" aria-hidden="true"></span><span class="ov" aria-hidden="true"><b>${esc(g.platform||'No platform')}</b><span class="stats2">${g.score!=null?`<span title="${g.scoreSrc==='metacritic'?'Metacritic score':'Steam score'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>${g.scoreSrc==='metacritic'?`${g.score.toFixed(0)}<small class="src">MC</small>`:g.score.toFixed(1)}</span>`:''}${g.ttb?`<span title="Time to beat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6zM11 6.5v6.1l4.6 2.8 1-1.7-3.6-2.2V6.5z"/></svg>${esc(fmtN(g.ttb))}H</span>`:''}</span></span><span class="gloss" aria-hidden="true"></span>${done?`<span class="crown" title="Beaten ${when}">${when}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5l4.6 4 4.4-6.5 4.4 6.5 4.6-4-1.8 10.5H4.8zM4.8 19.5h14.4V21H4.8z"/></svg></span>`:''}${r?`<span class="rank">${r}</span>`:''}</button>
 <div class="info"><h3 class="sr">${esc(g.title)}</h3>${o.gaps?`<p class="gap">Missing ${esc(g.gaps.join(', '))}</p><div class="fixes"><button class="btn small" type="button" data-edit="${esc(g.id)}">Fill in</button><button class="btn small" type="button" disabled title="Coming later">Fetch</button></div>`:''}${o.queue?`<div class="qctl"><button class="btn small" type="button" data-qmove="-1" data-id="${esc(g.id)}" aria-label="Move up">↑</button><button class="btn small" type="button" data-qmove="1" data-id="${esc(g.id)}" aria-label="Move down">↓</button><button class="btn small" type="button" data-qrm="${esc(g.id)}" aria-label="Remove from queue">✕</button></div>`:''}</div></article>`;
 }
 const grid=(rows,o={})=>`<div class="cards">${rows.map(g=>card(g,o)).join('')}</div>`;
@@ -538,7 +539,7 @@ function render(){
       (years.length?years.map(y=>{const hs=by[y].reduce((s,g)=>s+(g.ttb||0),0);return `<h3 class="year">${y}<small>${by[y].length} game${by[y].length>1?'s':''} · about ${Math.round(hs)} hours</small></h3>`+grid(by[y])}).join(''):empty('No finished games match.'));
   }else if(view==='switch'){
     const rows=S(filtered(all.filter(g=>g.platform==='Switch')));
-    h=`<h2 class="view">Switch</h2><p class="intro">Switch games kept apart from your Steam library. Add them by hand; Steam score is optional here.</p>
+    h=`<h2 class="view">Switch</h2><p class="intro">Your Switch games. Paste titles under Add games with the platform set to Switch, and the robot finds the box art, time to beat and Metacritic score.</p>
       <div class="row"><button class="btn primary" type="button" data-new="Switch">+ Add a Switch game</button></div>`+
       (rows.length?grid(rows):empty('No Switch games yet.'));
   }else if(view==='attention'){
@@ -562,17 +563,17 @@ function render(){
   }else if(view==='add'){
     if(v.querySelector('#paste')) return; // keep the add form intact while data refreshes
     h=`<h2 class="view">Add games</h2>
-    <div class="panel"><p class="intro">Select all on Steam&#39;s <a href="https://store.steampowered.com/account/licenses/">Licenses and product keys</a> page, copy, and paste it here. The purchase date and title are picked up; shop tags like "Retail (ROW)" are tidied away; soundtracks, packs, demos, ads, drivers, free licences and games you already have are left out. Plain titles (one per line) or rows from your spreadsheet work too. You can paste the whole page, headers and all, one page at a time. A few minutes after you add games, the Steam score and time to beat fill in by themselves (from Steam reviews and HowLongToBeat). Anything it can't find stays in Needs attention.</p>
+    <div class="panel"><p class="intro">Select all on Steam&#39;s <a href="https://store.steampowered.com/account/licenses/">Licenses and product keys</a> page, copy, and paste it here. The purchase date and title are picked up; shop tags like "Retail (ROW)" are tidied away; soundtracks, packs, demos, ads, drivers, free licences and games you already have are left out. Plain titles (one per line) or rows from your spreadsheet work too. You can paste the whole page, headers and all, one page at a time. A few minutes after you add games, the score, time to beat and cover art fill in by themselves: Steam reviews for SteamOS games, Metacritic for Switch and other consoles, and HowLongToBeat for times. For Switch, set the platform to Switch and paste one title per line; leave the purchase date blank and add it later from Needs attention. Anything it can't find stays in Needs attention.</p>
       <textarea id="paste" aria-label="Games to add" placeholder="11 Dec, 2026&#9;Hades&#9;Steam Store&#10;Celeste&#10;Balatro"></textarea>
       <div class="grid" style="margin-top:12px">
         <label>Platform for these games<select id="pastePlat">${platOptions('SteamOS')}</select></label>
-        <label>Purchase date for titles without one<input type="date" id="pasteDate"></label>
+        <label>Purchase date for titles without one (leave blank to add later)<input type="date" id="pasteDate"></label>
       </div>
       <div class="row"><button class="btn" type="button" id="preview">Preview</button><button class="btn primary" type="button" id="doAdd" disabled>Add games</button><span class="note" id="pasteNote"></span></div>
       <div id="pastePrev"></div>
     </div>
     <div class="row"><button class="btn" type="button" data-new="">Add one game with all its details</button></div>`;
-    v.innerHTML=h; $('#pasteDate').value=todayISO(); return;
+    v.innerHTML=h; $('#pasteDate').value=todayISO(); $('#pastePlat').addEventListener('change',e=>{if(!STEAMY.has(e.target.value)) $('#pasteDate').value=''}); return;
   }
   v.innerHTML=h;
   if(keepQ!=null&&$('#qPaste')){$('#qPaste').value=keepQ;$('#qNote').textContent=keepN}
@@ -601,7 +602,7 @@ function cleanTitle(t){
   return t;
 }
 function parsePaste(){
-  const plat=platVal($('#pastePlat')), d=$('#pasteDate').value||todayISO();
+  const plat=platVal($('#pastePlat')), d=$('#pasteDate').value||null;
   const have=new Set(games.map(g=>norm(g.title)));
   const seen=new Set(); const add=[], skip=[], junk=[];
   const lines=$('#paste').value.split(/\r?\n/);

@@ -7,7 +7,7 @@ Runs in GitHub Actions. For each game missing a score or time to beat it:
 Each game is looked up at most once every 30 days, so titles it can't match
 don't get searched forever. Then it commits games.json back to the repo.
 """
-import json, math, re, subprocess, sys, time, datetime, urllib.parse, urllib.request
+import html as htmllib, json, math, re, subprocess, sys, time, datetime, urllib.parse, urllib.request
 
 GAMES = "games.json"
 MAX_PER_RUN = 80
@@ -15,6 +15,8 @@ MAX_APPID_PER_RUN = 250   # cheap lookups: just the Steam store id, for cover ar
 RETRY_DAYS = 30
 TODAY = datetime.date.today().isoformat()
 UA = {"User-Agent": "Mozilla/5.0 (game-collection-filler)"}
+BROWSER = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+           "Accept-Language": "en-GB,en;q=0.9"}
 STEAMY = (None, "", "SteamOS", "Steam Frame", "PC", "Steam Deck", "Steam Machine")  # other platforms have no Steam page
 JUNK = re.compile(r"soundtrack|\bost\b|\bdemo\b|playtest|season pass|\bdlc\b|artbook|dedicated server|\bsdk\b|wallpaper", re.I)
 
@@ -97,7 +99,20 @@ def steam_covers(appids):
 
 
 _hltb = None
+_hltb_cache = {}
 def hltb_hours(title):
+    return hltb_info(title)[0]
+
+
+def hltb_info(title):
+    """(main story hours, box art url) from HowLongToBeat."""
+    if title in _hltb_cache:
+        return _hltb_cache[title]
+    _hltb_cache[title] = r = _hltb_info(title)
+    return r
+
+
+def _hltb_info(title):
     global _hltb
     try:
         if _hltb is None:
@@ -106,20 +121,77 @@ def hltb_hours(title):
         res = _hltb.search(title) or []
     except Exception as e:
         print("  hltb failed", e)
-        return None
+        return None, None
     if not res:
-        return None
+        return None, None
     best = max(res, key=lambda r: r.similarity)
     if best.similarity < 0.6:
-        return None
+        return None, None
     h = best.main_story or best.main_extra or best.completionist
-    return round(h * 2) / 2 if h else None
+    img = getattr(best, "game_image_url", None)
+    if img and not img.startswith("https://"):
+        img = None
+    return (round(h * 2) / 2 if h else None), img
+
+
+def get_text(url, tries=2):
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers=BROWSER)
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            if i == tries - 1:
+                print("  fetch failed", url, e)
+        except Exception as e:
+            if i == tries - 1:
+                print("  fetch failed", url, e)
+        time.sleep(3 * (i + 1))
+    return None
+
+
+def mc_slug(t):
+    t = re.sub(r"[™®©'’.]", "", (t or "").lower()).replace("&", "and")
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+
+
+def metacritic(title, platform_slug="nintendo-switch"):
+    """Metascore (0-100) from the game's Metacritic page, or None."""
+    slugs = [mc_slug(title)]
+    short = re.split(r"\s[:\-–]\s|:\s", title)[0]
+    if short != title:
+        slugs.append(mc_slug(short))
+    for slug in dict.fromkeys(slugs):
+        for url in (f"https://www.metacritic.com/game/{slug}/?platform={platform_slug}", f"https://www.metacritic.com/game/{slug}/"):
+            page = get_text(url)
+            if not page:
+                continue
+            for block in re.findall(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', page, re.S):
+                try:
+                    d = json.loads(htmllib.unescape(block))
+                except Exception:
+                    continue
+                for item in (d if isinstance(d, list) else [d]):
+                    r = (item or {}).get("aggregateRating") or {}
+                    v = r.get("ratingValue")
+                    if v is not None:
+                        try:
+                            v = float(v)
+                        except ValueError:
+                            continue
+                        if v <= 10:   # user score scale, not the metascore
+                            continue
+                        return int(round(v))
+            break  # page exists but has no metascore yet
+    return None
 
 
 def needs(g):
-    if g.get("platform") not in STEAMY:
-        return False
     missing = g.get("score") is None or not g.get("ttb") or g.get("ttb") == g.get("score")
+    if g.get("platform") not in STEAMY:
+        missing = missing or not g.get("cover")
     if not missing:
         return False
     last = (g.get("lookup") or {}).get("date")
@@ -134,7 +206,26 @@ def recent(d):
     return bool(d) and (datetime.date.today() - datetime.date.fromisoformat(d)).days < RETRY_DAYS
 
 
+def lookup_other(g):
+    """Switch and other consoles: Metacritic score, HowLongToBeat time and box art."""
+    upd = {}
+    if g.get("score") is None:
+        sc = metacritic(g["title"])
+        if sc is not None:
+            upd["score"] = sc
+            upd["scoreSrc"] = "metacritic"
+    h, img = hltb_info(g["title"])
+    if h and (not g.get("ttb") or g.get("ttb") == g.get("score")):
+        upd["ttb"] = h
+    if img and not g.get("cover"):
+        upd["cover"] = img
+    upd["lookup"] = {**(g.get("lookup") or {}), "date": TODAY, "mc": "score" in upd, "hltb": bool(h)}
+    return upd
+
+
 def lookup(g):
+    if g.get("platform") not in STEAMY:
+        return lookup_other(g)
     upd = {}
     appid = g.get("appid")
     if not appid:
@@ -168,7 +259,9 @@ def apply(updates):
         if u:
             # never overwrite something typed in by hand since we looked
             for k, v in u.items():
-                if k in ("score", "ttb") and g.get(k) not in (None, 0) and not (k == "ttb" and g.get("ttb") == g.get("score")):
+                if k == "scoreSrc" and "score" in u and g.get("score") != u["score"]:
+                    continue
+                if k in ("score", "ttb", "cover") and g.get(k) not in (None, 0, "") and not (k == "ttb" and g.get("ttb") == g.get("score")):
                     continue
                 g[k] = v
     write(games)
@@ -238,6 +331,8 @@ def main():
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "selftest":
+        for t in ["The Legend of Zelda: Tears of the Kingdom", "Super Mario Odyssey", "Metroid Dread", "Animal Crossing: New Horizons", "Pikmin 4"]:
+            print("SWITCH", t, "-> metacritic:", metacritic(t), "hltb:", hltb_info(t))
         for t in ["Stardew Valley", "Trepang2", "Sea of Stars: Sunset Edition", "Dead Cells: The Bad Seed"]:
             hit = steam_find(t)
             aid = hit and hit["id"]
