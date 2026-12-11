@@ -384,7 +384,7 @@ dialog.wide{width:min(900px,94vw);background:var(--panel);border-color:var(--lin
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 11 Dec, 22:45</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 11 Dec, 22:50</span></p>
   </div>
 </aside>
 <div class="content">
@@ -859,11 +859,11 @@ function render(){
     const pos=new Map(qs.map((g,i)=>[g.id,i+1]));
     const totH=qs.reduce((t,g)=>t+(g.ttb||0),0);
     h=`<header class="phead"><div><h2 class="view">Queue</h2><p class="intro">Play next is your running order. Beat one and a random Backlog game takes its place.</p></div>
-      <div class="pactions"><button class="btn primary" type="button" data-qopen="queue">+ Add to Play next</button><button class="btn ghost" type="button" data-qopen="backlog">+ Add to Backlog</button></div></header>`+
+      <div class="pactions"><button class="btn primary" type="button" data-qopen="">+ Add games to queue</button></div></header>`+
       rowh('Play next',null,`${qs.length} game${qs.length===1?'':'s'}${totH?` · about ${Math.round(totH).toLocaleString()} hours`:''}`)+
-      (qs.length?grid(qs,{pos,beatBtn:'queue',rank:pos}):empty('Nothing in Play next yet. Use "+ Add to Play next" to paste a list.'))+
+      (qs.length?grid(qs,{pos,beatBtn:'queue',rank:pos}):empty('Nothing in Play next yet. Use "+ Add games to queue" to paste a list.'))+
       rowh('Backlog list',null,`${bl.length} game${bl.length===1?'':'s'}, longest first · one is picked at random when you beat something`)+
-      (bl.length?`<div class="panel tablepanel">${backlogTable(bl)}</div>`:empty('Your Backlog list is empty. Use "+ Add to Backlog" to paste a list.'));
+      (bl.length?`<div class="panel tablepanel">${backlogTable(bl)}</div>`:empty('Your Backlog list is empty. Use "+ Add games to queue" and choose Backlog list.'));
   }else if(view==='finished'){
     const rows=S(filtered(fin)); const by={};
     for(const g of rows){const y=g.completed.slice(0,4);(by[y]=by[y]||[]).push(g)}
@@ -1184,7 +1184,7 @@ function qApply(){
   $('#qPrev').innerHTML=''; $('#qNote').textContent=''; $('#qApply').disabled=true; $('#qDlg').close();
   render(); toast(`Added ${n} game${n===1?'':'s'} to ${qTarget==='backlog'?'the Backlog list':'Play next'}.`);
 }
-document.addEventListener('click',e=>{const o=e.target.closest('[data-qopen]'); if(o){ if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return} qTarget=o.dataset.qopen; $('#qTarget').value=qTarget; if(qRows.length) drawQ(); $('#qDlg').showModal(); $('#qPaste').focus(); } if(e.target.closest('#qClose')) $('#qDlg').close(); });
+document.addEventListener('click',e=>{const o=e.target.closest('[data-qopen]'); if(o){ if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return} if(o.dataset.qopen) qTarget=o.dataset.qopen; $('#qTarget').value=qTarget; if(qRows.length) drawQ(); $('#qDlg').showModal(); $('#qPaste').focus(); } if(e.target.closest('#qClose')) $('#qDlg').close(); });
 document.addEventListener('change',e=>{if(e.target.dataset.qi!=null){qRows[+e.target.dataset.qi].choice=e.target.value;drawQ()}else if(e.target.id==='qReplace'&&qRows.length)drawQ(); else if(e.target.id==='qTarget'){qTarget=e.target.value; if(qRows.length)drawQ()}});
 function backlogTable(bl){
   const rows=[...bl].sort((x,y)=>(y.ttb||-1)-(x.ttb||-1)||x.title.localeCompare(y.title));
