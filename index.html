@@ -68,7 +68,7 @@ dialog h2{margin:0 0 12px;font-size:20px}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 /* card grid */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 16px;margin:10px 0 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:30px 24px;margin:10px 0 8px}
 .card{position:relative;display:flex;flex-direction:column;gap:8px}
 .cover{all:unset;box-sizing:border-box;position:relative;display:grid;place-items:center;aspect-ratio:3/4;width:100%;border-radius:var(--radius);cursor:pointer;overflow:hidden;
   background:linear-gradient(150deg,hsl(var(--h) 42% 58%),hsl(calc(var(--h) + 40) 46% 32%));color:#fff;box-shadow:0 1px 2px rgb(0 0 0/.15);transition:transform .15s}
@@ -122,12 +122,13 @@ footer{color:var(--muted);font-size:13px;padding:30px 0 40px}
   .side .stats{flex-direction:row;flex-wrap:wrap;gap:2px 12px}
 }
 /* poster cards: cover fills the card, details sit on a dark fade at the bottom */
-.cover{aspect-ratio:2/3;padding:0;border-radius:14px;background:#15161a;display:block;box-shadow:0 2px 10px rgb(0 0 0/.25)}
-.art{position:absolute;inset:0;display:grid;place-items:center;padding:12px 12px 70px;text-align:center;background:linear-gradient(150deg,hsl(var(--h) 42% 50%),hsl(calc(var(--h) + 40) 46% 26%))}
+.cover{aspect-ratio:2/3.65;padding:0;border-radius:14px;background:#0b0b0d;display:block;box-shadow:0 2px 10px rgb(0 0 0/.25)}
+.art{position:absolute;left:0;right:0;top:0;aspect-ratio:2/3;display:grid;place-items:center;padding:12px;text-align:center;background:linear-gradient(150deg,hsl(var(--h) 42% 50%),hsl(calc(var(--h) + 40) 46% 26%))}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.art::before{content:"";position:absolute;left:0;right:0;bottom:-1px;height:30%;z-index:1;background:linear-gradient(to top,#0b0b0d,rgb(11 11 13/0));pointer-events:none}
 .art .ttl{font-size:clamp(16px,1.6vw,20px);font-weight:800;line-height:1.15;text-shadow:0 2px 8px rgb(0 0 0/.35);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.fade{position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(to top,rgb(0 0 0/.92),rgb(0 0 0/.6) 35%,rgb(0 0 0/0));pointer-events:none}
-.ov{position:absolute;left:12px;right:12px;bottom:11px;z-index:1;display:flex;flex-direction:column;gap:4px;text-align:left}
+.fade{display:none}
+.ov{position:absolute;left:12px;right:12px;bottom:14px;color:#fff;z-index:1;display:flex;flex-direction:column;gap:4px;text-align:left}
 .ov b{font-size:15px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ov .stats2{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:14px;font-variant-numeric:tabular-nums}
 .ov .stats2 span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
@@ -153,6 +154,10 @@ footer{color:var(--muted);font-size:13px;padding:30px 0 40px}
 .pills{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 6px}
 .pill{min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:18px;background:var(--bg);cursor:pointer;font-size:14px}
 .pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill-warn{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--warn);color:#fff;font-size:12px;font-weight:600}
+tr.muted td{opacity:.6}
+#beatPrev select{max-width:260px}
+#beatPrev td:last-child{min-width:150px}
 .pills .sep{width:1px;background:var(--line);margin:4px 6px}
 .qctl{display:flex;gap:6px;margin-top:6px}
 .attn{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:24px;align-items:start;margin-top:12px}
@@ -214,6 +219,7 @@ body.ro .qctl,body.ro #queueBtn,body.ro .qadd{display:none}
     <label>Time to beat (hours)<input name="ttb" inputmode="decimal" placeholder="e.g. 12"></label>
     <label>Date purchased<input name="purchased" type="date"></label>
     <label>Date completed<input name="completed" type="date"></label>
+    <label>Hours played<input name="played" inputmode="decimal" placeholder="e.g. 7"></label>
   </div>
   <div class="row">
     <button class="btn primary" value="save" type="submit">Save</button>
@@ -536,7 +542,7 @@ function render(){
     for(const g of rows){const y=g.completed.slice(0,4);(by[y]=by[y]||[]).push(g)}
     const years=Object.keys(by).sort().reverse();
     h=`<h2 class="view">Finished</h2><p class="intro">${rows.length} games beaten, grouped by the year you finished them.</p>`+
-      (years.length?years.map(y=>{const hs=by[y].reduce((s,g)=>s+(g.ttb||0),0);return `<h3 class="year">${y}<small>${by[y].length} game${by[y].length>1?'s':''} · about ${Math.round(hs)} hours</small></h3>`+grid(by[y])}).join(''):empty('No finished games match.'));
+      (years.length?years.map(y=>{const hs=by[y].reduce((s,g)=>s+(g.played??g.ttb??0),0), allP=by[y].every(g=>g.played!=null);return `<h3 class="year">${y}<small>${by[y].length} game${by[y].length>1?'s':''} · ${allP?`${fmtN(hs)} hours played`:`about ${Math.round(hs)} hours`}</small></h3>`+grid(by[y])}).join(''):empty('No finished games match.'));
   }else if(view==='switch'){
     const rows=S(filtered(all.filter(g=>g.platform==='Switch')));
     h=`<h2 class="view">Switch</h2><p class="intro">Your Switch games. Paste titles under Add games with the platform set to Switch, and the robot finds the box art, time to beat and Metacritic score.</p>
@@ -572,7 +578,13 @@ function render(){
       <div class="row"><button class="btn" type="button" id="preview">Preview</button><button class="btn primary" type="button" id="doAdd" disabled>Add games</button><span class="note" id="pasteNote"></span></div>
       <div id="pastePrev"></div>
     </div>
-    <div class="row"><button class="btn" type="button" data-new="">Add one game with all its details</button></div>`;
+    <div class="row"><button class="btn" type="button" data-new="">Add one game with all its details</button></div>
+    <h2 class="view" style="margin-top:34px">Log beaten games</h2>
+    <div class="panel"><p class="intro">Paste the list from your notes: a year heading like "Completed Games 2023", month headings, then lines like "* 17th - Trials Fusion (7 Hours)". Each line is matched to a game in your library. Games already logged on that day are left alone, a different date is flagged rather than changed, and anything not found can be added as a new game. Hours in brackets are saved as hours played; time to beat is left as it is.</p>
+      <textarea id="beatPaste" aria-label="Beaten games from your notes" placeholder="Completed Games 2023&#10;January (2)&#10;* 17th - Trials Fusion (7 Hours)&#10;* 19th - Trine (6 Hours)"></textarea>
+      <div class="row"><button class="btn" type="button" id="beatPreview">Preview</button><button class="btn primary" type="button" id="beatApply" disabled>Log games</button><span class="note" id="beatNote"></span></div>
+      <div id="beatPrev"></div>
+    </div>`;
     v.innerHTML=h; $('#pasteDate').value=todayISO(); $('#pastePlat').addEventListener('change',e=>{if(!STEAMY.has(e.target.value)) $('#pasteDate').value=''}); return;
   }
   v.innerHTML=h;
@@ -629,6 +641,95 @@ function previewPaste(){
   $('#pasteNote').textContent=`${add.length} to add`+(skip.length?`, ${skip.length} already in your library`:'');
   $('#pastePrev').innerHTML=add.length?`<div class="scroll"><table class="stack"><thead><tr><th>Title</th><th class="n">Steam score</th><th class="n">Hours</th><th>Platform</th><th>Purchased</th><th>Completed</th></tr></thead><tbody>${add.map(g=>`<tr><td>${esc(g.title)}</td><td class="n">${esc(fmtN(g.score,2))}</td><td class="n">${esc(fmtN(g.ttb))}</td><td>${esc(g.platform||'')}</td><td>${esc(fmtDate(g.purchased))}</td><td>${esc(fmtDate(g.completed))}</td></tr>`).join('')}</tbody></table></div>`+(skip.length?`<p class="note">Already in your library: ${esc(skip.join(', '))}</p>`:'')+(junk.length?`<p class="note">Left out (soundtracks, demos, DLC and the like): ${esc(junk.join(', '))}</p>`:''):'';
 }
+// ---------- log beaten games from notes ----------
+const ROMAN={ii:'2',iii:'3',iv:'4',v:'5',vi:'6',vii:'7',viii:'8',ix:'9',x:'10'};
+const FILLER=new Set(['the','a','an','edition','goty','game','of','year','directors','cut','definitive','deluxe','complete','remaster','rehydrated','enhanced','hd','standard','ultimate']);
+function mtoks(t){
+  const w=String(t||'').toLowerCase().replace(/[™®©]/g,'').replace(/<3/g,' ').replace(/&/g,' and ').replace(/colour/g,'color').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean).map(x=>ROMAN[x]||x);
+  return {all:w,key:w.filter(x=>!FILLER.has(x))};
+}
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return m||n;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const lr=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1);
+const tokEq=(x,y)=>x===y||(x.length>3&&y.length>3&&lr(x,y)>=0.8);
+function matchScore(note,lib){
+  const A=mtoks(note).key,B=mtoks(lib).key; if(!A.length||!B.length) return 0;
+  const ca=A.join(''),cb=B.join('');
+  if(ca===cb) return 1;
+  let s=lr(ca,cb);
+  const found=A.filter(x=>B.some(y=>tokEq(x,y))).length, used=B.filter(y=>A.some(x=>tokEq(x,y))).length;
+  const c=found/A.length, c2=used/B.length;
+  let t=0.6*c+0.4*c2;
+  if(c===1&&B.slice(0,A.length).every((y,i)=>tokEq(A[i],y))) t=Math.max(t,0.9);  // notes often drop the subtitle
+  s=Math.max(s,t);
+  const dg=X=>X.filter(x=>/^\d+$/.test(x)&&x!=='1').join(), dA=dg(A), dB=dg(B);
+  if(dA!==dB) s-=0.3;   // "Force Unleashed 2" is not "Force Unleashed"
+  return Math.max(0,Math.min(1,s));
+}
+const MONTHS=['january','february','march','april','may','june','july','august','september','october','november','december'];
+function parseNotes(text){
+  let year=null,month=null; const out=[];
+  for(const raw of String(text).split(/\r?\n/)){
+    const line=raw.trim(); if(!line) continue;
+    const y=line.match(/^(?:completed|beaten|finished)?[^*\d]*\b(19|20)(\d\d)\b\s*$/i); if(y&&!/^[*•-]/.test(line)){year=+(y[1]+y[2]);continue}
+    const mo=line.toLowerCase().match(/^([a-z]+)\b/); if(mo&&MONTHS.includes(mo[1])&&!/^[*•-]/.test(line)){month=MONTHS.indexOf(mo[1])+1;const yy=line.match(/\b(19|20)\d\d\b/);if(yy)year=+yy[0];continue}
+    const b=line.match(/^[*•\-–]?\s*(\d{1,2})(?:st|nd|rd|th)?\s*[-–:]\s*(.+?)\s*(?:\(\s*([\d.,]+)\s*h(?:ou)?rs?\s*\))?\s*$/i);
+    if(b&&year&&month){
+      const d=+b[1]; if(d<1||d>31) continue;
+      out.push({date:`${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`,title:b[2].trim(),played:b[3]?parseFloat(b[3].replace(',','.')):null});
+    }
+  }
+  return out;
+}
+
+let beatRows=[];
+function beatPreview(){
+  const rows=parseNotes($('#beatPaste').value);
+  beatRows=rows.map(r=>{
+    const c=games.map(g=>{let sc=matchScore(r.title,g.title);if(sc>=0.6&&g.completed===r.date)sc+=0.1;return [sc,g]}).filter(x=>x[0]>=0.5).sort((a,b)=>b[0]-a[0]).slice(0,4);
+    const best=c[0];
+    return {...r,cands:c.map(x=>({id:x[1].id,score:x[0]})),choice:best&&best[0]>=0.7?best[1].id:'new',sure:!!best&&best[0]>=0.9,redate:false};
+  });
+  const seen=new Set(); for(const r of beatRows){ if(r.choice!=='new'&&seen.has(r.choice+r.date)) r.choice='skip'; seen.add(r.choice+r.date); }
+  drawBeat();
+}
+function beatOutcome(r){
+  if(r.choice==='skip') return {txt:'Skipped',act:false};
+  if(r.choice==='new') return {txt:'Added as a new game, beaten on this day',act:true};
+  const g=games.find(x=>x.id===r.choice); if(!g) return {txt:'Skipped',act:false};
+  const addH=r.played!=null&&g.played==null;
+  if(g.completed===r.date) return {txt:'Already logged'+(addH?', adds hours played':''),act:addH,same:true};
+  if(g.completed) return {txt:`Already beaten on ${fmtDate(g.completed)}`,act:r.redate||addH,clash:true};
+  return {txt:'Marked as beaten',act:true};
+}
+function drawBeat(){
+  const body=beatRows.map((r,i)=>{const o=beatOutcome(r);
+    const opts=r.cands.map(c=>{const g=games.find(x=>x.id===c.id);return `<option value="${esc(c.id)}"${r.choice===c.id?' selected':''}>${esc(g.title)}${g.completed?` (beaten ${esc(fmtDate(g.completed))})`:''}</option>`}).join('')
+      +`<option value="new"${r.choice==='new'?' selected':''}>Add as a new game</option><option value="skip"${r.choice==='skip'?' selected':''}>Skip this line</option>`;
+    const flag=r.choice!=='new'&&r.choice!=='skip'&&!r.sure?' <span class="pill-warn">check</span>':'';
+    return `<tr${o.same&&!o.act?' class="muted"':''}><td>${esc(fmtDate(r.date))}</td><td>${esc(r.title)}</td><td><select data-bi="${i}" aria-label="Match for ${esc(r.title)}">${opts}</select>${flag}</td><td class="n">${r.played!=null?esc(fmtN(r.played))+' h':''}</td><td>${esc(o.txt)}${o.clash?`<label class="note" style="display:block"><input type="checkbox" data-bdate="${i}"${r.redate?' checked':''}> change to ${esc(fmtDate(r.date))}</label>`:''}</td></tr>`}).join('');
+  const n=beatRows.filter(r=>beatOutcome(r).act).length, same=beatRows.filter(r=>beatOutcome(r).same).length;
+  const hrs=beatRows.reduce((s,r)=>s+(r.played||0),0);
+  $('#beatApply').disabled=!n; $('#beatApply').textContent=n?`Log ${n} game${n>1?'s':''}`:'Log games';
+  $('#beatNote').textContent=beatRows.length?`${beatRows.length} lines read, ${fmtN(hrs)} hours played. ${same} already logged, ${n} to update.`:'Nothing found. Check the year and month headings are there.';
+  $('#beatPrev').innerHTML=beatRows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Beaten</th><th>From your notes</th><th>Matches</th><th class="n">Played</th><th>What happens</th></tr></thead><tbody>${body}</tbody></table></div>`:'';
+}
+function beatApply(){
+  let n=0;
+  for(const r of beatRows){const o=beatOutcome(r); if(!o.act) continue; n++;
+    if(r.choice==='new'){const id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);over[id]={title:r.title,platform:null,purchased:null,score:null,ttb:null,completed:r.date,played:r.played};continue}
+    const g=games.find(x=>x.id===r.choice), patch={...(over[r.choice]||{})};
+    if(r.played!=null&&g.played==null) patch.played=r.played;
+    if(!g.completed||r.redate) patch.completed=r.date;
+    over[r.choice]=patch;
+  }
+  try{localStorage.setItem(PEND_LS,JSON.stringify(over))}catch(e){}
+  beatRows=[]; $('#beatPaste').value=''; $('#beatPrev').innerHTML=''; $('#beatApply').disabled=true; $('#beatApply').textContent='Log games';
+  $('#beatNote').textContent=`Logged ${n} game${n===1?'':'s'}.`;
+  rebuild(); schedulePush();
+}
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.bi!=null){beatRows[+t.dataset.bi].choice=t.value;drawBeat()}
+  else if(t.dataset.bdate!=null){beatRows[+t.dataset.bdate].redate=t.checked;drawBeat()}});
 function doAdd(){
   const n=pending.length; if(!n) return;
   for(const g of pending){const id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); over[id]=g;}
@@ -646,7 +747,7 @@ function openEdit(id,preset){
   if(!g) return;
   $('#dlgTitle').textContent=id?'Edit game':'New game';
   form.title.value=g.title||''; form.platform.innerHTML=platOptions(g.platform||''); const np=form.querySelector('.newplat'); if(np) np.remove(); form.score.value=g.score??''; form.ttb.value=g.ttb??'';
-  form.purchased.value=g.purchased||''; form.completed.value=g.completed||'';
+  form.purchased.value=g.purchased||''; form.completed.value=g.completed||''; form.played.value=g.played??'';
   $('#delGame').hidden=!id; $('#queueBtn').hidden=!id||!!g.completed; $('#queueBtn').textContent=id&&queue.includes(id)?'Remove from queue':'Add to queue';
   $('#dlgNote').textContent=id&&g.gaps.length?'Missing: '+g.gaps.join(', '):'';
   dlg.showModal(); form.title.focus();
@@ -654,7 +755,7 @@ function openEdit(id,preset){
 form.addEventListener('submit',e=>{
   e.preventDefault();
   const title=form.title.value.trim(); if(!title){form.title.focus();return}
-  const rec={title,platform:platVal(form.platform),score:num(form.score.value),ttb:num(form.ttb.value),purchased:form.purchased.value||null,completed:form.completed.value||null};
+  const rec={title,platform:platVal(form.platform),score:num(form.score.value),ttb:num(form.ttb.value),purchased:form.purchased.value||null,completed:form.completed.value||null,played:num(form.played.value)};
   const id=editId||('u'+Date.now().toString(36));
   const prev=over[id]||{}; const was=editId&&games.find(x=>x.id===editId); justDone=rec.completed&&!(was&&was.completed)?id:null; save(id,{...prev,...rec,deleted:false}); setTimeout(()=>{justDone=null},1500);
   dlg.close(); toast(justDone?'Beaten! '+title+' moved to Finished':editId?'Saved':'Added '+title);
@@ -740,7 +841,7 @@ $('#copyTsv').onclick=()=>copy(['Game Title\tDate Purchased\tSteam Score\tTime t
   ...sortRows(games,'score','desc').map(g=>[g.title,fmtDate(g.purchased),fmtN(g.score,2),fmtN(g.ttb),g.platform||'',fmtDate(g.completed),timePassed(g.purchased,g.completed)].join('\t'))].join('\n'),'Copied, paste into your spreadsheet');
 $('#copyJson').onclick=()=>copy(JSON.stringify(games.map(({gaps,...g})=>g),null,1),'Copied JSON');
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-edit],[data-sort],[data-new],#preview,#doAdd'); if(!t) return;
+  const t=e.target.closest('[data-edit],[data-sort],[data-new],#preview,#doAdd,#beatPreview,#beatApply'); if(!t) return;
   if(t.dataset.edit) openEdit(t.dataset.edit);
   else if(t.dataset.sort){const k=t.dataset.sort,cur=sortState[view]||{};
     const numeric=['score','ttb','completed','purchased','passed','gaps'].includes(k);
@@ -748,6 +849,8 @@ document.addEventListener('click',e=>{
   else if(t.dataset.new!=null) openEdit(null,t.dataset.new||null);
   else if(t.id==='preview') previewPaste();
   else if(t.id==='doAdd') doAdd();
+  else if(t.id==='beatPreview') beatPreview();
+  else if(t.id==='beatApply') beatApply();
 });
 $('#newBtn').onclick=()=>openEdit(null,view==='switch'?'Switch':null);
 let qt; $('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(render,120)});
