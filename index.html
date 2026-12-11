@@ -327,7 +327,7 @@ a.tile:hover{background:var(--glass)}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 11 Dec, 21:30</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 11 Dec, 21:40</span></p>
   </div>
 </aside>
 <div class="content">
@@ -476,7 +476,7 @@ function gapsOf(g){
   if(!g.platform) out.push('platform');
   if(g.ttb==null||g.ttb===0) out.push('time to beat');
   else if(g.score!=null&&g.ttb===g.score) out.push('time to beat looks wrong');
-  if(g.score==null) out.push(!g.platform||STEAMY.has(g.platform)?'Steam score':'Metacritic score');
+  if(g.score==null) out.push(!g.platform||STEAMY.has(g.platform)||g.platform==='Epic Games'?'Steam score':'Metacritic score');
   if(!g.purchased) out.push('purchase date');
   if(g.dlc) out.push('looks like DLC, not a game');
   return out;
@@ -609,7 +609,7 @@ function syncPills(){
   for(const b of document.querySelectorAll('#pills .st')) b.hidden=view!=='all';
   $('#pills').hidden=view==='add'||view==='queue'||view==='home';
 }
-const BASE_PLATS=['SteamOS','Steam Frame','Switch','PS5','Xbox'];
+const BASE_PLATS=['SteamOS','Steam Frame','Epic Games','Switch','PS5','Xbox'];
 const OLD_PLAT={'PC':'SteamOS','Steam Deck':'SteamOS','Steam Machine':'SteamOS'};
 const STEAMY=new Set(['SteamOS','Steam Frame']);
 const BAND={'SteamOS':'#1b2838','Steam Frame':'#5b4fc4','Switch':'#e60012','PS5':'#0070d1','Xbox':'#107c10'};

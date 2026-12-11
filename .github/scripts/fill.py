@@ -17,7 +17,7 @@ TODAY = datetime.date.today().isoformat()
 UA = {"User-Agent": "Mozilla/5.0 (game-collection-filler)"}
 BROWSER = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
            "Accept-Language": "en-GB,en;q=0.9"}
-STEAMY = (None, "", "SteamOS", "Steam Frame", "PC", "Steam Deck", "Steam Machine")  # other platforms have no Steam page
+STEAMY = (None, "", "SteamOS", "Steam Frame", "Epic Games", "PC", "Steam Deck", "Steam Machine")  # other platforms have no Steam page (Epic games are PC games, so Steam data fits)
 JUNK = re.compile(r"soundtrack|\bost\b|\bdemo\b|playtest|season pass|\bdlc\b|artbook|dedicated server|\bsdk\b|wallpaper", re.I)
 
 
