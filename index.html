@@ -285,6 +285,15 @@ a.tile:hover{background:var(--glass)}
 .bar.this,.sw.this{background:var(--accent)}
 @media(prefers-reduced-motion:reduce){.rowh a svg,.ambient{transition:none}}
 @media(max-width:800px){.side{backdrop-filter:none}.topbar{padding-top:12px}}
+/* sidebar footer: plain muted links */
+.side-foot{gap:14px;padding:18px 14px 4px;border-top:1px solid var(--line);align-items:stretch}
+.flinks{display:flex;flex-direction:column;align-items:flex-start;gap:11px}
+.flinks button,.flinks a{all:unset;cursor:pointer;color:var(--muted);font-size:13px;line-height:1.35}
+.flinks button:hover,.flinks a:hover{color:var(--ink);text-decoration:underline}
+.flinks button:focus-visible,.flinks a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.side-foot .note{font-size:12px;opacity:.85}
+.side-foot .copy{margin-top:2px}
+@media(max-width:800px){.flinks{flex-direction:row;flex-wrap:wrap;gap:10px 18px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent.replace(/[▲▼]/g,'').trim()||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -310,10 +319,15 @@ a.tile:hover{background:var(--glass)}
   </nav>
   <div class="stats" id="stats">Loading your library…</div>
   <div class="side-foot">
-    <button class="btn small" id="themeBtn" type="button" aria-label="Colour mode">Auto</button>
-    <button class="btn small" id="ghBtn" type="button">Connect GitHub to edit</button>
+    <nav class="flinks" aria-label="Settings and tools">
+      <button id="themeBtn" type="button" aria-label="Colour mode">Auto</button>
+      <button id="ghBtn" type="button">Connect GitHub</button>
+      <button id="copyTsv" type="button">Copy as spreadsheet</button>
+      <button id="copyJson" type="button">Copy as JSON</button>
+      <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
+    </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note" id="buildTag">Version: 11 Dec, 21:00</p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 11 Dec, 21:30</span></p>
   </div>
 </aside>
 <div class="content">
@@ -327,9 +341,7 @@ a.tile:hover{background:var(--glass)}
   <div class="pills" id="pills" role="group" aria-label="Filters"></div>
   <div id="view"></div>
 </main>
-<footer>
-  <div class="row"><button class="btn small" id="copyTsv" type="button">Copy all as spreadsheet rows</button><button class="btn small" id="copyJson" type="button">Copy all as JSON</button></div>
-</footer>
+
 </div>
 </div>
 
@@ -442,7 +454,7 @@ function setStatus(t,bad){const n=$('#storeNote');n.textContent=t;n.style.color=
 function statusIdle(){
   if(canEdit()) setStatus(Object.keys(over).length?'Unsaved changes, sending to GitHub…':`All changes saved to GitHub (${cfg.owner}/${cfg.repo}).`);
   else setStatus('Read only. Connect GitHub to edit.');
-  $('#ghBtn').textContent=canEdit()?'GitHub settings':'Connect GitHub to edit';
+  $('#ghBtn').textContent=canEdit()?'GitHub settings':'Connect GitHub';
   document.body.classList.toggle('ro',!canEdit());
 }
 let pushT=null, pushing=false, again=false;
@@ -755,7 +767,7 @@ function render(){
       (!rows.length&&!unscored.length?empty(isFiltered()?'No games match your search.':'Nothing left to beat. Impressive.'):'');
   }else if(view==='all'){
     const rows=S(filtered(all));
-    h=`<h2 class="view">All</h2><p class="intro">${rows.length} of ${all.length} games.</p>`+(rows.length?grid(rows):empty('No games match.'));
+    const qv=$('#q').value.trim(); h=`<h2 class="view">${qv?`Results for “${esc(qv)}”`:'All'}</h2><p class="intro">${rows.length} of ${all.length} games${qv?' match your search':''}.</p>`+(rows.length?grid(rows):empty('No games match.'));
   }else if(view==='queue'){
     const byId=new Map(all.map(g=>[g.id,g])), qs=queue.map(id=>byId.get(id)).filter(g=>g&&!g.completed), bl=backlogL.map(id=>byId.get(id)).filter(g=>g&&!g.completed);
     const pos=new Map(qs.map((g,i)=>[g.id,i+1]));
@@ -1138,7 +1150,7 @@ document.addEventListener('click',e=>{
 let theme='auto'; try{theme=localStorage.getItem('gp.theme')||'auto'}catch(e){}
 function applyTheme(){
   if(theme==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme',theme);
-  $('#themeBtn').textContent=theme==='auto'?'Auto':theme==='light'?'☀ Light':'☾ Dark';
+  $('#themeBtn').textContent='Theme: '+(theme==='auto'?'Auto':theme==='light'?'Light':'Dark');
 }
 applyTheme();
 
@@ -1194,10 +1206,13 @@ document.addEventListener('click',e=>{
   else if(t.id==='swAdd'){if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return} addSwitchList();}
 });
 $('#newBtn').onclick=()=>openEdit(null,view==='switch'?'Switch':null);
-let qt; $('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(render,120)});
+// search: views without a filtered list (Home, Queue, Add) jump to All with the words kept
+const SEARCHABLE=new Set(['unbeaten','all','finished','switch','attention']); let keepQ=false;
+let qt; $('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(()=>{if($('#q').value.trim()&&!SEARCHABLE.has(view)){keepQ=true;location.hash='#all'}else render()},120)});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#q').value.trim()&&!SEARCHABLE.has(view)){clearTimeout(qt);keepQ=true;location.hash='#all'}});
 
 $('#sort').addEventListener('change',e=>{sortState[view]=e.target.value;render()});
-function route(){const h=location.hash.slice(1); view=VIEWS.includes(h)?h:'home'; $('#view').innerHTML=''; $('#q').value=''; platF=''; stF=''; render(); window.scrollTo(0,0)}
+function route(){const h=location.hash.slice(1); view=VIEWS.includes(h)?h:'home'; $('#view').innerHTML=''; if(keepQ) keepQ=false; else $('#q').value=''; platF=''; stF=''; render(); window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 
 load();
