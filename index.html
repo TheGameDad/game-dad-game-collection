@@ -337,7 +337,7 @@ function save(id,rec){
   rebuild(); schedulePush();
 }
 // ---------- top 100 tracking (top100.json in the repo) ----------
-const ranked=()=>games.filter(g=>g.score!=null).sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title));
+const ranked=()=>games.filter(g=>g.score!=null&&!g.completed).sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title));
 let topLog=[], checking=false, loaded=false;
 // ---------- queue (queue.json in the repo) ----------
 const Q_LS='gp.queue.v1';
@@ -359,18 +359,18 @@ async function checkTop(){
     const prev=topFile||{log:[]}, log=Array.isArray(prev.log)?prev.log.slice():[];
     const now=new Date().toISOString(), today=todayISO();
     if(Array.isArray(prev.ids)&&prev.ids.length===ids.length&&prev.ids.every((x,i)=>x===ids[i])){checking=false;return}
-    if(Array.isArray(prev.ids)){
+    if(Array.isArray(prev.ids)&&prev.scope==='unbeaten'){
       const cur=new Set(ids), was=new Set(prev.ids), pos=new Map(r.map((g,i)=>[g.id,i+1]));
       const ins=top.filter(g=>!was.has(g.id));
       for(const id of prev.ids) if(!cur.has(id)){
         const g=games.find(x=>x.id===id);
-        log.unshift({kind:'out',id,title:(prev.titles&&prev.titles[id])||(g&&g.title)||'A game',date:today,at:now,wasRank:prev.ids.indexOf(id)+1,nowRank:pos.get(id)||null,by:ins.map(x=>x.title).slice(0,3)});
+        log.unshift({kind:!g?'removed':g.completed?'beaten':'out',id,title:(prev.titles&&prev.titles[id])||(g&&g.title)||'A game',date:today,at:now,wasRank:prev.ids.indexOf(id)+1,nowRank:pos.get(id)||null,by:ins.map(x=>x.title).slice(0,3)});
       }
       for(const g of ins) log.unshift({kind:'in',id:g.id,title:g.title,date:today,at:now,nowRank:pos.get(g.id),wasRank:null});
     }
-    const next={ids,titles:Object.fromEntries(top.map(g=>[g.id,g.title])),updated:now,log:log.slice(0,500)};
+    const next={scope:'unbeaten',ids,titles:Object.fromEntries(top.map(g=>[g.id,g.title])),updated:now,log:log.slice(0,500)};
     topSha=await ghPut('top100.json',JSON.stringify(next,null,1)+'\n',topSha,'Update top 100 ('+today+')');
-    topFile=next; topLog=next.log; if(view==='all') render();
+    topFile=next; topLog=next.log; if(view==='unbeaten') render();
   }catch(e){}
   checking=false;
 }
@@ -463,7 +463,7 @@ document.addEventListener('change',e=>{const sel=e.target;if(!(sel instanceof HT
   if(sel.value==='__new'){if(!i){i=document.createElement('input');i.className='newplat';i.placeholder='Platform name, e.g. PS5';i.setAttribute('aria-label','New platform name');sel.after(i)}i.hidden=false;i.focus()}
   else if(i) i.hidden=true;});
 const norm=t=>String(t||'').toLowerCase().replace(/[™®©]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim();
-const DEF_SORT={'unbeaten':'score-d','finished':'completed-d','switch':'title-a','attention':'score-d'};
+const DEF_SORT={'all':'score-d','finished':'completed-d','switch':'title-a','attention':'score-d'};
 const sortSel=()=>{const v=sortState[view]||DEF_SORT[view]||'title-a';$('#sort').value=v;const[k,d]=v.split('-');return rows=>sortRows(rows,k,d==='a'?'asc':'desc')};
 let justDone=null;
 const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h%360};
@@ -485,27 +485,27 @@ function render(){
   $('#stats').innerHTML=`<span><b>${all.length}</b> games</span><span><b>${fin.length}</b> finished</span><span><b>${back.length}</b> to play</span><span>about <b>${Math.round(hrs).toLocaleString()}</b> hours of backlog</span>`;
   const b=$('#gapBadge'); b.textContent=gapN; b.hidden=!gapN;
   for(const a of document.querySelectorAll('#tabs a')) { if(a.getAttribute('href')==='#'+view) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); }
-  $('#toolbar').hidden=view==='add'; $('#sort').hidden=view==='all'||view==='queue'; syncPills();
+  $('#toolbar').hidden=view==='add'; $('#sort').hidden=view==='unbeaten'||view==='queue'; syncPills();
   const v=$('#view'); let h=''; const keepQ=$('#qPaste')?$('#qPaste').value:null, keepN=$('#qNote')?$('#qNote').textContent:'';
   const S=sortSel();
-  if(view==='all'){
+  if(view==='unbeaten'){
     const r=ranked(), rank=new Map(r.map((g,i)=>[g.id,i+1]));
-    const beat=r.slice(0,100).filter(g=>g.completed).length;
-    const rows=filtered(r), inTop=rows.filter(g=>rank.get(g.id)<=100), rest=rows.filter(g=>rank.get(g.id)>100);
-    const unscored=filtered(all.filter(g=>g.score==null));
-    const log=topLog.slice(0,8).map(e=>`<li>${e.kind==='out'
-        ?`<b>${esc(e.title)}</b> dropped out of the top 100 (was #${esc(e.wasRank)}${e.nowRank?`, now #${esc(e.nowRank)}`:', removed'})${e.by&&e.by.length?` · pushed out by ${esc(e.by.join(', '))}`:''}`
+        const rows=filtered(r), inTop=rows.filter(g=>rank.get(g.id)<=100), rest=rows.filter(g=>rank.get(g.id)>100);
+    const unscored=filtered(back.filter(g=>g.score==null));
+    const log=topLog.slice(0,8).map(e=>`<li>${e.kind==='beaten'?`<b>${esc(e.title)}</b> left the top 100 because you beat it (was #${esc(e.wasRank)})`
+        :e.kind==='removed'?`<b>${esc(e.title)}</b> left the top 100 because it was removed (was #${esc(e.wasRank)})`
+        :e.kind==='out'?`<b>${esc(e.title)}</b> dropped out of the top 100 (was #${esc(e.wasRank)}${e.nowRank?`, now #${esc(e.nowRank)}`:''})${e.by&&e.by.length?` · pushed out by ${esc(e.by.join(', '))}`:''}`
         :`<b>${esc(e.title)}</b> entered the top 100 at #${esc(e.nowRank)}`} <span class="note">${esc(fmtDate(e.date))}</span></li>`).join('');
-    h=`<h2 class="view">All</h2><p class="intro">Every game ranked by Steam score, with your top 100 above the line. You've beaten ${beat} of your top 100.</p>`+
+    h=`<h2 class="view">Unbeaten games</h2><p class="intro">${back.length} games still to beat, ranked by Steam score. Your top 100 sits above the line.</p>`+
       (log?`<details class="panel changes"${topLog.some(e=>e.date===todayISO())?' open':''}><summary>Top 100 changes (${topLog.length})</summary><ul>${log}</ul></details>`:'')+
       (inTop.length?grid(inTop,{rank}):'')+
       `<div class="cutoff" role="separator"><span>Top 100 cut-off</span></div>`+
       (rest.length?grid(rest,{rank}):'')+
       (unscored.length?`<h3 class="year">No Steam score yet<small>${unscored.length} game${unscored.length>1?'s':''}</small></h3>`+grid(unscored):'')+
-      (!rows.length&&!unscored.length?empty('No games match.'):'');
-  }else if(view==='unbeaten'){
-    const rows=S(filtered(back));
-    h=`<h2 class="view">Unbeaten games</h2><p class="intro">${rows.length} games still to beat.</p>`+(rows.length?grid(rows):empty(isFiltered()?'No games match your search.':'Nothing left to beat. Impressive.'));
+      (!rows.length&&!unscored.length?empty(isFiltered()?'No games match your search.':'Nothing left to beat. Impressive.'):'');
+  }else if(view==='all'){
+    const rows=S(filtered(all));
+    h=`<h2 class="view">All</h2><p class="intro">${rows.length} of ${all.length} games.</p>`+(rows.length?grid(rows):empty('No games match.'));
   }else if(view==='queue'){
     const byId=new Map(all.map(g=>[g.id,g])), qs=queue.map(id=>byId.get(id)).filter(g=>g&&!g.completed);
     const rows=filtered(qs), pos=new Map(qs.map((g,i)=>[g.id,i+1]));
