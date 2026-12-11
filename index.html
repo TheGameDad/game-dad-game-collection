@@ -100,6 +100,39 @@ dialog h2{margin:0 0 12px;font-size:20px}
 body.ro a[href="#add"],body.ro #newBtn,body.ro [data-new],body.ro .fixes{display:none}
 body:not(.ro) #ghTop{display:none}
 footer{color:var(--muted);font-size:13px;padding:30px 0 40px}
+/* app shell: menu left, cards right */
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:22px 16px;border-right:1px solid var(--line);background:var(--panel)}
+.logo{margin:0 6px;font-size:20px;line-height:1.2}
+.side input[type=search]{width:100%;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:22px;background:var(--bg);font-size:16px}
+.side nav.tabs{display:flex;flex-direction:column;gap:2px;margin:0;overflow:visible}
+.side nav.tabs a{padding:10px 12px;border:0;border-radius:var(--radius);color:var(--ink);opacity:.8}
+.side nav.tabs a:hover{background:var(--bg);opacity:1}
+.side nav.tabs a[aria-current=page]{background:var(--bg);opacity:1;font-weight:600;border:0;box-shadow:inset 3px 0 0 var(--accent)}
+.navh{margin:12px 12px 4px;font-size:13px;color:var(--muted);font-weight:600}
+.side .stats{flex-direction:column;gap:2px;margin:0 12px}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:0 6px}
+.side-foot .note{margin:0}
+.content{padding:0 clamp(14px,3vw,40px)}
+@media(max-width:800px){
+  .app{display:block}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:14px}
+  .side nav.tabs{flex-direction:row;overflow-x:auto}.side nav.tabs a{flex:none}.navh{display:none}
+  .side-foot{flex-direction:row;flex-wrap:wrap;align-items:center;margin:0}
+  .side .stats{flex-direction:row;flex-wrap:wrap;gap:2px 12px}
+}
+/* game case cards */
+.cover{aspect-ratio:.64;padding:6px 6px 7px 13px;border-radius:7px;background:linear-gradient(90deg,#0d0e11,#24262c 9%,#17181c 14%,#1c1d22);display:flex;flex-direction:column;gap:5px;place-items:stretch}
+.cover::before{content:"";position:absolute;left:3px;top:10px;bottom:10px;width:4px;border-radius:2px;background:repeating-linear-gradient(#3a3c44 0 2px,#15161a 2px 6px);opacity:.8}
+.band{flex:none;height:16px;border-radius:2px;background:var(--band,#4b4f58);color:#fff;font-size:10px;font-weight:700;line-height:16px;padding:0 6px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.art{position:relative;flex:1;display:grid;place-items:center;border-radius:2px;overflow:hidden;background:linear-gradient(150deg,hsl(var(--h) 42% 58%),hsl(calc(var(--h) + 40) 46% 32%))}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gloss{position:absolute;inset:0;border-radius:7px;pointer-events:none;background:linear-gradient(115deg,rgb(255 255 255/.16),rgb(255 255 255/0) 38%,rgb(255 255 255/0) 70%,rgb(255 255 255/.06));box-shadow:inset 0 0 0 1px rgb(255 255 255/.08)}
+.card.done .art::after{content:"";position:absolute;inset:0;background:rgb(0 0 0/.3)}
+.card.done .cover::after{content:none}
+.rank{z-index:2;top:30px;left:19px}
+@media(max-width:800px){body.ro #ghBtn{display:none}}
+.stamp{z-index:2}
 .brand .right{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .pills{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 6px}
 .pill{min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:18px;background:var(--bg);cursor:pointer;font-size:14px}
@@ -118,43 +151,49 @@ body.ro .qctl,body.ro #queueBtn,body.ro .qadd{display:none}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent.replace(/[▲▼]/g,'').trim()||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="site"><div class="wrap">
-  <div class="brand"><h1>Game Dad Game Collection</h1><div class="right"><div class="stats" id="stats">Loading your library…</div><button class="btn small" id="themeBtn" type="button" aria-label="Colour mode">Auto</button></div></div>
+<div class="app">
+<aside class="side">
+  <h1 class="logo">Game Dad Game Collection</h1>
+  <input type="search" id="q" placeholder="Search titles" aria-label="Search titles" autocomplete="off">
   <nav class="tabs" id="tabs" aria-label="Sections">
+    <p class="navh">Library</p>
     <a href="#unbeaten">Unbeaten games</a>
     <a href="#all">All</a>
     <a href="#queue">Queue</a>
     <a href="#finished">Finished</a>
     <a href="#switch">Switch</a>
+    <p class="navh">Manage</p>
     <a href="#attention">Needs attention <span class="badge" id="gapBadge" hidden>0</span></a>
     <a href="#add">Add games</a>
   </nav>
-</div></header>
-
-<main class="wrap">
+  <div class="stats" id="stats">Loading your library…</div>
+  <div class="side-foot">
+    <button class="btn small" id="themeBtn" type="button" aria-label="Colour mode">Auto</button>
+    <button class="btn small" id="ghBtn" type="button">Connect GitHub to edit</button>
+    <p class="note" id="storeNote">Loading…</p>
+  </div>
+</aside>
+<div class="content">
+<main>
   <div class="toolbar" id="toolbar">
-    <input type="search" id="q" placeholder="Search titles" aria-label="Search titles" autocomplete="off">
     <select id="sort" aria-label="Sort by"><option value="score-d">Score: best to worst</option><option value="score-a">Score: worst to best</option><option value="ttb-a">Length: shortest first</option><option value="ttb-d">Length: longest first</option><option value="purchased-d">Newest bought first</option><option value="purchased-a">Oldest bought first</option><option value="title-a">Title A to Z</option><option value="completed-d">Recently finished</option></select>
     <button class="btn" id="newBtn" type="button">+ New game</button>
     <button class="btn primary" id="ghTop" type="button">Connect GitHub to edit</button>
   </div>
-  <div class="pills" id="pills" role="group" aria-label="Filters">
-    <button class="pill" type="button" data-pf="">All platforms</button><button class="pill" type="button" data-pf="PC">PC</button><button class="pill" type="button" data-pf="Steam Deck">Steam Deck</button><button class="pill" type="button" data-pf="Switch">Switch</button><button class="pill" type="button" data-pf="-">No platform</button>
-    <span class="sep st" aria-hidden="true"></span><button class="pill st" type="button" data-st="">Any status</button><button class="pill st" type="button" data-st="unbeaten">Unbeaten</button><button class="pill st" type="button" data-st="beaten">Beaten</button>
-  </div>
+  <div class="pills" id="pills" role="group" aria-label="Filters"></div>
   <div id="view"></div>
 </main>
-
-<footer class="wrap">
-  <span id="storeNote">Loading…</span>
-  <div class="row"><button class="btn small" id="ghBtn" type="button">Connect GitHub to edit</button><button class="btn small" id="copyTsv" type="button">Copy all as spreadsheet rows</button><button class="btn small" id="copyJson" type="button">Copy all as JSON</button></div>
+<footer>
+  <div class="row"><button class="btn small" id="copyTsv" type="button">Copy all as spreadsheet rows</button><button class="btn small" id="copyJson" type="button">Copy all as JSON</button></div>
 </footer>
+</div>
+</div>
 
 <dialog id="dlg"><form id="editForm" method="dialog">
   <h2 id="dlgTitle">Edit game</h2>
   <div class="grid">
     <label style="grid-column:1/-1">Title<input name="title" required></label>
-    <label>Platform<select name="platform"><option value="">(not set)</option><option>PC</option><option>Steam Deck</option><option>Switch</option></select></label>
+    <label>Platform<select name="platform"></select></label>
     <label>Steam score<input name="score" inputmode="decimal" placeholder="e.g. 92.5"></label>
     <label>Time to beat (hours)<input name="ttb" inputmode="decimal" placeholder="e.g. 12"></label>
     <label>Date purchased<input name="purchased" type="date"></label>
@@ -280,7 +319,7 @@ function gapsOf(g){
   if(!g.platform) out.push('platform');
   if(g.ttb==null||g.ttb===0) out.push('time to beat');
   else if(g.score!=null&&g.ttb===g.score) out.push('time to beat looks wrong');
-  if(g.score==null&&g.platform!=='Switch') out.push('Steam score');
+  if(g.score==null&&(!g.platform||STEAMY.has(g.platform))) out.push('Steam score');
   if(!g.purchased) out.push('purchase date');
   if(g.dlc) out.push('looks like DLC, not a game');
   return out;
@@ -404,11 +443,25 @@ function filtered(list){
 }
 const isFiltered=()=>!!($('#q').value.trim()||platF||(view==='all'&&stF));
 function syncPills(){
+  const used=new Set(games.map(g=>g.platform).filter(Boolean));
+  const list=platforms().filter(p=>used.has(p));
+  $('#pills').innerHTML=`<button class="pill" type="button" data-pf="">All platforms</button>${list.map(p=>`<button class="pill" type="button" data-pf="${esc(p)}">${esc(p)}</button>`).join('')}<button class="pill" type="button" data-pf="-">No platform</button>
+    <span class="sep st" aria-hidden="true"></span><button class="pill st" type="button" data-st="">Any status</button><button class="pill st" type="button" data-st="unbeaten">Unbeaten</button><button class="pill st" type="button" data-st="beaten">Beaten</button>`;
   for(const b of document.querySelectorAll('[data-pf]')) b.setAttribute('aria-pressed',b.dataset.pf===platF);
   for(const b of document.querySelectorAll('[data-st]')) b.setAttribute('aria-pressed',b.dataset.st===stF);
   for(const b of document.querySelectorAll('#pills .st')) b.hidden=view!=='all';
   $('#pills').hidden=view==='add'||view==='queue';
 }
+const BASE_PLATS=['PC','Steam Deck','Steam Frame','Steam Machine','Switch','PS5','Xbox'];
+const STEAMY=new Set(['PC','Steam Deck','Steam Frame','Steam Machine']);
+const BAND={'PC':'#1b2838','Steam Deck':'#1a6fb5','Steam Frame':'#5b4fc4','Steam Machine':'#2a475e','Switch':'#e60012','PS5':'#0070d1','Xbox':'#107c10'};
+const platforms=()=>{const set=new Set([...BASE_PLATS,...((window.GP_CONFIG&&GP_CONFIG.platforms)||[])]);for(const g of games) if(g.platform) set.add(g.platform);return [...set]};
+const platOptions=cur=>`<option value="">(not set)</option>${platforms().map(p=>`<option${cur===p?' selected':''}>${esc(p)}</option>`).join('')}<option value="__new">+ Add a platform…</option>`;
+const platVal=sel=>{if(!sel)return null;if(sel.value!=='__new')return sel.value||null;const i=sel.parentElement.querySelector('.newplat');return (i&&i.value.trim())||null};
+document.addEventListener('change',e=>{const sel=e.target;if(!(sel instanceof HTMLSelectElement)||!sel.querySelector('option[value="__new"]'))return;
+  let i=sel.parentElement.querySelector('.newplat');
+  if(sel.value==='__new'){if(!i){i=document.createElement('input');i.className='newplat';i.placeholder='Platform name, e.g. PS5';i.setAttribute('aria-label','New platform name');sel.after(i)}i.hidden=false;i.focus()}
+  else if(i) i.hidden=true;});
 const norm=t=>String(t||'').toLowerCase().replace(/[™®©]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim();
 const DEF_SORT={'unbeaten':'score-d','finished':'completed-d','switch':'title-a','attention':'score-d'};
 const sortSel=()=>{const v=sortState[view]||DEF_SORT[view]||'title-a';$('#sort').value=v;const[k,d]=v.split('-');return rows=>sortRows(rows,k,d==='a'?'asc':'desc')};
@@ -420,7 +473,7 @@ function card(g,o){
   const when=done?MN[+g.completed.slice(5,7)-1]+' '+g.completed.slice(0,4):'';
   const meta=[g.score!=null?`<span title="Steam score">★ ${g.score.toFixed(1)}</span>`:'',g.ttb?`<span title="Time to beat">${esc(fmtN(g.ttb))} h</span>`:''].join('');
   return `<article class="card${done?' done':''}${g.id===justDone?' cheer':''}">
-<button class="cover" type="button" data-edit="${esc(g.id)}" style="--h:${hue(g.title)}" aria-label="Edit ${esc(g.title)}${done?', beaten':''}"><span class="ini" aria-hidden="true">${esc(initials(g.title))}</span>${r?`<span class="rank">${r}</span>`:''}${done?`<span class="stamp" aria-hidden="true">Beaten!<small>${when}</small></span>`:''}</button>
+<button class="cover" type="button" data-edit="${esc(g.id)}" style="--h:${hue(g.title)};--band:${BAND[g.platform]||'#4b4f58'}" aria-label="Edit ${esc(g.title)}${done?', beaten':''}"><span class="band" aria-hidden="true">${esc(g.platform||'Game')}</span><span class="art"><span class="ini" aria-hidden="true">${esc(initials(g.title))}</span>${/^https:\/\//.test(g.cover||'')?`<img src="${esc(g.cover)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span class="gloss" aria-hidden="true"></span>${r?`<span class="rank">${r}</span>`:''}${done?`<span class="stamp" aria-hidden="true">Beaten!<small>${when}</small></span>`:''}</button>
 <div class="info"><h3 title="${esc(g.title)}">${esc(g.title)}</h3><p class="meta">${meta}</p>${o.gaps?`<p class="gap">Missing ${esc(g.gaps.join(', '))}</p><div class="fixes"><button class="btn small" type="button" data-edit="${esc(g.id)}">Fill in</button><button class="btn small" type="button" disabled title="Coming later">Fetch</button></div>`:''}${o.queue?`<div class="qctl"><button class="btn small" type="button" data-qmove="-1" data-id="${esc(g.id)}" aria-label="Move up">↑</button><button class="btn small" type="button" data-qmove="1" data-id="${esc(g.id)}" aria-label="Move down">↓</button><button class="btn small" type="button" data-qrm="${esc(g.id)}" aria-label="Remove from queue">✕</button></div>`:''}</div></article>`;
 }
 const grid=(rows,o={})=>`<div class="cards">${rows.map(g=>card(g,o)).join('')}</div>`;
@@ -482,7 +535,7 @@ function render(){
       <form class="panel attn-form" id="attnForm" data-id="${esc(g.id)}">
         <p class="note" style="margin:0 0 10px">Game ${rows.length-todo.length+1} of ${rows.length} · missing ${esc(g.gaps.join(', '))}${!g.lookup&&(g.score==null||!g.ttb)&&g.platform!=='Switch'?' · auto-fill hasn\'t looked this one up yet':g.lookup?` · auto-fill checked ${esc(fmtDate(g.lookup.date))}`:''}</p>
         <div class="grid">
-          <label><span>Platform${hint('platform')}</span><select name="platform"><option value="">(not set)</option>${['PC','Steam Deck','Switch'].map(p=>`<option${g.platform===p?' selected':''}>${p}</option>`).join('')}</select></label>
+          <label><span>Platform${hint('platform')}</span><select name="platform">${platOptions(g.platform)}</select></label>
           <label><span>Steam score${hint('Steam score')}</span><input name="score" inputmode="decimal" value="${esc(g.score??'')}"></label>
           <label><span>Time to beat (hours)${hint('time to beat')||hint('time to beat looks wrong')}</span><input name="ttb" inputmode="decimal" value="${esc(g.ttb??'')}"></label>
           <label><span>Date purchased${hint('purchase date')}</span><input name="purchased" type="date" value="${esc(g.purchased||'')}"></label>
@@ -496,7 +549,7 @@ function render(){
     <div class="panel"><p class="intro">Select all on Steam&#39;s <a href="https://store.steampowered.com/account/licenses/">Licenses and product keys</a> page, copy, and paste it here. The purchase date and title are picked up; shop tags like "Retail (ROW)" are tidied away; soundtracks, packs, demos, ads, drivers, free licences and games you already have are left out. Plain titles (one per line) or rows from your spreadsheet work too. You can paste the whole page, headers and all, one page at a time. A few minutes after you add games, the Steam score and time to beat fill in by themselves (from Steam reviews and HowLongToBeat). Anything it can't find stays in Needs attention.</p>
       <textarea id="paste" aria-label="Games to add" placeholder="11 Dec, 2026&#9;Hades&#9;Steam Store&#10;Celeste&#10;Balatro"></textarea>
       <div class="grid" style="margin-top:12px">
-        <label>Platform for these games<select id="pastePlat"><option value="">(not set)</option><option>PC</option><option>Steam Deck</option><option>Switch</option></select></label>
+        <label>Platform for these games<select id="pastePlat">${platOptions(null)}</select></label>
         <label>Purchase date for titles without one<input type="date" id="pasteDate"></label>
       </div>
       <div class="row"><button class="btn" type="button" id="preview">Preview</button><button class="btn primary" type="button" id="doAdd" disabled>Add games</button><span class="note" id="pasteNote"></span></div>
@@ -532,7 +585,7 @@ function cleanTitle(t){
   return t;
 }
 function parsePaste(){
-  const plat=$('#pastePlat').value, d=$('#pasteDate').value||todayISO();
+  const plat=platVal($('#pastePlat')), d=$('#pasteDate').value||todayISO();
   const have=new Set(games.map(g=>norm(g.title)));
   const seen=new Set(); const add=[], skip=[], junk=[];
   const lines=$('#paste').value.split(/\r?\n/);
@@ -575,7 +628,7 @@ function openEdit(id,preset){
   editId=id; const g=id?games.find(x=>x.id===id):{title:'',platform:preset||null,purchased:todayISO()};
   if(!g) return;
   $('#dlgTitle').textContent=id?'Edit game':'New game';
-  form.title.value=g.title||''; form.platform.value=g.platform||''; form.score.value=g.score??''; form.ttb.value=g.ttb??'';
+  form.title.value=g.title||''; form.platform.innerHTML=platOptions(g.platform||''); const np=form.querySelector('.newplat'); if(np) np.remove(); form.score.value=g.score??''; form.ttb.value=g.ttb??'';
   form.purchased.value=g.purchased||''; form.completed.value=g.completed||'';
   $('#delGame').hidden=!id; $('#queueBtn').hidden=!id||!!g.completed; $('#queueBtn').textContent=id&&queue.includes(id)?'Remove from queue':'Add to queue';
   $('#dlgNote').textContent=id&&g.gaps.length?'Missing: '+g.gaps.join(', '):'';
@@ -584,7 +637,7 @@ function openEdit(id,preset){
 form.addEventListener('submit',e=>{
   e.preventDefault();
   const title=form.title.value.trim(); if(!title){form.title.focus();return}
-  const rec={title,platform:form.platform.value||null,score:num(form.score.value),ttb:num(form.ttb.value),purchased:form.purchased.value||null,completed:form.completed.value||null};
+  const rec={title,platform:platVal(form.platform),score:num(form.score.value),ttb:num(form.ttb.value),purchased:form.purchased.value||null,completed:form.completed.value||null};
   const id=editId||('u'+Date.now().toString(36));
   const prev=over[id]||{}; const was=editId&&games.find(x=>x.id===editId); justDone=rec.completed&&!(was&&was.completed)?id:null; save(id,{...prev,...rec,deleted:false}); setTimeout(()=>{justDone=null},1500);
   dlg.close(); toast(justDone?'Beaten! '+title+' moved to Finished':editId?'Saved':'Added '+title);
@@ -635,7 +688,7 @@ document.addEventListener('submit',e=>{
   if(e.target.id!=='attnForm') return; e.preventDefault();
   if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
   const f=e.target, id=f.dataset.id;
-  save(id,{...(over[id]||{}),platform:f.platform.value||null,score:num(f.score.value),ttb:num(f.ttb.value),purchased:f.purchased.value||null});
+  save(id,{...(over[id]||{}),platform:platVal(f.platform),score:num(f.score.value),ttb:num(f.ttb.value),purchased:f.purchased.value||null});
   const g=games.find(x=>x.id===id); if(g&&g.gaps.length) attnSkip.add(id); // still incomplete: move on
   render(); toast(g&&g.gaps.length?'Saved, still missing '+g.gaps.join(', '):'Saved'); window.scrollTo(0,0);
 });

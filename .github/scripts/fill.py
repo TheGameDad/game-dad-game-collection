@@ -15,6 +15,7 @@ MAX_APPID_PER_RUN = 250   # cheap lookups: just the Steam store id, for cover ar
 RETRY_DAYS = 30
 TODAY = datetime.date.today().isoformat()
 UA = {"User-Agent": "Mozilla/5.0 (game-collection-filler)"}
+STEAMY = (None, "", "PC", "Steam Deck", "Steam Frame", "Steam Machine")  # other platforms have no Steam page
 JUNK = re.compile(r"soundtrack|\bost\b|\bdemo\b|playtest|season pass|\bdlc\b|artbook|dedicated server|\bsdk\b|wallpaper", re.I)
 
 
@@ -116,7 +117,7 @@ def hltb_hours(title):
 
 
 def needs(g):
-    if g.get("platform") == "Switch":
+    if g.get("platform") not in STEAMY:
         return False
     missing = g.get("score") is None or not g.get("ttb") or g.get("ttb") == g.get("score")
     if not missing:
@@ -187,7 +188,7 @@ def main():
         updates[str(g["id"])] = lookup(g)
         time.sleep(1.2)
     # find Steam ids for everything else (needed for cover art)
-    ids_todo = [g for g in games if not g.get("appid") and str(g["id"]) not in updates and g.get("platform") != "Switch"
+    ids_todo = [g for g in games if not g.get("appid") and str(g["id"]) not in updates and g.get("platform") in STEAMY
                 and not recent((g.get("lookup") or {}).get("app"))][:MAX_APPID_PER_RUN]
     print(f"{len(ids_todo)} games to find on Steam")
     for g in ids_todo:
