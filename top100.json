@@ -98,9 +98,9 @@
   "umxj4b36rnhr9",
   "103",
   "104",
-  "106",
   "108",
-  "109"
+  "109",
+  "umxj4b36rjpvg"
  ],
  "titles": {
   "1": "Stardew Valley",
@@ -185,7 +185,6 @@
   "102": "The Stanley Parable: Ultra Deluxe",
   "103": "In Sound Mind",
   "104": "Fallout",
-  "106": "Cocoon",
   "108": "Descenders",
   "109": "Disco Elysium",
   "umxj41emj5627": "Half-Life: Alyx",
@@ -202,10 +201,32 @@
   "umxj41emjt8q8": "Star★Vaders",
   "umxj4b36r3gsa": "Nine Sols",
   "umxj4b36r82tw": "Like a Dragon Gaiden: The Man Who Erased His Name",
-  "umxj4b36rnhr9": "Against the Storm"
+  "umxj4b36rnhr9": "Against the Storm",
+  "umxj4b36rjpvg": "Shogun Showdown"
  },
- "updated": "2026-12-11T16:25:04.891Z",
+ "updated": "2026-12-11T22:01:03.397Z",
  "log": [
+  {
+   "kind": "in",
+   "id": "umxj4b36rjpvg",
+   "title": "Shogun Showdown",
+   "date": "2026-12-11",
+   "at": "2026-12-11T22:01:03.397Z",
+   "nowRank": 100,
+   "wasRank": null
+  },
+  {
+   "kind": "beaten",
+   "id": "106",
+   "title": "Cocoon",
+   "date": "2026-12-11",
+   "at": "2026-12-11T22:01:03.397Z",
+   "wasRank": 98,
+   "nowRank": null,
+   "by": [
+    "Shogun Showdown"
+   ]
+  },
   {
    "kind": "in",
    "id": "109",
