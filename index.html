@@ -294,6 +294,27 @@ a.tile:hover{background:var(--glass)}
 .side-foot .note{font-size:12px;opacity:.85}
 .side-foot .copy{margin-top:2px}
 @media(max-width:800px){.flinks{flex-direction:row;flex-wrap:wrap;gap:10px 18px}}
+/* finished page */
+.yjump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.yjump button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:18px;background:var(--glass);font-weight:700;font-size:15px}
+.yjump button small{font-weight:500;color:var(--muted);font-size:12px}
+.yjump button:hover,.yjump button:focus-visible{border-color:var(--gold);outline:none}
+.fyear{scroll-margin-top:20px}
+.yhead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 28px;margin:46px 0 20px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.ybig{margin:0;font-size:clamp(56px,8vw,96px);font-weight:800;line-height:.85;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.5px var(--ink)}
+.ybig.now{color:light-dark(#b07d00,var(--gold));-webkit-text-stroke:0}
+.ystats{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:4px}
+.ystats span{display:inline-flex;align-items:baseline;gap:5px;padding:6px 12px;border-radius:16px;background:var(--glass);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.ystats b{color:var(--ink);font-size:16px}
+.ystats .ybest{max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block}
+.ystats .ybest b{font-size:14px}
+.ymonths{display:flex;gap:4px;margin-left:auto;align-items:flex-end;height:52px;padding-bottom:4px}
+.ymonths i{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;width:16px;height:100%;font-style:normal}
+.ymonths s{display:block;width:8px;height:var(--h);min-height:2px;border-radius:4px;background:light-dark(#c99400,var(--gold));text-decoration:none}
+.ymonths s[style*="--h:0%"]{background:var(--line)}
+.ymonths em{font-size:10px;font-style:normal;color:var(--muted);line-height:1}
+.fin-hidesum>summary{display:none!important}
+@media(max-width:700px){.ymonths{margin-left:0}}
 /* unbeaten page + news ticker */
 .phead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:6px 0 18px}
 .phead .intro{margin:0}
@@ -411,7 +432,7 @@ body.ro .beatmini{display:none}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 11 Dec, 23:05</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 11 Dec, 23:40</span></p>
   </div>
 </aside>
 <div class="content">
@@ -895,8 +916,21 @@ function render(){
     const rows=S(filtered(fin)); const by={};
     for(const g of rows){const y=g.completed.slice(0,4);(by[y]=by[y]||[]).push(g)}
     const years=Object.keys(by).sort().reverse();
-    h=`<h2 class="view">Finished</h2><p class="intro">${rows.length} games beaten, grouped by the year you finished them.</p>${canEdit()?beatPanel('finished'):''}`+
-      (years.length?years.map(y=>{const hs=by[y].reduce((s,g)=>s+(g.played??g.ttb??0),0), allP=by[y].every(g=>g.played!=null);return `<h3 class="year">${y}<small>${by[y].length} game${by[y].length>1?'s':''} · ${allP?`${fmtN(hs)} hours played`:`about ${Math.round(hs)} hours`}</small></h3>`+grid(by[y])}).join(''):empty('No finished games match.'));
+    const totP=rows.reduce((t,g)=>t+(g.played??g.ttb??0),0), thisY=String(new Date().getFullYear());
+    h=`<header class="phead"><div><h2 class="view">Finished</h2><p class="intro">${rows.length} game${rows.length===1?'':'s'} beaten${years.length>1?` across ${years.length} years`:''}${totP?` · about ${Math.round(totP).toLocaleString()} hours`:''}</p></div>
+      ${canEdit()?'<div class="pactions"><button class="btn primary" type="button" id="finLog">+ Log beaten games</button></div>':''}</header>`+
+      (canEdit()?beatPanel('finished'):'')+
+      (years.length>1?`<nav class="yjump" aria-label="Jump to a year">${years.map(y=>`<button type="button" data-yjump="${y}">${y}<small>${by[y].length}</small></button>`).join('')}</nav>`:'')+
+      (years.length?years.map(y=>{
+        const gs=by[y], hs=gs.reduce((t,g)=>t+(g.played??g.ttb??0),0), allP=gs.every(g=>g.played!=null);
+        const mc=Array(12).fill(0); for(const g of gs) mc[+g.completed.slice(5,7)-1]++;
+        const mx=Math.max(...mc,1), best=gs.filter(g=>g.score!=null).sort((a,b)=>b.score-a.score)[0];
+        const mo=['J','F','M','A','M','J','J','A','S','O','N','D'];
+        return `<section class="fyear" id="fy${y}"><header class="yhead">
+          <h3 class="ybig${y===thisY?' now':''}">${y}</h3>
+          <div class="ystats"><span><b>${gs.length}</b> game${gs.length>1?'s':''}</span><span><b>${allP?fmtN(Math.round(hs)):'~'+Math.round(hs)}</b> hours${allP?' played':''}</span>${best?`<span class="ybest">Top rated <b>${esc(best.title)}</b></span>`:''}</div>
+          <div class="ymonths" aria-label="Games beaten per month">${mc.map((n,i)=>`<i title="${MONTHS[i][0].toUpperCase()+MONTHS[i].slice(1)}: ${n}"><s style="--h:${n?Math.max(14,n/mx*100):0}%"></s><em>${mo[i]}</em></i>`).join('')}</div>
+        </header>${grid(gs)}</section>`}).join(''):empty('No finished games match.'));
   }else if(view==='switch'){
     const rows=S(filtered(all.filter(g=>g.platform==='Switch')));
     h=`<h2 class="view">Switch</h2><p class="intro">Type your Switch games below, one per line. The robot finds the box art, time to beat and Metacritic score within a few minutes; add the purchase date later from Needs attention.</p>
@@ -1049,13 +1083,17 @@ function parseNotes(text,fallbackYear){
 }
 
 const beatPanel=where=>where==='add'?`<h2 class="view" style="margin-top:34px">Log beaten games</h2>`+BEAT_HTML
-  :`<details class="beatbox" id="beatBox"><summary>+ Log beaten games from your notes</summary>${BEAT_HTML}</details>`;
+  :`<details class="beatbox${where==='finished'?' fin-hidesum':''}" id="beatBox"><summary>+ Log beaten games from your notes</summary>${BEAT_HTML}</details>`;
 const BEAT_HTML=`<div class="panel"><p class="intro">Paste the list from your notes: a year heading like "Completed Games 2023", month headings, then lines like "* 17th - Trials Fusion (7 Hours)". Each line is matched to a game in your library. Games already logged on that day are left alone, a different date is flagged rather than changed, and anything not found can be added as a new game. Hours in brackets are saved as hours played; time to beat is left as it is.</p>
       <textarea id="beatPaste" aria-label="Beaten games from your notes" placeholder="Completed Games 2023&#10;January (2)&#10;* 17th - Trials Fusion (7 Hours)&#10;* 19th - Trine (6 Hours)"></textarea>
       <div class="row"><label class="note">Year, if your notes don't say <select id="beatYear">${[0,1,2,3,4,5,6,7,8,9,10].map(i=>{const y=new Date().getFullYear()-i;return `<option>${y}</option>`}).join('')}</select></label><button class="btn" type="button" id="beatPreview">Preview</button><button class="btn primary" type="button" id="beatApply" disabled>Log games</button><span class="note" id="beatNote"></span></div>
       <div id="beatPrev"></div>
     </div>`;
 let beatRows=[], openBeat=false;
+document.addEventListener('click',e=>{
+  const j=e.target.closest('[data-yjump]'); if(j){const el=document.getElementById('fy'+j.dataset.yjump); if(el) el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}
+  if(e.target.closest('#finLog')){const b=$('#beatBox'); if(b){b.open=!b.open; if(b.open)$('#beatPaste').focus();}}
+});
 document.addEventListener('click',e=>{if(e.target.closest('#logBeatLink')){openBeat=true;if(view==='finished')render()}},true);
 function beatPreview(){
   const rows=parseNotes($('#beatPaste').value,+$('#beatYear').value||new Date().getFullYear());
