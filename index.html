@@ -545,8 +545,9 @@ function render(){
       (years.length?years.map(y=>{const hs=by[y].reduce((s,g)=>s+(g.played??g.ttb??0),0), allP=by[y].every(g=>g.played!=null);return `<h3 class="year">${y}<small>${by[y].length} game${by[y].length>1?'s':''} · ${allP?`${fmtN(hs)} hours played`:`about ${Math.round(hs)} hours`}</small></h3>`+grid(by[y])}).join(''):empty('No finished games match.'));
   }else if(view==='switch'){
     const rows=S(filtered(all.filter(g=>g.platform==='Switch')));
-    h=`<h2 class="view">Switch</h2><p class="intro">Your Switch games. Paste titles under Add games with the platform set to Switch, and the robot finds the box art, time to beat and Metacritic score.</p>
-      <div class="row"><button class="btn primary" type="button" data-new="Switch">+ Add a Switch game</button></div>`+
+    h=`<h2 class="view">Switch</h2><p class="intro">Type your Switch games below, one per line. The robot finds the box art, time to beat and Metacritic score within a few minutes; add the purchase date later from Needs attention.</p>
+      <div class="panel" style="margin-bottom:22px"><textarea id="swList" aria-label="Switch games to add, one per line" placeholder="Mario Kart 8 Deluxe&#10;Metroid Dread&#10;Pikmin 4"></textarea>
+      <div class="row"><button class="btn primary" type="button" id="swAdd">Add to Switch</button><span class="note" id="swNote"></span></div></div>`+
       (rows.length?grid(rows):empty('No Switch games yet.'));
   }else if(view==='attention'){
     const rows=S(filtered(all.filter(g=>g.gaps.length))), todo=rows.filter(g=>!attnSkip.has(g.id)), g=todo[0];
@@ -587,7 +588,9 @@ function render(){
     </div>`;
     v.innerHTML=h; $('#pasteDate').value=todayISO(); $('#pastePlat').addEventListener('change',e=>{if(!STEAMY.has(e.target.value)) $('#pasteDate').value=''}); return;
   }
+  const keepSw=$('#swList')&&$('#swList').value, keepSwN=$('#swNote')&&$('#swNote').textContent;
   v.innerHTML=h;
+  if(keepSw&&$('#swList')) $('#swList').value=keepSw; if(keepSwN&&$('#swNote')) $('#swNote').textContent=keepSwN;
   if(keepQ!=null&&$('#qPaste')){$('#qPaste').value=keepQ;$('#qNote').textContent=keepN}
 }
 
@@ -730,6 +733,21 @@ function beatApply(){
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.bi!=null){beatRows[+t.dataset.bi].choice=t.value;drawBeat()}
   else if(t.dataset.bdate!=null){beatRows[+t.dataset.bdate].redate=t.checked;drawBeat()}});
+function addSwitchList(){
+  const have=new Map(games.map(g=>[norm(g.title),g])), seen=new Set(), added=[], skip=[];
+  for(const line of $('#swList').value.split(/\r?\n/)){
+    const t=line.replace(/^[*•\-–\d.)\s]+(?=\D)/,'').replace(/\s+/g,' ').trim(); if(!t) continue;
+    const k=norm(t); if(seen.has(k)) continue; seen.add(k);
+    const g=have.get(k); if(g&&g.platform==='Switch'){skip.push(t);continue}
+    const id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    over[id]={title:t,purchased:null,score:null,ttb:null,platform:'Switch',completed:null}; added.push(t);
+  }
+  try{localStorage.setItem(PEND_LS,JSON.stringify(over))}catch(e){}
+  $('#swList').value='';
+  const msg=(added.length?`Added ${added.length} game${added.length>1?'s':''}.`:'Nothing new to add.')+(skip.length?` Already on Switch: ${skip.join(', ')}.`:'');
+  if(added.length){rebuild();schedulePush()}
+  const n=$('#swNote'); if(n) n.textContent=msg; toast(msg);
+}
 function doAdd(){
   const n=pending.length; if(!n) return;
   for(const g of pending){const id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); over[id]=g;}
@@ -841,7 +859,7 @@ $('#copyTsv').onclick=()=>copy(['Game Title\tDate Purchased\tSteam Score\tTime t
   ...sortRows(games,'score','desc').map(g=>[g.title,fmtDate(g.purchased),fmtN(g.score,2),fmtN(g.ttb),g.platform||'',fmtDate(g.completed),timePassed(g.purchased,g.completed)].join('\t'))].join('\n'),'Copied, paste into your spreadsheet');
 $('#copyJson').onclick=()=>copy(JSON.stringify(games.map(({gaps,...g})=>g),null,1),'Copied JSON');
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-edit],[data-sort],[data-new],#preview,#doAdd,#beatPreview,#beatApply'); if(!t) return;
+  const t=e.target.closest('[data-edit],[data-sort],[data-new],#preview,#doAdd,#beatPreview,#beatApply,#swAdd'); if(!t) return;
   if(t.dataset.edit) openEdit(t.dataset.edit);
   else if(t.dataset.sort){const k=t.dataset.sort,cur=sortState[view]||{};
     const numeric=['score','ttb','completed','purchased','passed','gaps'].includes(k);
@@ -851,6 +869,7 @@ document.addEventListener('click',e=>{
   else if(t.id==='doAdd') doAdd();
   else if(t.id==='beatPreview') beatPreview();
   else if(t.id==='beatApply') beatApply();
+  else if(t.id==='swAdd'){if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return} addSwitchList();}
 });
 $('#newBtn').onclick=()=>openEdit(null,view==='switch'?'Switch':null);
 let qt; $('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(render,120)});
