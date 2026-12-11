@@ -74,6 +74,7 @@
   "71",
   "72",
   "73",
+  "umxj41emjt8q8",
   "75",
   "76",
   "77",
@@ -99,8 +100,7 @@
   "umxj4b36r3gsa",
   "102",
   "umxj4b36r82tw",
-  "umxj4b36rnhr9",
-  "umxj41emjw105"
+  "umxj4b36rnhr9"
  ],
  "titles": {
   "1": "Stardew Valley",
@@ -199,13 +199,34 @@
   "umxj41emjmyw7": "Bills Must Be Paid",
   "umxj41emjvi0v": "SONIC X SHADOW GENERATIONS",
   "umxj41emjb1zx": "Squeakross: Home Squeak Home",
+  "umxj41emjt8q8": "Star★Vaders",
   "umxj4b36r3gsa": "Nine Sols",
   "umxj4b36r82tw": "Like a Dragon Gaiden: The Man Who Erased His Name",
-  "umxj4b36rnhr9": "Against the Storm",
-  "umxj41emjw105": "Librarian: Tidy Up the Arcane Library!"
+  "umxj4b36rnhr9": "Against the Storm"
  },
- "updated": "2026-12-11T16:00:24.031Z",
+ "updated": "2026-12-11T16:05:35.042Z",
  "log": [
+  {
+   "kind": "in",
+   "id": "umxj41emjt8q8",
+   "title": "Star★Vaders",
+   "date": "2026-12-11",
+   "at": "2026-12-11T16:05:35.042Z",
+   "nowRank": 74,
+   "wasRank": null
+  },
+  {
+   "kind": "out",
+   "id": "umxj41emjw105",
+   "title": "Librarian: Tidy Up the Arcane Library!",
+   "date": "2026-12-11",
+   "at": "2026-12-11T16:05:35.042Z",
+   "wasRank": 100,
+   "nowRank": 101,
+   "by": [
+    "Star★Vaders"
+   ]
+  },
   {
    "kind": "in",
    "id": "umxj697r5834r",
