@@ -341,6 +341,16 @@ a.tile:hover{background:var(--glass)}
 .card.inb .art::after{content:"";position:absolute;inset:0;z-index:1;background:rgb(240 160 32/.16);pointer-events:none}
 .qtag.b{background:#f0a020;color:#2a1700}
 .switch small{display:inline-flex;align-items:center;gap:5px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:4px}.dot.g{background:#3ddc6e}.dot.a{background:#f0a020}
+/* queue page */
+.pactions{display:flex;flex-wrap:wrap;gap:10px}
+.pactions .btn{min-height:44px;padding:0 18px}
+.tablepanel{padding:6px 18px}
+.tablepanel table{font-size:14px}.tablepanel th{padding-top:14px}
+.tablepanel tr:last-child td{border-bottom:0}
+.tablepanel td.t button{font-weight:600}
+dialog.wide{width:min(900px,94vw);background:var(--panel);border-color:var(--line);padding:22px 24px}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.dhead h2{margin:0}
+.x{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--muted)}.x:hover{background:var(--glass-hi);color:var(--ink)}.x:focus-visible{outline:2px solid var(--accent)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent.replace(/[▲▼]/g,'').trim()||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -374,7 +384,7 @@ a.tile:hover{background:var(--glass)}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 11 Dec, 22:30</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 11 Dec, 22:45</span></p>
   </div>
 </aside>
 <div class="content">
@@ -413,6 +423,12 @@ a.tile:hover{background:var(--glass)}
   </div>
   <p class="note" id="dlgNote"></p>
 </form></dialog>
+<dialog id="qDlg" class="wide" aria-labelledby="qDlgT"><div class="dhead"><h2 id="qDlgT">Add games to your queue</h2><button class="x" type="button" id="qClose" aria-label="Close">✕</button></div>
+  <label for="qPaste">Paste a list of games, one per line. Numbers at the start ("3 - The Pathless") are ignored and the order is kept. Each line is matched to your library.</label>
+  <textarea id="qPaste" style="min-height:140px;margin-top:8px" placeholder="1 - Hollow Knight&#10;2 - Outer Wilds"></textarea>
+  <div class="row"><label class="note">Add to <select id="qTarget"><option value="queue">Play next</option><option value="backlog">Backlog list</option></select></label><label class="note chk"><input type="checkbox" id="qReplace"> Replace that list with this one</label><button class="btn" type="button" id="qPreview">Preview matches</button><button class="btn primary" type="button" id="qApply" disabled>Add</button><span class="note" id="qNote" role="status"></span></div>
+  <div id="qPrev"></div>
+</dialog>
 <dialog id="ghDlg"><form id="ghForm" method="dialog">
   <h2>Connect GitHub</h2>
   <p class="note">Your token is kept in this browser only and is never put in the repo. Use a fine-grained token limited to this one repository, with Contents set to Read and write.</p>
@@ -817,7 +833,7 @@ function render(){
   $('#stats').innerHTML=`<span><b>${all.length}</b> games</span><span><b>${fin.length}</b> finished</span><span><b>${back.length}</b> to play</span><span>about <b>${Math.round(hrs).toLocaleString()}</b> hours of backlog</span>`;
   const b=$('#gapBadge'); b.textContent=gapN; b.hidden=!gapN;
   for(const a of document.querySelectorAll('#tabs a')) { if(a.id!=='logBeatLink'&&a.getAttribute('href')==='#'+view) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); }
-  $('#toolbar').hidden=view==='add'||view==='home'; $('#sort').hidden=view==='unbeaten'||view==='queue'; syncPills();
+  $('#toolbar').hidden=view==='add'||view==='home'||view==='queue'; $('#sort').hidden=view==='unbeaten'||view==='queue'; syncPills();
   const v=$('#view'); let h=''; const keepQ=$('#qPaste')?$('#qPaste').value:null, keepN=$('#qNote')?$('#qNote').textContent:'';
   const S=sortSel();
   {const hg=heroGame().hero, amb=$('#ambient'); if(amb) amb.style.setProperty('--amb',hg&&/^https:\/\//.test(hg.cover||'')?`url("${hg.cover.replace(/["\\]/g,'')}")`:'none');}
@@ -841,15 +857,13 @@ function render(){
   }else if(view==='queue'){
     const byId=new Map(all.map(g=>[g.id,g])), qs=queue.map(id=>byId.get(id)).filter(g=>g&&!g.completed), bl=backlogL.map(id=>byId.get(id)).filter(g=>g&&!g.completed);
     const pos=new Map(qs.map((g,i)=>[g.id,i+1]));
-    h=`<h2 class="view">Queue</h2><p class="intro">Play next is what you're playing now and next, in order. When you beat one, hover it and choose "I've beaten this": it's marked beaten today and a random game from your Backlog list takes its place.</p>
-      ${canEdit()?`<div class="panel qadd"><label for="qPaste">Paste a list of games, one per line. Numbers at the start ("3 - The Pathless") are ignored and the order is kept. Each line is matched to your library.</label>
-      <textarea id="qPaste" style="min-height:110px;margin-top:6px" placeholder="1 - Hollow Knight&#10;2 - Outer Wilds"></textarea>
-      <div class="row"><label class="note">Add to <select id="qTarget"><option value="queue"${qTarget==='queue'?' selected':''}>Play next</option><option value="backlog"${qTarget==='backlog'?' selected':''}>Backlog list</option></select></label><label class="note chk"><input type="checkbox" id="qReplace"> Replace that list with this one</label><button class="btn" type="button" id="qPreview">Preview</button><button class="btn primary" type="button" id="qApply" disabled>Add</button><span class="note" id="qNote" role="status"></span></div>
-      <div id="qPrev"></div></div>`:''}
-      <h3 class="year">Play next<small>${qs.length} game${qs.length===1?'':'s'}</small></h3>`+
-      (qs.length?grid(qs,{pos,beatBtn:'queue',rank:pos}):empty('Nothing in Play next. Paste some games above with "Play next" chosen.'))+
-      `<h3 class="year" style="margin-top:30px">Backlog list<small>${bl.length} game${bl.length===1?'':'s'}, longest first; one is picked at random when you beat something</small></h3>`+
-      (bl.length?backlogTable(bl):empty('Your Backlog list is empty. Paste games above with "Backlog list" chosen.'));
+    const totH=qs.reduce((t,g)=>t+(g.ttb||0),0);
+    h=`<header class="phead"><div><h2 class="view">Queue</h2><p class="intro">Play next is your running order. Beat one and a random Backlog game takes its place.</p></div>
+      <div class="pactions"><button class="btn primary" type="button" data-qopen="queue">+ Add to Play next</button><button class="btn ghost" type="button" data-qopen="backlog">+ Add to Backlog</button></div></header>`+
+      rowh('Play next',null,`${qs.length} game${qs.length===1?'':'s'}${totH?` · about ${Math.round(totH).toLocaleString()} hours`:''}`)+
+      (qs.length?grid(qs,{pos,beatBtn:'queue',rank:pos}):empty('Nothing in Play next yet. Use "+ Add to Play next" to paste a list.'))+
+      rowh('Backlog list',null,`${bl.length} game${bl.length===1?'':'s'}, longest first · one is picked at random when you beat something`)+
+      (bl.length?`<div class="panel tablepanel">${backlogTable(bl)}</div>`:empty('Your Backlog list is empty. Use "+ Add to Backlog" to paste a list.'));
   }else if(view==='finished'){
     const rows=S(filtered(fin)); const by={};
     for(const g of rows){const y=g.completed.slice(0,4);(by[y]=by[y]||[]).push(g)}
@@ -1167,8 +1181,10 @@ function qApply(){
   if(qTarget==='backlog'){backlogL=rep_?ids:[...backlogL,...ids.filter(id=>!backlogL.includes(id))]; queue=queue.filter(id=>!ids.includes(id));}
   else{queue=rep_?ids:[...queue,...ids.filter(id=>!queue.includes(id))]; backlogL=backlogL.filter(id=>!ids.includes(id));}
   saveQueue(); const n=ids.length; qRows=[]; $('#qPaste').value='';
-  render(); if($('#qNote')) $('#qNote').textContent=`Added ${n} game${n===1?'':'s'} to ${qTarget==='backlog'?'the Backlog list':'Play next'}.`;
+  $('#qPrev').innerHTML=''; $('#qNote').textContent=''; $('#qApply').disabled=true; $('#qDlg').close();
+  render(); toast(`Added ${n} game${n===1?'':'s'} to ${qTarget==='backlog'?'the Backlog list':'Play next'}.`);
 }
+document.addEventListener('click',e=>{const o=e.target.closest('[data-qopen]'); if(o){ if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return} qTarget=o.dataset.qopen; $('#qTarget').value=qTarget; if(qRows.length) drawQ(); $('#qDlg').showModal(); $('#qPaste').focus(); } if(e.target.closest('#qClose')) $('#qDlg').close(); });
 document.addEventListener('change',e=>{if(e.target.dataset.qi!=null){qRows[+e.target.dataset.qi].choice=e.target.value;drawQ()}else if(e.target.id==='qReplace'&&qRows.length)drawQ(); else if(e.target.id==='qTarget'){qTarget=e.target.value; if(qRows.length)drawQ()}});
 function backlogTable(bl){
   const rows=[...bl].sort((x,y)=>(y.ttb||-1)-(x.ttb||-1)||x.title.localeCompare(y.title));
