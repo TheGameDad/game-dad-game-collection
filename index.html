@@ -98,7 +98,7 @@ dialog h2{margin:0 0 12px;font-size:20px}
 .changes summary{cursor:pointer;font-weight:600;min-height:28px}
 .changes ul{margin:8px 0 0;padding-left:20px;font-size:14px}.changes li{margin:4px 0}
 body.ro a[href="#add"],body.ro #newBtn,body.ro [data-new],body.ro .fixes{display:none}
-body.ro .cover{cursor:default}
+body:not(.ro) #ghTop{display:none}
 footer{color:var(--muted);font-size:13px;padding:30px 0 40px}
 .scroll{overflow-x:auto}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
@@ -124,6 +124,7 @@ footer{color:var(--muted);font-size:13px;padding:30px 0 40px}
     <select id="plat" aria-label="Platform filter"><option value="">All platforms</option><option>PC</option><option>Steam Deck</option><option>Switch</option><option value="-">No platform set</option></select>
     <select id="sort" aria-label="Sort by"><option value="score-d">Best score first</option><option value="score-a">Lowest score first</option><option value="title-a">Title A to Z</option><option value="ttb-a">Shortest first</option><option value="ttb-d">Longest first</option><option value="purchased-d">Recently bought</option><option value="completed-d">Recently finished</option></select>
     <button class="btn" id="newBtn" type="button">+ New game</button>
+    <button class="btn primary" id="ghTop" type="button">Connect GitHub to edit</button>
   </div>
   <div id="view"></div>
 </main>
@@ -464,7 +465,7 @@ function doAdd(){
 // ---------- edit dialog ----------
 const dlg=$('#dlg'), form=$('#editForm'); let editId=null;
 function openEdit(id,preset){
-  if(!canEdit()){toast('Read only. Connect GitHub to edit.');return}
+  if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
   editId=id; const g=id?games.find(x=>x.id===id):{title:'',platform:preset||null,purchased:todayISO()};
   if(!g) return;
   $('#dlgTitle').textContent=id?'Edit game':'New game';
@@ -492,7 +493,9 @@ dlg.addEventListener('close',()=>{$('#delGame').dataset.arm='';$('#delGame').tex
 
 // ---------- GitHub settings ----------
 const ghDlg=$('#ghDlg'), ghF=$('#ghForm');
-$('#ghBtn').onclick=()=>{ghF.owner.value=cfg.owner||'';ghF.repo.value=cfg.repo||'';ghF.branch.value=cfg.branch||'main';ghF.token.value=cfg.token||'';$('#ghNote').textContent='';ghDlg.showModal()};
+function openGh(msg){ghF.owner.value=cfg.owner||'';ghF.repo.value=cfg.repo||'';ghF.branch.value=cfg.branch||'main';ghF.token.value=cfg.token||'';$('#ghNote').textContent=msg||'';ghDlg.showModal();(cfg.owner&&cfg.repo?ghF.token:ghF.owner).focus()}
+$('#ghBtn').onclick=()=>openGh();
+$('#ghTop').onclick=()=>openGh();
 $('#ghCancel').onclick=()=>ghDlg.close();
 $('#ghForget').onclick=()=>{delete cfg.token;try{localStorage.setItem(CFG_LS,JSON.stringify({owner:cfg.owner,repo:cfg.repo,branch:cfg.branch}))}catch(e){};ghDlg.close();statusIdle();rebuild();toast('Token removed from this browser')};
 ghF.addEventListener('submit',async e=>{
