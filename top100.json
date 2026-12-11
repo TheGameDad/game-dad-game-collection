@@ -13,6 +13,7 @@
   "umxj41emj1zar",
   "10",
   "11",
+  "umxj4b36rhetf",
   "12",
   "umxj41emjd5gv",
   "13",
@@ -98,8 +99,7 @@
   "86",
   "87",
   "88",
-  "89",
-  "90"
+  "89"
  ],
  "titles": {
   "1": "Stardew Valley",
@@ -191,9 +191,9 @@
   "87": "Antichamber",
   "88": "Sid Meier's Civilization IV: Beyond the Sword",
   "89": "Yoku's Island Express",
-  "90": "Leap Year",
   "umxj41emj5627": "Half-Life: Alyx",
   "umxj41emj1zar": "Chants of Sennaar",
+  "umxj4b36rhetf": "Balatro",
   "umxj41emjd5gv": "Dead Cells",
   "umxj4b36r8gdd": "Persona 5 Royal",
   "umxj41emjkqp7": "Neon White",
@@ -203,8 +203,29 @@
   "umxj41emjvi0v": "SONIC X SHADOW GENERATIONS",
   "umxj41emjb1zx": "Squeakross: Home Squeak Home"
  },
- "updated": "2026-12-11T15:21:10.800Z",
+ "updated": "2026-12-11T15:30:23.991Z",
  "log": [
+  {
+   "kind": "in",
+   "id": "umxj4b36rhetf",
+   "title": "Balatro",
+   "date": "2026-12-11",
+   "at": "2026-12-11T15:30:23.991Z",
+   "nowRank": 14,
+   "wasRank": null
+  },
+  {
+   "kind": "out",
+   "id": "90",
+   "title": "Leap Year",
+   "date": "2026-12-11",
+   "at": "2026-12-11T15:30:23.991Z",
+   "wasRank": 100,
+   "nowRank": 101,
+   "by": [
+    "Balatro"
+   ]
+  },
   {
    "kind": "in",
    "id": "umxj4b36r3alh",
