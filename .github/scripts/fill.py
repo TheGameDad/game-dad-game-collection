@@ -61,15 +61,18 @@ def steam_type(appid):
 
 
 def steam_rating(appid):
-    d = get_json(f"https://store.steampowered.com/appreviews/{appid}?json=1&language=all&purchase_type=all&num_per_page=0")
+    # Steam's store API gives the review count and the whole-number % positive
+    q = json.dumps({"ids": [{"appid": appid}], "context": {"language": "english", "country_code": "GB"},
+                    "data_request": {"include_reviews": True}})
+    d = get_json("https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=" + urllib.parse.quote(q))
     try:
-        s = d["query_summary"]
-        total, pos = s["total_reviews"], s["total_positive"]
+        rv = d["response"]["store_items"][0]["reviews"]["summary_filtered"]
+        total, pct = rv["review_count"], rv["percent_positive"]
     except Exception:
         return None
     if not total:
         return None
-    avg = pos / total
+    avg = pct / 100
     score = avg - (avg - 0.5) * 2 ** (-math.log10(total + 1))  # SteamDB rating formula
     return round(score * 100, 2)
 
@@ -184,23 +187,6 @@ def main():
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "selftest":
-        tests = [
-            ("browse", "https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=" + urllib.parse.quote(json.dumps({"ids": [{"appid": 413150}], "context": {"language": "english", "country_code": "GB"}, "data_request": {"include_reviews": True}}))),
-            ("page", "https://store.steampowered.com/app/413150/?l=english"),
-        ]
-        for name, u in tests:
-            try:
-                req = urllib.request.Request(u, headers={**UA, "Cookie": "birthtime=0; wants_mature_content=1; lastagecheckage=1-January-1980; Steam_Language=english"})
-                with urllib.request.urlopen(req, timeout=20) as r:
-                    body = r.read().decode("utf-8", "replace")
-                    print("RAW", name, r.status, r.geturl())
-                    if name == "browse":
-                        print("RAW", body[:600])
-                    else:
-                        for m in re.findall(r'data-tooltip-html="([^"]*user reviews[^"]*)"', body)[:3]:
-                            print("RAW tip", m)
-            except Exception as e:
-                print("RAW ERR", name, e)
         for t in ["Stardew Valley", "Trepang2", "Sea of Stars: Sunset Edition", "Dead Cells: The Bad Seed"]:
             hit = steam_find(t)
             aid = hit and hit["id"]
