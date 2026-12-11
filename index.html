@@ -244,7 +244,13 @@ async function ghPut(path,text,sha,msg){
     if(path==='games.json'&&Array.isArray(cur.data)){ base=cur.data; rebuild(); text=gamesText(games); } // keep their changes, re-apply ours
     r=await put(cur.sha);
   }
-  if(!r.ok) throw new Error('GitHub error '+r.status);
+  if(!r.ok){
+    let m=''; try{m=(await r.json()).message||''}catch(e){}
+    if(r.status===403&&/rate limit/i.test(m)) throw new Error('GitHub is rate limiting saves for a few minutes');
+    if(r.status===403||r.status===404) throw new Error('your token can read the repo but not save to it. In GitHub, edit the token: Repository permissions → Contents → Read and write, then save it (no need to paste it again)');
+    if(r.status===401) throw new Error('the token was refused, it may have expired or been regenerated. Paste the new one under GitHub settings');
+    throw new Error('GitHub error '+r.status+(m?' ('+m+')':''));
+  }
   return (await r.json()).content.sha;
 }
 const gamesText=list=>'[\n'+list.map(({gaps,deleted,...g})=>JSON.stringify(g)).join(',\n')+'\n]\n';
