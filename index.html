@@ -97,7 +97,7 @@ dialog h2{margin:0 0 12px;font-size:20px}
 .cutoff::before,.cutoff::after{content:"";flex:1;border-top:3px dashed var(--warn)}
 .changes summary{cursor:pointer;font-weight:600;min-height:28px}
 .changes ul{margin:8px 0 0;padding-left:20px;font-size:14px}.changes li{margin:4px 0}
-body.ro a[href="#add"],body.ro #newBtn,body.ro [data-new],body.ro .fixes{display:none}
+body.ro a[href="#add"],body.ro #logBeatLink,body.ro #newBtn,body.ro [data-new],body.ro .fixes{display:none}
 body:not(.ro) #ghTop{display:none}
 footer{color:var(--muted);font-size:13px;padding:30px 0 40px}
 /* app shell: menu left, cards right */
@@ -154,6 +154,7 @@ footer{color:var(--muted);font-size:13px;padding:30px 0 40px}
 .pills{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 6px}
 .pill{min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:18px;background:var(--bg);cursor:pointer;font-size:14px}
 .pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.beatbox{margin:4px 0 18px}.beatbox>summary{cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--accent);color:#fff;font-weight:600;list-style:none}.beatbox>summary::-webkit-details-marker{display:none}.beatbox[open]>summary{margin-bottom:12px}
 .pill-warn{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--warn);color:#fff;font-size:12px;font-weight:600}
 tr.muted td{opacity:.6}
 #beatPrev select{max-width:260px}
@@ -186,6 +187,7 @@ body.ro .qctl,body.ro #queueBtn,body.ro .qadd{display:none}
     <p class="navh">Manage</p>
     <a href="#attention">Needs attention <span class="badge" id="gapBadge" hidden>0</span></a>
     <a href="#add">Add games</a>
+    <a href="#finished" id="logBeatLink">Log beaten games</a>
   </nav>
   <div class="stats" id="stats">Loading your library…</div>
   <div class="side-foot">
@@ -507,7 +509,7 @@ function render(){
   const gapN=all.filter(g=>g.gaps.length).length;
   $('#stats').innerHTML=`<span><b>${all.length}</b> games</span><span><b>${fin.length}</b> finished</span><span><b>${back.length}</b> to play</span><span>about <b>${Math.round(hrs).toLocaleString()}</b> hours of backlog</span>`;
   const b=$('#gapBadge'); b.textContent=gapN; b.hidden=!gapN;
-  for(const a of document.querySelectorAll('#tabs a')) { if(a.getAttribute('href')==='#'+view) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); }
+  for(const a of document.querySelectorAll('#tabs a')) { if(a.id!=='logBeatLink'&&a.getAttribute('href')==='#'+view) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); }
   $('#toolbar').hidden=view==='add'; $('#sort').hidden=view==='unbeaten'||view==='queue'; syncPills();
   const v=$('#view'); let h=''; const keepQ=$('#qPaste')?$('#qPaste').value:null, keepN=$('#qNote')?$('#qNote').textContent:'';
   const S=sortSel();
@@ -541,7 +543,7 @@ function render(){
     const rows=S(filtered(fin)); const by={};
     for(const g of rows){const y=g.completed.slice(0,4);(by[y]=by[y]||[]).push(g)}
     const years=Object.keys(by).sort().reverse();
-    h=`<h2 class="view">Finished</h2><p class="intro">${rows.length} games beaten, grouped by the year you finished them.</p>`+
+    h=`<h2 class="view">Finished</h2><p class="intro">${rows.length} games beaten, grouped by the year you finished them.</p>${canEdit()?beatPanel('finished'):''}`+
       (years.length?years.map(y=>{const hs=by[y].reduce((s,g)=>s+(g.played??g.ttb??0),0), allP=by[y].every(g=>g.played!=null);return `<h3 class="year">${y}<small>${by[y].length} game${by[y].length>1?'s':''} · ${allP?`${fmtN(hs)} hours played`:`about ${Math.round(hs)} hours`}</small></h3>`+grid(by[y])}).join(''):empty('No finished games match.'));
   }else if(view==='switch'){
     const rows=S(filtered(all.filter(g=>g.platform==='Switch')));
@@ -580,16 +582,14 @@ function render(){
       <div id="pastePrev"></div>
     </div>
     <div class="row"><button class="btn" type="button" data-new="">Add one game with all its details</button></div>
-    <h2 class="view" style="margin-top:34px">Log beaten games</h2>
-    <div class="panel"><p class="intro">Paste the list from your notes: a year heading like "Completed Games 2023", month headings, then lines like "* 17th - Trials Fusion (7 Hours)". Each line is matched to a game in your library. Games already logged on that day are left alone, a different date is flagged rather than changed, and anything not found can be added as a new game. Hours in brackets are saved as hours played; time to beat is left as it is.</p>
-      <textarea id="beatPaste" aria-label="Beaten games from your notes" placeholder="Completed Games 2023&#10;January (2)&#10;* 17th - Trials Fusion (7 Hours)&#10;* 19th - Trine (6 Hours)"></textarea>
-      <div class="row"><button class="btn" type="button" id="beatPreview">Preview</button><button class="btn primary" type="button" id="beatApply" disabled>Log games</button><span class="note" id="beatNote"></span></div>
-      <div id="beatPrev"></div>
-    </div>`;
+    ${beatPanel('add')}`;
     v.innerHTML=h; $('#pasteDate').value=todayISO(); $('#pastePlat').addEventListener('change',e=>{if(!STEAMY.has(e.target.value)) $('#pasteDate').value=''}); return;
   }
   const keepSw=$('#swList')&&$('#swList').value, keepSwN=$('#swNote')&&$('#swNote').textContent;
+  const bb=$('#beatBox'), keepB=bb&&{open:bb.open,val:$('#beatPaste').value,prev:$('#beatPrev').innerHTML,note:$('#beatNote').textContent,dis:$('#beatApply').disabled,lbl:$('#beatApply').textContent};
   v.innerHTML=h;
+  if(keepB&&$('#beatBox')){$('#beatBox').open=keepB.open;$('#beatPaste').value=keepB.val;$('#beatNote').textContent=keepB.note;$('#beatApply').disabled=keepB.dis;$('#beatApply').textContent=keepB.lbl;if(beatRows.length)drawBeat();}
+  if(openBeat&&$('#beatBox')){openBeat=false;$('#beatBox').open=true;$('#beatPaste').focus()}
   if(keepSw&&$('#swList')) $('#swList').value=keepSw; if(keepSwN&&$('#swNote')) $('#swNote').textContent=keepSwN;
   if(keepQ!=null&&$('#qPaste')){$('#qPaste').value=keepQ;$('#qNote').textContent=keepN}
 }
@@ -684,7 +684,15 @@ function parseNotes(text){
   return out;
 }
 
-let beatRows=[];
+const beatPanel=where=>where==='add'?`<h2 class="view" style="margin-top:34px">Log beaten games</h2>`+BEAT_HTML
+  :`<details class="beatbox" id="beatBox"><summary>+ Log beaten games from your notes</summary>${BEAT_HTML}</details>`;
+const BEAT_HTML=`<div class="panel"><p class="intro">Paste the list from your notes: a year heading like "Completed Games 2023", month headings, then lines like "* 17th - Trials Fusion (7 Hours)". Each line is matched to a game in your library. Games already logged on that day are left alone, a different date is flagged rather than changed, and anything not found can be added as a new game. Hours in brackets are saved as hours played; time to beat is left as it is.</p>
+      <textarea id="beatPaste" aria-label="Beaten games from your notes" placeholder="Completed Games 2023&#10;January (2)&#10;* 17th - Trials Fusion (7 Hours)&#10;* 19th - Trine (6 Hours)"></textarea>
+      <div class="row"><button class="btn" type="button" id="beatPreview">Preview</button><button class="btn primary" type="button" id="beatApply" disabled>Log games</button><span class="note" id="beatNote"></span></div>
+      <div id="beatPrev"></div>
+    </div>`;
+let beatRows=[], openBeat=false;
+document.addEventListener('click',e=>{if(e.target.closest('#logBeatLink')){openBeat=true;if(view==='finished')render()}},true);
 function beatPreview(){
   const rows=parseNotes($('#beatPaste').value);
   beatRows=rows.map(r=>{
