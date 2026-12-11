@@ -40,7 +40,7 @@ def get_json(url, tries=3):
             time.sleep(3 * (i + 1))
 
 
-ROMAN = {"ii": "2", "iii": "3", "iv": "4", "v": "5", "vi": "6", "vii": "7", "viii": "8", "ix": "9", "x": "10"}
+ROMAN = {"ii": "2", "iii": "3", "iv": "4", "v": "5", "vi": "6", "vii": "7", "viii": "8", "ix": "9", "x": "10", "zero": "0"}
 FILLER = {"the", "a", "an", "edition", "goty", "game", "of", "year", "directors", "cut", "definitive", "deluxe", "complete",
           "remaster", "enhanced", "hd", "standard", "ultimate", "retail", "single", "player", "special", "steam"}
 

@@ -194,7 +194,7 @@ body.ro .qctl,body.ro #queueBtn,body.ro .qadd{display:none}
     <button class="btn small" id="themeBtn" type="button" aria-label="Colour mode">Auto</button>
     <button class="btn small" id="ghBtn" type="button">Connect GitHub to edit</button>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note" id="buildTag">Version: 11 Dec, 16:25</p>
+    <p class="note" id="buildTag">Version: 11 Dec, 16:30</p>
   </div>
 </aside>
 <div class="content">
@@ -646,7 +646,7 @@ function previewPaste(){
   $('#pastePrev').innerHTML=add.length?`<div class="scroll"><table class="stack"><thead><tr><th>Title</th><th class="n">Steam score</th><th class="n">Hours</th><th>Platform</th><th>Purchased</th><th>Completed</th></tr></thead><tbody>${add.map(g=>`<tr><td>${esc(g.title)}</td><td class="n">${esc(fmtN(g.score,2))}</td><td class="n">${esc(fmtN(g.ttb))}</td><td>${esc(g.platform||'')}</td><td>${esc(fmtDate(g.purchased))}</td><td>${esc(fmtDate(g.completed))}</td></tr>`).join('')}</tbody></table></div>`+(skip.length?`<p class="note">Already in your library: ${esc(skip.join(', '))}</p>`:'')+(junk.length?`<p class="note">Left out (soundtracks, demos, DLC and the like): ${esc(junk.join(', '))}</p>`:''):'';
 }
 // ---------- log beaten games from notes ----------
-const ROMAN={ii:'2',iii:'3',iv:'4',v:'5',vi:'6',vii:'7',viii:'8',ix:'9',x:'10'};
+const ROMAN={ii:'2',iii:'3',iv:'4',v:'5',vi:'6',vii:'7',viii:'8',ix:'9',x:'10',zero:'0'};
 const FILLER=new Set(['the','a','an','edition','goty','game','of','year','directors','cut','definitive','deluxe','complete','remaster','rehydrated','enhanced','hd','standard','ultimate']);
 function mtoks(t){
   const w=String(t||'').toLowerCase().replace(/[™®©]/g,'').replace(/<3/g,' ').replace(/['’]/g,'').replace(/&/g,' and ').replace(/colour/g,'color').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean).map(x=>ROMAN[x]||x);
@@ -677,9 +677,11 @@ function monthOf(w){w=w.toLowerCase();if(w.length<3)return 0;const i=MONTHS.find
 function parseNotes(text,fallbackYear){
   let year=null,month=null; const out=[]; parseNotes.diag={lines:0,months:0,gameLike:0,first:[]};
   for(const raw of String(text).replace(/[\u00a0\u2000-\u200b\u202f\u3000]/g,' ').split(/\r\n|[\r\n\u2028\u2029\u0085]/)){
-    const line=raw.replace(/^[\s*•◦▪‣·●○■□\-–—>]+/,'').trim(); if(!line) continue;
+    let line=raw.replace(/^[\s*•◦▪‣·●○■□\-–—>]+/,'').trim(); if(!line) continue;
+    if(/^(\[\s?\]|☐)\s*/.test(line)){parseNotes.diag.unticked=(parseNotes.diag.unticked||0)+1;continue}   // unticked checklist item: not beaten yet
+    line=line.replace(/^(\[[xX✓✔]\]|[☑☒✓✔✅])\s*/,'').trim(); if(!line) continue;
     const D=parseNotes.diag; D.lines++; if(D.first.length<4) D.first.push(line.slice(0,60)); if(/^\d{1,2}/.test(line)) D.gameLike++;
-    const bulleted=/^\s*[*•◦▪‣·●○■□\-–—]/.test(raw);
+    const bulleted=/^\s*[*•◦▪‣·●○■□\-–—\[☑☒✓✔✅]/.test(raw);
     if(/^total\b/i.test(line)) continue;
     const mw=line.match(/^([A-Za-z]+)\.?(?:\s+(\d{4}))?\s*(?:\(\d+\))?\s*:?\s*$/);
     if(mw&&monthOf(mw[1])){parseNotes.diag.months++;month=monthOf(mw[1]);if(mw[2])year=+mw[2];continue}
@@ -733,7 +735,7 @@ function drawBeat(){
   const hrs=beatRows.reduce((s,r)=>s+(r.played||0),0);
   $('#beatApply').disabled=!n; $('#beatApply').textContent=n?`Log ${n} game${n>1?'s':''}`:'Log games';
   const D=parseNotes.diag||{lines:0,months:0,gameLike:0,first:[]};
-  $('#beatNote').textContent=beatRows.length?`${beatRows.length} lines read, ${fmtN(hrs)} hours played. ${same} already logged, ${n} to update.`
+  $('#beatNote').textContent=beatRows.length?`${beatRows.length} lines read, ${fmtN(hrs)} hours played. ${same} already logged, ${n} to update.${D.unticked?` ${D.unticked} unticked line${D.unticked>1?'s were':' was'} left out.`:''}`
     :!D.lines?'The box is empty: paste your list into the "Log beaten games" box above, then press Preview.'
     :`Nothing found in ${D.lines} lines (${D.months} month headings, ${D.gameLike} lines starting with a day). Each game needs a month heading above it, like "January", and a line like "17th - Title (7 Hours)". First lines seen: ${D.first.map(x=>'"'+x+'"').join(', ')}`;
   $('#beatPrev').innerHTML=beatRows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Beaten</th><th>From your notes</th><th>Matches</th><th class="n">Played</th><th>What happens</th></tr></thead><tbody>${body}</tbody></table></div>`:'';
