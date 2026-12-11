@@ -300,15 +300,14 @@ a.tile:hover{background:var(--glass)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* now playing */
 .hero .hb{width:100%}
-.nowbar{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:8px;width:100%;margin-top:14px;padding:12px 14px;border-radius:14px;background:rgb(0 0 0/.35);border:1px solid rgb(255 255 255/.14);backdrop-filter:blur(8px);color:#fff}
-.nowbar:hover,.nowbar:focus-visible{border-color:rgb(255 255 255/.5)}
-.nowbar:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.nbt{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;color:rgb(255 255 255/.85)}
-.nbt b{color:#fff;font-size:20px}
-.nbt>span:last-child{display:inline-flex;align-items:center;gap:8px}
-.nbt svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;opacity:.7}
-.nbtrack{display:block;height:16px;border-radius:8px;background:rgb(255 255 255/.18);overflow:hidden}
-.nbtrack i{display:block;height:100%;width:var(--p);min-width:16px;border-radius:8px;background:#7be08f}
+.nowbar{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:block;width:100%;height:30px;margin-top:16px;border-radius:15px;background:rgb(255 255 255/.18);overflow:hidden;color:#fff}
+.nowbar:hover .nbt svg{opacity:1}
+.nowbar:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.nbfill{position:absolute;inset:0 auto 0 0;width:var(--p);min-width:30px;border-radius:15px;background:#2f9e4f}
+.nbt{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;height:100%;padding:0 14px;font-size:13px;font-weight:600;text-shadow:0 1px 2px rgb(0 0 0/.45)}
+.nbt b{font-size:14px}
+.nbt>span:last-child{display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.nbt svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;opacity:.7}
 #hrsDlg form{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
 /* finished page */
 .yjump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
@@ -448,7 +447,7 @@ body.ro .beatmini{display:none}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 00:15</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 00:20</span></p>
   </div>
 </aside>
 <div class="content">
@@ -824,8 +823,7 @@ function nowBar(g){
   const pl=g.played||0, t=g.ttb&&g.ttb!==g.score?g.ttb:0, pc=t?Math.min(100,Math.round(pl/t*100)):0;
   const left=t?(pl>=t?'Past the usual time to beat':`${fmtN(Math.round((t-pl)*2)/2)} hours to go`):'Time to beat unknown';
   return `<button type="button" class="nowbar" data-hrs="${esc(g.id)}" title="Update hours played" aria-label="${esc(fmtN(pl))} of ${t?esc(fmtN(t)):'unknown'} hours played. Select to update.">
-    <span class="nbt"><span><b>${esc(fmtN(pl))}</b> / ${t?esc(fmtN(t)):'?'} hours</span><span>${esc(left)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg></span></span>
-    <span class="nbtrack"><i style="--p:${pc}%"></i></span></button>`;
+    <span class="nbfill" style="--p:${pc}%"></span><span class="nbt"><span><b>${esc(fmtN(pl))}</b> / ${t?esc(fmtN(t)):'?'} hours</span><span>${esc(left)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg></span></span></button>`;
 }
 function heroCard(g,fromQueue,isNow){
   const cover=/^https:\/\//.test(g.cover||'')?g.cover:'';
