@@ -184,15 +184,23 @@ def main():
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "selftest":
-        for u in ["https://store.steampowered.com/appreviews/413150?json=1&language=all&purchase_type=all&num_per_page=0",
-                  "https://store.steampowered.com/appreviews/413150?json=1&language=all&purchase_type=all&num_per_page=1&filter=all",
-                  "https://store.steampowered.com/appreviews/413150?json=1"]:
+        tests = [
+            ("browse", "https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=" + urllib.parse.quote(json.dumps({"ids": [{"appid": 413150}], "context": {"language": "english", "country_code": "GB"}, "data_request": {"include_reviews": True}}))),
+            ("page", "https://store.steampowered.com/app/413150/?l=english"),
+        ]
+        for name, u in tests:
             try:
-                req = urllib.request.Request(u, headers=UA)
+                req = urllib.request.Request(u, headers={**UA, "Cookie": "birthtime=0; wants_mature_content=1; lastagecheckage=1-January-1980; Steam_Language=english"})
                 with urllib.request.urlopen(req, timeout=20) as r:
-                    print("RAW", r.status, r.geturl(), r.read(300))
+                    body = r.read().decode("utf-8", "replace")
+                    print("RAW", name, r.status, r.geturl())
+                    if name == "browse":
+                        print("RAW", body[:600])
+                    else:
+                        for m in re.findall(r'data-tooltip-html="([^"]*user reviews[^"]*)"', body)[:3]:
+                            print("RAW tip", m)
             except Exception as e:
-                print("RAW ERR", u, e)
+                print("RAW ERR", name, e)
         for t in ["Stardew Valley", "Trepang2", "Sea of Stars: Sunset Edition", "Dead Cells: The Bad Seed"]:
             hit = steam_find(t)
             aid = hit and hit["id"]
