@@ -852,5 +852,5 @@
 {"title":"Mass Effect 2","platform":"SteamOS","purchased":"2024-12-17","score":91.59,"ttb":24.5,"completed":null,"id":"umxj7q3bxafg7","lookup":{"steam":true,"hltb":false,"app":"2026-12-11","chk":"2026-12-11","date":"2026-12-11"},"cover":"https://howlongtobeat.com/games/MassEffect2_cover.PNG","appid":24980},
 {"title":"Mass Effect 3","platform":"SteamOS","purchased":"2024-12-17","score":72.53,"ttb":24.5,"completed":null,"id":"umxj7q3bxx18h","lookup":{"steam":true,"hltb":false,"app":"2026-12-11","chk":"2026-12-11","date":"2026-12-11"},"cover":"https://howlongtobeat.com/games/5707_Mass_Effect_3.jpg","appid":1238020},
 {"title":"Halo 4","platform":"SteamOS","purchased":"2020-12-29","score":55.44,"ttb":7,"completed":null,"id":"umxj7q3bx4bku","appid":1064273,"dlc":true,"lookup":{"date":"2026-12-11","steam":true,"hltb":true,"cover":"2026-12-11","art":"2026-12-11","chk":"2026-12-11"},"cover":"https://howlongtobeat.com/games/4265_Halo_4.jpg"},
-{"title":"Mario RPG","purchased":null,"score":null,"ttb":null,"platform":"Switch","completed":null,"id":"umxjkmdyvo926"}
+{"title":"Mario RPG","purchased":null,"score":null,"ttb":12.0,"platform":"Switch","completed":null,"id":"umxjkmdyvo926","cover":"https://howlongtobeat.com/games/130456_Super_Mario_RPG.png","lookup":{"date":"2026-12-11","mc":false,"hltb":true}}
 ]
