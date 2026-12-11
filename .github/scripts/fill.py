@@ -440,6 +440,16 @@ def main():
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "selftest":
+        from howlongtobeatpy import HowLongToBeat
+        for t in ["Starwars Jedi: The Fallen Order", "LEGO - The Hobbit", "Empyrion - Galactic Survival", "TMNT: Shredder's Revenge", "Guardians of Middle-earth", "Mass Effect Collection", "Broken Sword 1 - Shadow of the Templars: Director's Cut", "Donkey Kong Bonanza", "SilkSong"]:
+            for v in title_variants(t):
+                d = get_json(f"https://store.steampowered.com/api/storesearch/?term={urllib.parse.quote(v)}&cc=GB&l=english")
+                print("DBG", repr(v), "steam:", [(i["name"], i.get("type"), round(match_score(v, i["name"]), 2)) for i in (d or {}).get("items", [])[:5]])
+                try:
+                    res = HowLongToBeat().search(v) or []
+                    print("DBG", repr(v), "hltb:", [(r.game_name, round(r.similarity, 2)) for r in res[:5]])
+                except Exception as e:
+                    print("DBG hltb error", e)
         for t in ["Batman: Arkham City GOTY", "Batman Arkam Knight", "Binding of Isaac: Rebirth", "LEGO Batman Retail", "Starwars Jedi: The Fallen Order",
                   "Marvel's Avengers - The Difinitive Edition", "(NEW 2025) Shadow Gambit: The Cursed Crew", "OKAMI HD / 大神 絶景版", "Pacific Drive: 4 CP", "Hue"]:
             hit = steam_find(t)
