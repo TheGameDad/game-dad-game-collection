@@ -219,7 +219,7 @@ body.ro .qctl,body.ro #queueBtn,body.ro .qadd{display:none}
     <button class="btn small" id="themeBtn" type="button" aria-label="Colour mode">Auto</button>
     <button class="btn small" id="ghBtn" type="button">Connect GitHub to edit</button>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note" id="buildTag">Version: 11 Dec, 17:10</p>
+    <p class="note" id="buildTag">Version: 11 Dec, 17:15</p>
   </div>
 </aside>
 <div class="content">
@@ -648,7 +648,7 @@ function render(){
       <div id="qPrev"></div></div>`:''}
       <h3 class="year">Play next<small>${qs.length} game${qs.length===1?'':'s'}</small></h3>`+
       (qs.length?grid(qs,{pos,beatBtn:'queue',rank:pos}):empty('Nothing in Play next. Paste some games above with "Play next" chosen.'))+
-      `<h3 class="year" style="margin-top:30px">Backlog list<small>${bl.length} game${bl.length===1?'':'s'}, shortest first; one is picked at random when you beat something</small></h3>`+
+      `<h3 class="year" style="margin-top:30px">Backlog list<small>${bl.length} game${bl.length===1?'':'s'}, longest first; one is picked at random when you beat something</small></h3>`+
       (bl.length?backlogTable(bl):empty('Your Backlog list is empty. Paste games above with "Backlog list" chosen.'));
   }else if(view==='finished'){
     const rows=S(filtered(fin)); const by={};
@@ -971,7 +971,7 @@ function qApply(){
 }
 document.addEventListener('change',e=>{if(e.target.dataset.qi!=null){qRows[+e.target.dataset.qi].choice=e.target.value;drawQ()}else if(e.target.id==='qReplace'&&qRows.length)drawQ(); else if(e.target.id==='qTarget'){qTarget=e.target.value; if(qRows.length)drawQ()}});
 function backlogTable(bl){
-  const rows=[...bl].sort((x,y)=>(x.ttb||1e9)-(y.ttb||1e9)||x.title.localeCompare(y.title));
+  const rows=[...bl].sort((x,y)=>(y.ttb||-1)-(x.ttb||-1)||x.title.localeCompare(y.title));
   const ago=d=>{if(!d)return '';const y=(new Date()-new Date(d))/(365.25*864e5);return y>=1?`${fmtN(Math.round(y*10)/10)} yrs`:`${Math.max(0,Math.round(y*12))} mo`};
   return `<div class="scroll"><table class="stack backlog"><thead><tr><th class="n">#</th><th>Title</th><th class="n">Time to beat</th><th class="n">Score</th><th>Platform</th><th>Purchased</th><th class="n">Owned for</th><th></th></tr></thead><tbody>${rows.map((g,i)=>`<tr><td class="n">${i+1}</td><td class="t"><button type="button" data-edit="${esc(g.id)}">${esc(g.title)}</button></td><td class="n">${g.ttb?esc(fmtN(g.ttb))+' h':'<span class="note">not known</span>'}</td><td class="n">${g.score!=null?esc(g.scoreSrc==='metacritic'?g.score.toFixed(0)+' MC':g.score.toFixed(1)):''}</td><td>${esc(g.platform||'')}</td><td>${esc(fmtDate(g.purchased))}</td><td class="n">${ago(g.purchased)}</td><td>${canEdit()?`<button class="btn small" type="button" data-beat="${esc(g.id)}" data-from="backlog">👑 Beaten</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
 }
