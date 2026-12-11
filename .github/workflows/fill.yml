@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: "17 */6 * * *"   # keep working through big batches
   workflow_dispatch:
+    inputs:
+      selftest:
+        description: Only test the lookups, change nothing
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -25,4 +30,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install howlongtobeatpy
-      - run: python .github/scripts/fill.py
+      - run: python .github/scripts/fill.py ${{ inputs.selftest && 'selftest' || '' }}

@@ -183,4 +183,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "selftest":
+        for t in ["Stardew Valley", "Trepang2", "Sea of Stars: Sunset Edition", "Dead Cells: The Bad Seed"]:
+            hit = steam_find(t)
+            aid = hit and hit["id"]
+            print(t, "->", hit and hit["name"], aid, "type:", aid and steam_type(aid), "score:", aid and steam_rating(aid), "hltb:", hltb_hours(t))
+    else:
+        main()
