@@ -648,7 +648,7 @@ function previewPaste(){
 const ROMAN={ii:'2',iii:'3',iv:'4',v:'5',vi:'6',vii:'7',viii:'8',ix:'9',x:'10'};
 const FILLER=new Set(['the','a','an','edition','goty','game','of','year','directors','cut','definitive','deluxe','complete','remaster','rehydrated','enhanced','hd','standard','ultimate']);
 function mtoks(t){
-  const w=String(t||'').toLowerCase().replace(/[™®©]/g,'').replace(/<3/g,' ').replace(/&/g,' and ').replace(/colour/g,'color').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean).map(x=>ROMAN[x]||x);
+  const w=String(t||'').toLowerCase().replace(/[™®©]/g,'').replace(/<3/g,' ').replace(/['’]/g,'').replace(/&/g,' and ').replace(/colour/g,'color').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean).map(x=>ROMAN[x]||x);
   return {all:w,key:w.filter(x=>!FILLER.has(x))};
 }
 function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return m||n;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
@@ -669,16 +669,25 @@ function matchScore(note,lib){
   return Math.max(0,Math.min(1,s));
 }
 const MONTHS=['january','february','march','april','may','june','july','august','september','october','november','december'];
-function parseNotes(text){
+// Shorthand in notes that names a collection or abbreviates a series
+const NOTE_ALIAS=[[/^spyro\b.*$/i,'Spyro Reignited Trilogy'],[/^halo\b.*$/i,'Halo Master Chief Collection'],[/^ac\s+/i,"Assassin's Creed "],[/^gta\s+/i,'Grand Theft Auto '],[/^cod\s+/i,'Call of Duty ']];
+const noteVariants=t=>{const out=[t];for(const [re,to] of NOTE_ALIAS) if(re.test(t)) out.push(t.replace(re,to));return out};
+function monthOf(w){w=w.toLowerCase();if(w.length<3)return 0;const i=MONTHS.findIndex(m=>m.startsWith(w)||w.startsWith(m));return i+1}
+function parseNotes(text,fallbackYear){
   let year=null,month=null; const out=[];
-  for(const raw of String(text).split(/\r?\n/)){
-    const line=raw.trim(); if(!line) continue;
-    const y=line.match(/^(?:completed|beaten|finished)?[^*\d]*\b(19|20)(\d\d)\b\s*$/i); if(y&&!/^[*•-]/.test(line)){year=+(y[1]+y[2]);continue}
-    const mo=line.toLowerCase().match(/^([a-z]+)\b/); if(mo&&MONTHS.includes(mo[1])&&!/^[*•-]/.test(line)){month=MONTHS.indexOf(mo[1])+1;const yy=line.match(/\b(19|20)\d\d\b/);if(yy)year=+yy[0];continue}
-    const b=line.match(/^[*•\-–]?\s*(\d{1,2})(?:st|nd|rd|th)?\s*[-–:]\s*(.+?)\s*(?:\(\s*([\d.,]+)\s*h(?:ou)?rs?\s*\))?\s*$/i);
-    if(b&&year&&month){
-      const d=+b[1]; if(d<1||d>31) continue;
-      out.push({date:`${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`,title:b[2].trim(),played:b[3]?parseFloat(b[3].replace(',','.')):null});
+  for(const raw of String(text).replace(/[\u00a0\u2000-\u200b\u202f\u3000]/g,' ').split(/\r?\n|\u2028/)){
+    const line=raw.replace(/^[\s*•◦▪‣·●○■□\-–—>]+/,'').trim(); if(!line) continue;
+    const bulleted=/^\s*[*•◦▪‣·●○■□\-–—]/.test(raw);
+    if(/^total\b/i.test(line)) continue;
+    const mw=line.match(/^([A-Za-z]+)\.?(?:\s+(\d{4}))?\s*(?:\(\d+\))?\s*:?\s*$/);
+    if(mw&&monthOf(mw[1])){month=monthOf(mw[1]);if(mw[2])year=+mw[2];continue}
+    const y=line.match(/\b(19\d\d|20\d\d)\b/);
+    if(y&&!/^\d{1,2}(st|nd|rd|th)?\b/i.test(line)&&!bulleted){year=+y[1];continue}
+    const b=line.match(/^(\d{1,2})(?:st|nd|rd|th)?\.?\s*(?:[-–—:,.)]\s*|\s+)(.+?)\s*(?:[(\[]\s*([\d.,]+)\s*(?:h|hr|hrs|hour|hours)\.?\s*[)\]]|[-–—,]\s*([\d.,]+)\s*(?:h|hrs?|hours?)\.?)?\s*$/i);
+    if(b&&month){
+      const d=+b[1]; if(d<1||d>31) continue; const yy=year||fallbackYear; if(!yy) continue;
+      const h=b[3]||b[4];
+      out.push({date:`${yy}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`,title:b[2].trim(),played:h?parseFloat(h.replace(',','.')):null});
     }
   }
   return out;
@@ -688,15 +697,15 @@ const beatPanel=where=>where==='add'?`<h2 class="view" style="margin-top:34px">L
   :`<details class="beatbox" id="beatBox"><summary>+ Log beaten games from your notes</summary>${BEAT_HTML}</details>`;
 const BEAT_HTML=`<div class="panel"><p class="intro">Paste the list from your notes: a year heading like "Completed Games 2023", month headings, then lines like "* 17th - Trials Fusion (7 Hours)". Each line is matched to a game in your library. Games already logged on that day are left alone, a different date is flagged rather than changed, and anything not found can be added as a new game. Hours in brackets are saved as hours played; time to beat is left as it is.</p>
       <textarea id="beatPaste" aria-label="Beaten games from your notes" placeholder="Completed Games 2023&#10;January (2)&#10;* 17th - Trials Fusion (7 Hours)&#10;* 19th - Trine (6 Hours)"></textarea>
-      <div class="row"><button class="btn" type="button" id="beatPreview">Preview</button><button class="btn primary" type="button" id="beatApply" disabled>Log games</button><span class="note" id="beatNote"></span></div>
+      <div class="row"><label class="note">Year, if your notes don't say <select id="beatYear">${[0,1,2,3,4,5,6,7,8,9,10].map(i=>{const y=new Date().getFullYear()-i;return `<option>${y}</option>`}).join('')}</select></label><button class="btn" type="button" id="beatPreview">Preview</button><button class="btn primary" type="button" id="beatApply" disabled>Log games</button><span class="note" id="beatNote"></span></div>
       <div id="beatPrev"></div>
     </div>`;
 let beatRows=[], openBeat=false;
 document.addEventListener('click',e=>{if(e.target.closest('#logBeatLink')){openBeat=true;if(view==='finished')render()}},true);
 function beatPreview(){
-  const rows=parseNotes($('#beatPaste').value);
+  const rows=parseNotes($('#beatPaste').value,+$('#beatYear').value||new Date().getFullYear());
   beatRows=rows.map(r=>{
-    const c=games.map(g=>{let sc=matchScore(r.title,g.title);if(sc>=0.6&&g.completed===r.date)sc+=0.1;return [sc,g]}).filter(x=>x[0]>=0.5).sort((a,b)=>b[0]-a[0]).slice(0,4);
+    const c=games.map(g=>{let sc=Math.max(...noteVariants(r.title).map(v=>matchScore(v,g.title)));if(sc>=0.6&&g.completed===r.date)sc+=0.1;return [sc,g]}).filter(x=>x[0]>=0.5).sort((a,b)=>b[0]-a[0]).slice(0,4);
     const best=c[0];
     return {...r,cands:c.map(x=>({id:x[1].id,score:x[0]})),choice:best&&best[0]>=0.7?best[1].id:'new',sure:!!best&&best[0]>=0.9,redate:false};
   });
@@ -721,7 +730,7 @@ function drawBeat(){
   const n=beatRows.filter(r=>beatOutcome(r).act).length, same=beatRows.filter(r=>beatOutcome(r).same).length;
   const hrs=beatRows.reduce((s,r)=>s+(r.played||0),0);
   $('#beatApply').disabled=!n; $('#beatApply').textContent=n?`Log ${n} game${n>1?'s':''}`:'Log games';
-  $('#beatNote').textContent=beatRows.length?`${beatRows.length} lines read, ${fmtN(hrs)} hours played. ${same} already logged, ${n} to update.`:'Nothing found. Check the year and month headings are there.';
+  $('#beatNote').textContent=beatRows.length?`${beatRows.length} lines read, ${fmtN(hrs)} hours played. ${same} already logged, ${n} to update.`:'Nothing found. Each game needs a month heading above it (like "January") and a line like "17th - Title (7 Hours)". If it still fails, send me the text you pasted.';
   $('#beatPrev').innerHTML=beatRows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Beaten</th><th>From your notes</th><th>Matches</th><th class="n">Played</th><th>What happens</th></tr></thead><tbody>${body}</tbody></table></div>`:'';
 }
 function beatApply(){

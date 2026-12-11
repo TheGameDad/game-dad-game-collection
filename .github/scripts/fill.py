@@ -47,7 +47,7 @@ FILLER = {"the", "a", "an", "edition", "goty", "game", "of", "year", "directors"
 
 def mtoks(t):
     t = (t or "").lower()
-    t = re.sub(r"[™®©]", "", t).replace("<3", " ").replace("&", " and ").replace("colour", "color")
+    t = re.sub(r"[™®©'’]", "", t).replace("<3", " ").replace("&", " and ").replace("colour", "color")
     w = [ROMAN.get(x, x) for x in re.sub(r"[^a-z0-9]+", " ", t).split()]
     return [x for x in w if x not in FILLER]
 
@@ -70,6 +70,25 @@ def lr(a, b):
 
 def tok_eq(x, y):
     return x == y or (len(x) > 3 and len(y) > 3 and lr(x, y) >= 0.8)
+
+
+def store_match(a_title, b_title):
+    """Stricter than match_score: the store is full of near-namesakes (LEGO Batman vs LEGO Batman: Legacy...)."""
+    A, B = mtoks(a_title), mtoks(b_title)
+    if not A or not B:
+        return 0
+    ca, cb = "".join(A), "".join(B)
+    if ca == cb:
+        return 1
+    dg = lambda X: ",".join(x for x in X if x.isdigit() and x != "1")
+    if dg(A) != dg(B):
+        return 0
+    s = lr(ca, cb) if min(len(ca), len(cb)) >= 6 else 0
+    found = sum(1 for x in A if any(tok_eq(x, y) for y in B))
+    used = sum(1 for y in B if any(tok_eq(x, y) for x in A))
+    if found == len(A) and used / len(B) >= 0.75:
+        s = max(s, 0.85)
+    return s
 
 
 def match_score(a_title, b_title):
@@ -126,6 +145,9 @@ def steam_find(title):
 def _steam_find(title):
     q = urllib.parse.quote(title)
     data = get_json(f"https://store.steampowered.com/api/storesearch/?term={q}&cc=GB&l=english")
+    if not (data or {}).get("items"):   # Steam sometimes answers empty when busy: one slower retry
+        time.sleep(5)
+        data = get_json(f"https://store.steampowered.com/api/storesearch/?term={q}&cc=GB&l=english")
     items = [i for i in (data or {}).get("items", []) if i.get("type") == "app"]
     if not items:
         return None
@@ -134,8 +156,8 @@ def _steam_find(title):
         if norm(i["name"]) == want:
             return {**i, "_score": 1}
     clean = [i for i in items if not JUNK.search(i["name"]) or JUNK.search(title)]
-    scored = sorted(((match_score(title, i["name"]), n, i) for n, i in enumerate(clean)), key=lambda x: (-x[0], x[1]))
-    if scored and scored[0][0] >= 0.8:
+    scored = sorted(((store_match(title, i["name"]), n, i) for n, i in enumerate(clean)), key=lambda x: (-x[0], x[1]))
+    if scored and scored[0][0] >= 0.85:
         return {**scored[0][2], "_score": scored[0][0]}
     return None
 
@@ -353,6 +375,9 @@ def apply(updates):
             for k, v in u.items():
                 if k == "scoreSrc" and "score" in u and g.get("score") != u["score"]:
                     continue
+                if v is None and k in ("appid", "cover", "dlc"):
+                    g.pop(k, None)   # audit found a wrong Steam match
+                    continue
                 if k in ("score", "ttb", "cover") and g.get(k) not in (None, 0, "") and not (k == "ttb" and g.get("ttb") == g.get("score")):
                     continue
                 g[k] = v
@@ -363,11 +388,60 @@ def git(*a):
     return subprocess.run(["git", *a], capture_output=True, text=True)
 
 
+def steam_names(appids):
+    out = {}
+    for i in range(0, len(appids), 50):
+        q = json.dumps({"ids": [{"appid": a} for a in appids[i:i + 50]], "context": {"language": "english", "country_code": "GB"}, "data_request": {}})
+        d = get_json("https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=" + urllib.parse.quote(q))
+        for it in ((d or {}).get("response") or {}).get("store_items", []):
+            if it.get("name"):
+                out[it.get("appid") or it.get("id")] = it["name"]
+        time.sleep(1)
+    return out
+
+
+def looks_wrong(title, store_name):
+    best = max(title_variants(title), key=lambda v: store_match(v, store_name))
+    sm = store_match(best, store_name)
+    if sm >= 0.85:
+        return False
+    if sm < 0.5:
+        return True
+    A, B = mtoks(best), mtoks(store_name)
+    used = sum(1 for y in B if any(tok_eq(x, y) for x in A)) / max(len(B), 1)
+    return not A or not B or A[0] != B[0] or used < 0.5
+
+
+def audit(games, updates):
+    """Once per game: check its Steam id really is that game; drop ids (and Steam covers) that point elsewhere."""
+    todo = [g for g in games if g.get("appid") and not (g.get("lookup") or {}).get("chk")]
+    if not todo:
+        return
+    names = steam_names(sorted({g["appid"] for g in todo}))
+    bad = 0
+    for g in todo:
+        u = updates.setdefault(str(g["id"]), {})
+        lk = {**(g.get("lookup") or {}), **(u.get("lookup") or {}), "chk": TODAY}
+        nm = names.get(g["appid"])
+        if nm and looks_wrong(g["title"], nm):
+            print(f"  wrong Steam match: {g['title']!r} was {nm!r}")
+            bad += 1
+            u["appid"] = None
+            u["dlc"] = None
+            if "steamstatic" in (g.get("cover") or ""):
+                u["cover"] = None
+            lk.pop("art", None)
+        u["lookup"] = lk
+    print(f"checked {len(todo)} Steam ids, {bad} wrong")
+
+
 def main():
     games = json.load(open(GAMES, encoding="utf-8"))
+    updates = {}
+    audit(games, updates)
+    games = [{**g, **{k: v for k, v in (updates.get(str(g["id"])) or {}).items() if k in ("appid", "cover", "dlc", "lookup")}} for g in games]
     todo = [g for g in games if needs(g)][:MAX_PER_RUN]
     print(f"{len(todo)} games to look up")
-    updates = {}
     for g in todo:
         print("-", g["title"])
         updates[str(g["id"])] = lookup(g)
