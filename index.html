@@ -312,6 +312,7 @@ a.tile:hover{background:var(--glass)}
 .ymonths s{display:block;width:8px;height:var(--h);min-height:2px;border-radius:4px;background:light-dark(#c99400,var(--gold));text-decoration:none}
 .ymonths s[style*="--h:0%"]{background:var(--line)}
 .ymonths em{font-size:10px;font-style:normal;color:var(--muted);line-height:1}
+.swstats{margin:-4px 0 4px}
 .fin-hidesum>summary{display:none!important}
 @media(max-width:700px){.ymonths{margin-left:0}}
 /* unbeaten page + news ticker */
@@ -431,11 +432,11 @@ body.ro .beatmini{display:none}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 11 Dec, 23:45</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 11 Dec, 23:55</span></p>
   </div>
 </aside>
 <div class="content">
-<div class="topbar"><a class="btn ghost" href="#add">+ Add games</a><a class="btn ghost" href="#switch">+ Switch games</a><span class="avatar" title="Game Dad">GD</span></div>
+<div class="topbar"><a class="btn ghost" href="#add">+ Add games</a><button class="btn ghost" type="button" data-swopen="">+ Switch games</button><span class="avatar" title="Game Dad">GD</span></div>
 <main>
   <div class="toolbar" id="toolbar">
     <select id="sort" aria-label="Sort by"><option value="score-d">Score: best to worst</option><option value="score-a">Score: worst to best</option><option value="ttb-a">Length: shortest first</option><option value="ttb-d">Length: longest first</option><option value="purchased-d">Newest bought first</option><option value="purchased-a">Oldest bought first</option><option value="title-a">Title A to Z</option><option value="completed-d">Recently finished</option></select>
@@ -475,6 +476,11 @@ body.ro .beatmini{display:none}
   <textarea id="qPaste" style="min-height:140px;margin-top:8px" placeholder="1 - Hollow Knight&#10;2 - Outer Wilds"></textarea>
   <div class="row"><label class="note">Add to <select id="qTarget"><option value="queue">Play next</option><option value="backlog">Backlog list</option></select></label><label class="note chk"><input type="checkbox" id="qReplace"> Replace that list with this one</label><button class="btn" type="button" id="qPreview">Preview matches</button><button class="btn primary" type="button" id="qApply" disabled>Add</button><span class="note" id="qNote" role="status"></span></div>
   <div id="qPrev"></div>
+</dialog>
+<dialog id="swDlg" class="wide" aria-labelledby="swDlgT"><div class="dhead"><h2 id="swDlgT">Add Switch games</h2><button class="x" type="button" id="swClose" aria-label="Close">✕</button></div>
+  <label for="swList">Type your Switch games, one per line. The robot finds the box art, time to beat and Metacritic score within a few minutes. Add the purchase date later from Needs attention.</label>
+  <textarea id="swList" style="min-height:160px;margin-top:8px" placeholder="Mario Kart 8 Deluxe&#10;Metroid Dread&#10;Pikmin 4"></textarea>
+  <div class="row"><button class="btn primary" type="button" id="swAdd">Add to Switch</button><span class="note" id="swNote" role="status"></span></div>
 </dialog>
 <dialog id="ghDlg"><form id="ghForm" method="dialog">
   <h2>Connect GitHub</h2>
@@ -931,11 +937,17 @@ function render(){
           <div class="ymonths" aria-label="Games beaten per month">${mc.map((n,i)=>`<i title="${MONTHS[i][0].toUpperCase()+MONTHS[i].slice(1)}: ${n}"><s style="--h:${n?Math.max(14,n/mx*100):0}%"></s><em>${mo[i]}</em></i>`).join('')}</div>
         </header>${grid(gs)}</section>`}).join(''):empty('No finished games match.'));
   }else if(view==='switch'){
-    const rows=S(filtered(all.filter(g=>g.platform==='Switch')));
-    h=`<h2 class="view">Switch</h2><p class="intro">Type your Switch games below, one per line. The robot finds the box art, time to beat and Metacritic score within a few minutes; add the purchase date later from Needs attention.</p>
-      <div class="panel" style="margin-bottom:22px"><textarea id="swList" aria-label="Switch games to add, one per line" placeholder="Mario Kart 8 Deluxe&#10;Metroid Dread&#10;Pikmin 4"></textarea>
-      <div class="row"><button class="btn primary" type="button" id="swAdd">Add to Switch</button><span class="note" id="swNote"></span></div></div>`+
-      (rows.length?grid(rows):empty('No Switch games yet.'));
+    const sw=all.filter(g=>g.platform==='Switch'), rows=S(filtered(sw));
+    const todo=rows.filter(g=>!g.completed), done=rows.filter(g=>g.completed).sort((a,b)=>b.completed.localeCompare(a.completed));
+    const toH=todo.reduce((t,g)=>t+(g.ttb||0),0), pl=done.reduce((t,g)=>t+(g.played??g.ttb??0),0);
+    const sc=sw.filter(g=>g.score!=null), avg=sc.length?Math.round(sc.reduce((t,g)=>t+g.score,0)/sc.length):null;
+    h=`<header class="phead"><div><h2 class="view">Switch</h2><p class="intro">Your Nintendo shelf. Box art, time to beat and Metacritic scores are filled in by the robot.</p></div>
+      <div class="pactions"><button class="btn primary" type="button" data-swopen="">+ Add Switch games</button></div></header>
+      <div class="ystats swstats"><span><b>${sw.length}</b> game${sw.length===1?'':'s'}</span><span><b>${sw.filter(g=>g.completed).length}</b> beaten</span>${toH?`<span><b>~${Math.round(toH)}</b> hours to play</span>`:''}${pl?`<span><b>${Math.round(pl)}</b> hours played</span>`:''}${avg!=null?`<span>Average <b>${avg}</b> on Metacritic</span>`:''}</div>`+
+      (rows.length?
+        rowh('Still to play',null,`${todo.length} game${todo.length===1?'':'s'}`)+(todo.length?grid(todo):empty('Everything on your Switch is beaten.'))+
+        (done.length?rowh('Beaten','#finished',`${done.length} game${done.length===1?'':'s'}`)+grid(done):'')
+      :empty(sw.length?'No Switch games match.':'No Switch games yet. Use "+ Add Switch games" to type a list.'));
   }else if(view==='attention'){
     const rows=S(filtered(all.filter(g=>g.gaps.length))), todo=rows.filter(g=>!attnSkip.has(g.id)), g=todo[0];
     h=`<h2 class="view">Needs attention</h2><p class="intro">${rows.length} games are missing details. Work through them one at a time: fill in what you know, then save or skip.${attnSkip.size?` ${attnSkip.size} skipped. <button class="btn small" type="button" id="attnReset">Bring skipped back</button>`:''}</p>`;
@@ -970,12 +982,12 @@ function render(){
     ${beatPanel('add')}`;
     v.innerHTML=h; $('#pasteDate').value=todayISO(); $('#pastePlat').addEventListener('change',e=>{if(!STEAMY.has(e.target.value)) $('#pasteDate').value=''}); return;
   }
-  const keepSw=$('#swList')&&$('#swList').value, keepSwN=$('#swNote')&&$('#swNote').textContent;
+
   const bb=$('#beatBox'), keepB=bb&&{open:bb.open,val:$('#beatPaste').value,prev:$('#beatPrev').innerHTML,note:$('#beatNote').textContent,dis:$('#beatApply').disabled,lbl:$('#beatApply').textContent};
   v.innerHTML=h;
   if(keepB&&$('#beatBox')){$('#beatBox').open=keepB.open;$('#beatPaste').value=keepB.val;$('#beatNote').textContent=keepB.note;$('#beatApply').disabled=keepB.dis;$('#beatApply').textContent=keepB.lbl;if(beatRows.length)drawBeat();}
   if(openBeat&&$('#beatBox')){openBeat=false;$('#beatBox').open=true;$('#beatPaste').focus()}
-  if(keepSw&&$('#swList')) $('#swList').value=keepSw; if(keepSwN&&$('#swNote')) $('#swNote').textContent=keepSwN;
+
   if(keepQ!=null&&$('#qPaste')){$('#qPaste').value=keepQ;$('#qNote').textContent=keepN; if(qRows.length) drawQ();}
 }
 
@@ -1090,6 +1102,11 @@ const BEAT_HTML=`<div class="panel"><p class="intro">Paste the list from your no
     </div>`;
 let beatRows=[], openBeat=false;
 document.addEventListener('click',e=>{
+  if(e.target.closest('[data-swopen]')){ if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
+    if(view!=='switch') location.hash='#switch'; $('#swNote').textContent=''; $('#swDlg').showModal(); $('#swList').focus(); }
+  if(e.target.closest('#swClose')) $('#swDlg').close();
+});
+document.addEventListener('click',e=>{
   const j=e.target.closest('[data-yjump]'); if(j){const el=document.getElementById('fy'+j.dataset.yjump); if(el) el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}
   if(e.target.closest('#finLog')){const b=$('#beatBox'); if(b){b.open=!b.open; if(b.open)$('#beatPaste').focus();}}
 });
@@ -1159,6 +1176,7 @@ function addSwitchList(){
   const msg=(added.length?`Added ${added.length} game${added.length>1?'s':''}.`:'Nothing new to add.')+(skip.length?` Already on Switch: ${skip.join(', ')}.`:'');
   if(added.length){rebuild();schedulePush()}
   const n=$('#swNote'); if(n) n.textContent=msg; toast(msg);
+  if(added.length) $('#swDlg').close();
 }
 function doAdd(){
   const n=pending.length; if(!n) return;
