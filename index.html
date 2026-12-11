@@ -71,7 +71,7 @@ dialog h2{margin:0 0 12px;font-size:20px}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 /* card grid */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:30px 24px;margin:10px 0 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(160px*var(--cardk,1)),1fr));gap:30px 24px;margin:10px 0 8px}
 .card{position:relative;display:flex;flex-direction:column;gap:8px}
 .cover{all:unset;box-sizing:border-box;position:relative;display:grid;place-items:center;aspect-ratio:3/4;width:100%;border-radius:var(--radius);cursor:pointer;overflow:hidden;
   background:linear-gradient(150deg,hsl(var(--h) 42% 58%),hsl(calc(var(--h) + 40) 46% 32%));color:#fff;box-shadow:0 1px 2px rgb(0 0 0/.15);transition:transform .15s}
@@ -162,7 +162,7 @@ footer{color:var(--muted);font-size:13px;padding:30px 0 40px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:26px}
 .tile{display:flex;flex-direction:column;gap:4px;padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--ink);text-decoration:none}
 .tile b{font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}.tile b.timer{font-size:22px}
-.cards.big{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.cards.big{grid-template-columns:repeat(auto-fill,minmax(calc(210px*var(--cardk,1)),1fr))}
 @media(max-width:800px){.cards.big{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 .hsec{margin-bottom:22px}.hsec h3 small a{font-weight:400}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start;margin:10px 0 30px}
@@ -252,7 +252,7 @@ h2.view{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:10px 0 6px}
 .rowh a:hover svg{transform:translateX(3px)}
 .rowh small{font-size:14px;font-weight:400;color:var(--muted)}
 /* sideways rows */
-.rowscroll{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(150px,14.5vw,215px);gap:20px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:6px 6px 30px;margin:0 -6px -16px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.rowscroll{display:grid;grid-auto-flow:column;grid-auto-columns:calc(clamp(150px,14.5vw,215px)*var(--cardk,1));gap:20px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:6px 6px 30px;margin:0 -6px -16px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .rowscroll>.card{scroll-snap-align:start}
 /* hero */
 .herorow{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:stretch}
@@ -294,6 +294,20 @@ a.tile:hover{background:var(--glass)}
 .side-foot .note{font-size:12px;opacity:.85}
 .side-foot .copy{margin-top:2px}
 @media(max-width:800px){.flinks{flex-direction:row;flex-wrap:wrap;gap:10px 18px}}
+.topbar .csize{flex-direction:row;margin-top:0;margin-bottom:0;display:inline-flex;align-items:center;gap:8px;margin-right:auto;color:var(--muted);font-size:13px}
+.csize svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+.csize input{width:130px;accent-color:var(--gold)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* now playing */
+.hprog{display:grid;gap:6px;max-width:460px;margin:2px 0 4px}
+.hprog .pbar{height:8px;border-radius:4px;background:rgb(255 255 255/.18);overflow:hidden}
+.hprog .pbar i{display:block;height:100%;width:var(--p);border-radius:4px;background:#7be08f}
+.hprog .ptxt{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:rgb(255 255 255/.85)}
+.hprog .ptxt b{color:#fff}
+.hlog{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:rgb(255 255 255/.85)}
+.hlog label{display:inline-flex!important;flex-direction:row;align-items:center;gap:8px;margin:0;color:rgb(255 255 255/.85);font-size:14px}
+.hero .hlog input{width:76px;min-height:40px;padding:0 10px;border-radius:10px!important;border:1px solid rgb(255 255 255/.25)!important;background:rgb(0 0 0/.35)!important;color:#fff;font-size:16px}
+.hlog .btn{min-height:40px!important;padding:0 14px!important;font-size:14px!important}
 /* finished page */
 .yjump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
 .yjump button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:18px;background:var(--glass);font-weight:700;font-size:15px}
@@ -432,11 +446,11 @@ body.ro .beatmini{display:none}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 11 Dec, 23:55</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 00:05</span></p>
   </div>
 </aside>
 <div class="content">
-<div class="topbar"><a class="btn ghost" href="#add">+ Add games</a><button class="btn ghost" type="button" data-swopen="">+ Switch games</button><span class="avatar" title="Game Dad">GD</span></div>
+<div class="topbar"><label class="csize" title="Card size"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="6" height="10" rx="1.5"/><rect x="12" y="4" width="9" height="16" rx="2"/></svg><span class="sr">Card size</span><input type="range" id="cardSize" min="70" max="170" step="5" value="100" aria-label="Card size"></label><a class="btn ghost" href="#add">+ Add games</a><button class="btn ghost" type="button" data-swopen="">+ Switch games</button><span class="avatar" title="Game Dad">GD</span></div>
 <main>
   <div class="toolbar" id="toolbar">
     <select id="sort" aria-label="Sort by"><option value="score-d">Score: best to worst</option><option value="score-a">Score: worst to best</option><option value="ttb-a">Length: shortest first</option><option value="ttb-d">Length: longest first</option><option value="purchased-d">Newest bought first</option><option value="purchased-a">Oldest bought first</option><option value="title-a">Title A to Z</option><option value="completed-d">Recently finished</option></select>
@@ -465,6 +479,7 @@ body.ro .beatmini{display:none}
     <button class="btn primary" value="save" type="submit">Save</button>
     <button class="btn" type="button" id="finishToday">Finished today</button>
     <button class="btn" type="button" id="queueBtn">Add to queue</button>
+    <button class="btn" type="button" id="nowBtn">Now playing</button>
     <button class="btn" type="button" id="fetchOne" disabled title="Coming later">Auto-fill from Steam (soon)</button>
     <button class="btn" type="button" id="cancelEdit">Cancel</button>
     <button class="btn" type="button" id="delGame" style="margin-left:auto">Remove</button>
@@ -614,13 +629,13 @@ const ranked=()=>games.filter(g=>g.score!=null&&!g.completed).sort((a,b)=>b.scor
 let topLog=[], checking=false, loaded=false;
 // ---------- queue (queue.json in the repo) ----------
 const Q_LS='gp.queue.v1';
-let queue=[], backlogL=[], queueSha=null, qT=null, qPending=false;
-try{const lq=JSON.parse(localStorage.getItem(Q_LS)||'null'); if(lq&&lq.pending){queue=lq.ids;backlogL=lq.backlog||[];qPending=true}}catch(e){}
+let nowId=null, queue=[], backlogL=[], queueSha=null, qT=null, qPending=false;
+try{const lq=JSON.parse(localStorage.getItem(Q_LS)||'null'); if(lq&&lq.pending){queue=lq.ids;backlogL=lq.backlog||[];nowId=lq.now||null;qPending=true}}catch(e){}
 function saveQueue(){
-  qPending=true; try{localStorage.setItem(Q_LS,JSON.stringify({ids:queue,backlog:backlogL,pending:true}))}catch(e){}
+  qPending=true; try{localStorage.setItem(Q_LS,JSON.stringify({ids:queue,backlog:backlogL,now:nowId,pending:true}))}catch(e){}
   render(); if(!canEdit()) return;
   clearTimeout(qT); qT=setTimeout(async()=>{
-    try{ queueSha=await ghPut('queue.json',JSON.stringify({ids:queue,backlog:backlogL},null,1)+'\n',queueSha,'Update queue ('+todayISO()+')'); qPending=false; try{localStorage.setItem(Q_LS,JSON.stringify({ids:queue,backlog:backlogL,pending:false}))}catch(e){} }
+    try{ queueSha=await ghPut('queue.json',JSON.stringify(nowId?{now:nowId,ids:queue,backlog:backlogL}:{ids:queue,backlog:backlogL},null,1)+'\n',queueSha,'Update queue ('+todayISO()+')'); qPending=false; try{localStorage.setItem(Q_LS,JSON.stringify({ids:queue,backlog:backlogL,now:nowId,pending:false}))}catch(e){} }
     catch(e){ setStatus('Queue not saved to GitHub: '+e.message+'. It will retry.',true); saveQueue(); }
   },800);
 }
@@ -658,11 +673,11 @@ async function load(){
       const g=await ghGet('games.json'), t=await ghGet('top100.json');
       if(!g.data) throw new Error('games.json was not found in '+cfg.owner+'/'+cfg.repo);
       base=g.data; gamesSha=g.sha; topFile=t.data; topSha=t.sha;
-      const qf=await ghGet('queue.json'); queueSha=qf.sha; if(!qPending){queue=(qf.data&&qf.data.ids)||[];backlogL=(qf.data&&qf.data.backlog)||[]}
+      const qf=await ghGet('queue.json'); queueSha=qf.sha; if(!qPending){queue=(qf.data&&qf.data.ids)||[];backlogL=(qf.data&&qf.data.backlog)||[];nowId=(qf.data&&qf.data.now)||null}
     }else{
       base=await (await fetch('games.json',{cache:'no-store'})).json();
       try{topFile=await (await fetch('top100.json',{cache:'no-store'})).json()}catch(e){topFile=null}
-      try{const qf=await (await fetch('queue.json',{cache:'no-store'})).json(); if(!qPending){queue=qf.ids||[];backlogL=qf.backlog||[]}}catch(e){}
+      try{const qf=await (await fetch('queue.json',{cache:'no-store'})).json(); if(!qPending){queue=qf.ids||[];backlogL=qf.backlog||[];nowId=qf.now||null}}catch(e){}
     }
   }catch(e){
     setStatus('Could not reach GitHub ('+e.message+'). Showing the published copy.',true);
@@ -799,8 +814,10 @@ function changesList(){
 const CHEV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const rowh=(title,href,small)=>`<h3 class="rowh">${href?`<a href="${href}">${title}${CHEV}</a>`:title}${small?`<small>${small}</small>`:''}</h3>`;
 const rowscroll=(rows,o={})=>`<div class="rowscroll">${rows.map(g=>card(g,o)).join('')}</div>`;
-function heroGame(){const byId=new Map(games.map(g=>[g.id,g]));const qs=queue.map(id=>byId.get(id)).filter(g=>g&&!g.completed);return {qs,hero:qs[0]||ranked()[0]||null,fromQueue:!!qs[0]}}
-function heroCard(g,fromQueue){
+function heroGame(){const byId=new Map(games.map(g=>[g.id,g]));let qs=queue.map(id=>byId.get(id)).filter(g=>g&&!g.completed);const np=nowId&&byId.get(nowId);
+  if(np&&!np.completed){qs=[np,...qs.filter(g=>g.id!==np.id)];return {qs,hero:np,fromQueue:true,isNow:true}}
+  return {qs,hero:qs[0]||ranked()[0]||null,fromQueue:!!qs[0],isNow:false}}
+function heroCard(g,fromQueue,isNow){
   const cover=/^https:\/\//.test(g.cover||'')?g.cover:'';
   const wide=g.appid?`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${encodeURIComponent(g.appid)}/library_hero.jpg`:'';
   const src=wide||cover;
@@ -808,16 +825,18 @@ function heroCard(g,fromQueue){
   const owned=yrs==null?'':yrs>=1?`${fmtN(Math.round(yrs*10)/10)} years`:`${Math.max(1,Math.round(yrs*12))} months`;
   const crown='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5l4.6 4 4.4-6.5 4.4 6.5 4.6-4-1.8 10.5H4.8zM4.8 19.5h14.4V21H4.8z"/></svg>';
   return `<article class="hero" style="--h:${hue(g.title)}">${src?`<img class="bg${wide?'':' port'}" src="${esc(src)}" alt="" ${wide&&cover?`onerror="this.onerror=function(){this.remove()};this.classList.add('port');this.src='${esc(cover)}'"`:`onerror="this.remove()"`}>`:''}
-  <div class="hb"><span class="kick">${crown.replace('<svg','<svg width="14" height="14" fill="currentColor"')}${fromQueue?'Up next · first in your queue':'Top of your unbeaten list'}</span>
+  <div class="hb"><span class="kick">${crown.replace('<svg','<svg width="14" height="14" fill="currentColor"')}${isNow?'Now playing':fromQueue?'Up next · first in your queue':'Top of your unbeaten list'}</span>
   <h3>${esc(g.title)}</h3>
   <div class="hmeta">${g.score!=null?`<span class="sc">★ ${g.scoreSrc==='metacritic'?g.score.toFixed(0)+' Metacritic':g.score.toFixed(1)+' on Steam'}</span>`:''}${g.ttb?`<span>${esc(fmtN(g.ttb))} hours to beat</span>`:''}${g.platform?`<span class="tag">${esc(g.platform)}</span>`:''}</div>
+  ${(()=>{const pl=g.played||0, t=g.ttb&&g.ttb!==g.score?g.ttb:0; if(!isNow&&!pl) return ''; const pc=t?Math.min(100,Math.round(pl/t*100)):0;
+    return `<div class="hprog">${t?`<div class="pbar" role="progressbar" aria-label="Progress" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="--p:${pc}%"></i></div>`:''}<div class="ptxt"><span><b>${esc(fmtN(pl))}</b> of ${t?esc(fmtN(t)):'?'} hours played</span>${t?`<span>${pl>=t?'Past the usual time to beat':`about ${esc(fmtN(Math.round((t-pl)*2)/2))} hours to go`}</span>`:''}</div></div>`})()}
   ${owned?`<p>In your library for ${owned}, since ${esc(fmtDate(g.purchased))}.${fromQueue?' Beat it and a random game from your Backlog list takes its place.':''}</p>`:fromQueue?'<p>Beat it and a random game from your Backlog list takes its place.</p>':''}
-  <div class="hbtns"><button class="btn primary" type="button" data-beat="${esc(g.id)}" data-from="${fromQueue?'queue':''}">${crown}I've beaten this</button><button class="btn ghost" type="button" data-edit="${esc(g.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-1 4h2v2h-2zm0 4h2v6h-2z"/></svg>Details</button></div></div></article>`;
+  <div class="hbtns"><button class="btn primary" type="button" data-beat="${esc(g.id)}" data-from="${queue.includes(g.id)?'queue':''}">${crown}I've beaten this</button><button class="btn ghost" type="button" data-edit="${esc(g.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-1 4h2v2h-2zm0 4h2v6h-2z"/></svg>Details</button>${isNow?`<form class="hlog" data-hours="${esc(g.id)}"><label>Hours played <input type="number" name="h" min="0" step="0.5" inputmode="decimal" value="${g.played??''}" placeholder="0"></label><button class="btn ghost" type="submit">Update</button></form>`:`<button class="btn ghost" type="button" data-nowset="${esc(g.id)}">Start playing</button>`}</div></div></article>`;
 }
 function homeView(all,fin,back,gapN){
   const Y=new Date().getFullYear(), ty=yearStats(fin,Y), ly=yearStats(fin,Y-1);
   const recent=[...fin].sort((a,b)=>b.completed.localeCompare(a.completed)).slice(0,14);
-  const {qs,hero,fromQueue}=heroGame();
+  const {qs,hero,fromQueue,isNow}=heroGame();
   const beside=fromQueue?qs.slice(1,3):[], rest=fromQueue?qs.slice(3):qs;
   const top=ranked().slice(0,20), rank=new Map(ranked().map((g,i)=>[g.id,i+1]));
   const backH=back.reduce((s,g)=>s+(g.ttb&&g.ttb!==g.score?g.ttb:0),0), noTtb=back.filter(g=>!g.ttb).length;
@@ -839,7 +858,7 @@ function homeView(all,fin,back,gapN){
   const ago=d=>{const y=(new Date()-new Date(d))/(365.25*864e5);return y>=1?`${fmtN(Math.round(y*10)/10)} years`:`${Math.round(y*12)} months`};
   const fact=(k,v)=>v?`<li><span class="note">${k}</span><br>${v}</li>`:'';
   return `<h2 class="sr">Home</h2>
-  ${hero?`${rowh('Continue playing','#queue')}<div class="herorow">${heroCard(hero,fromQueue)}${beside.map(g=>card(g,{beatBtn:'queue'})).join('')}</div>`:empty('Your queue is empty. Add games to Play next from the Queue tab.')}
+  ${hero?`${rowh('Continue playing','#queue')}<div class="herorow">${heroCard(hero,fromQueue,isNow)}${beside.map(g=>card(g,{beatBtn:'queue'})).join('')}</div>`:empty('Your queue is empty. Add games to Play next from the Queue tab.')}
   ${rest.length?rowh('Up next','#queue',`${rest.length} more in Play next`)+rowscroll(rest,{beatBtn:'queue'}):''}
   ${recent.length?rowh('Recently beaten','#finished')+rowscroll(recent):''}
   ${top.length?rowh('Your top 100','#unbeaten','best rated games you haven\'t beaten')+rowscroll(top,{rank}):''}
@@ -1101,6 +1120,8 @@ const BEAT_HTML=`<div class="panel"><p class="intro">Paste the list from your no
       <div id="beatPrev"></div>
     </div>`;
 let beatRows=[], openBeat=false;
+(function(){const k=+(localStorage.getItem('gp.cardk')||100); const r=$('#cardSize'); r.value=k; document.documentElement.style.setProperty('--cardk',k/100);
+  r.addEventListener('input',()=>{document.documentElement.style.setProperty('--cardk',r.value/100); try{localStorage.setItem('gp.cardk',r.value)}catch(e){}});})();
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-swopen]')){ if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
     if(view!=='switch') location.hash='#switch'; $('#swNote').textContent=''; $('#swDlg').showModal(); $('#swList').focus(); }
@@ -1196,7 +1217,7 @@ function openEdit(id,preset){
   $('#dlgTitle').textContent=id?'Edit game':'New game';
   form.title.value=g.title||''; form.platform.innerHTML=platOptions(g.platform||''); const np=form.querySelector('.newplat'); if(np) np.remove(); form.score.value=g.score??''; form.ttb.value=g.ttb??'';
   form.purchased.value=g.purchased||''; form.completed.value=g.completed||''; form.played.value=g.played??'';
-  $('#delGame').hidden=!id; $('#queueBtn').hidden=!id||!!g.completed; $('#queueBtn').textContent=id&&queue.includes(id)?'Remove from queue':'Add to queue';
+  $('#nowBtn').hidden=!id||!!g.completed; $('#nowBtn').textContent=id&&nowId===id?'Stop playing':'Set as now playing'; $('#delGame').hidden=!id; $('#queueBtn').hidden=!id||!!g.completed; $('#queueBtn').textContent=id&&queue.includes(id)?'Remove from queue':'Add to queue';
   $('#dlgNote').textContent=id&&g.gaps.length?'Missing: '+g.gaps.join(', '):'';
   dlg.showModal(); form.title.focus();
 }
@@ -1209,6 +1230,13 @@ form.addEventListener('submit',e=>{
   dlg.close(); toast(justDone?'Beaten! '+title+' moved to Finished':editId?'Saved':'Added '+title);
 });
 $('#cancelEdit').onclick=()=>dlg.close();
+function setNow(id){ if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
+  const g=games.find(x=>x.id===id); nowId=nowId===id?null:id; saveQueue(); toast(nowId?'Now playing: '+(g?g.title:''):'Cleared now playing'); }
+$('#nowBtn').onclick=()=>{const id=editId; dlg.close(); setNow(id);};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-nowset]'); if(b){e.preventDefault(); setNow(b.dataset.nowset);}});
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-hours]'); if(!f) return; e.preventDefault();
+  if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
+  const id=f.dataset.hours, v=num(f.h.value); save(id,{...(over[id]||{}),played:v}); toast('Hours played updated');});
 $('#finishToday').onclick=()=>{form.completed.value=todayISO()};
 $('#delGame').onclick=()=>{
   if($('#delGame').dataset.arm!=='1'){$('#delGame').dataset.arm='1';$('#delGame').textContent='Select again to remove';return}
@@ -1292,6 +1320,7 @@ function beatFromQueue(id,from){
   const g=games.find(x=>x.id===id); if(!g) return;
   if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
   justDone=id; save(id,{...(over[id]||{}),completed:todayISO()}); setTimeout(()=>{justDone=null},1500);
+  if(nowId===id) nowId=null;
   let msg='Beaten! '+g.title+'.';
   if(from==='queue'){
     queue=queue.filter(x=>x!==id);
