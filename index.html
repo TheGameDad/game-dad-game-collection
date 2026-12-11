@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Game Dad Game Collection</title>
 <meta name="claude:search" content="A personal game library tracker in a plain wireframe style. Browse a top 100 by Steam score, an up-next backlog, finished games grouped by year and a Switch shelf, search and sort any column, edit games, and paste a list of titles to add many at once. A needs-attention view lists games with missing details.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
 <script src="config.js"></script>
 <style>
 /* VOICE: plain functional wireframe, ready to be restyled later.
@@ -192,37 +194,130 @@ body.ro .attn-form{display:none}
 .qctl .btn{min-width:40px;padding:0 8px}
 body.ro .qctl,body.ro #queueBtn,body.ro .qadd{display:none}
 .scroll{overflow-x:auto}
+/* ===== Cinematic theme (Dec 2026): warm dark, glass panels, art leads ===== */
+:root{--bg:light-dark(#f5f2ee,#0d0c0b);--panel:light-dark(#ffffff,#171513);--line:light-dark(rgb(0 0 0/.09),rgb(255 255 255/.08));
+  --ink:light-dark(#17130f,#f4f0ea);--muted:light-dark(#6d655c,#a59d93);--accent:light-dark(#b4561f,#ffb27a);
+  --glass:light-dark(rgb(255 255 255/.7),rgb(255 255 255/.045));--glass-hi:light-dark(rgb(0 0 0/.06),rgb(255 255 255/.1));
+  --good:light-dark(#1f8a3c,#5ad17a);--radius:12px;--rcard:16px}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);letter-spacing:-.005em}
+.ambient{position:fixed;inset:-10%;z-index:-1;background:var(--amb,none) center/cover no-repeat;filter:blur(90px) saturate(1.4);opacity:.24;pointer-events:none;transition:background-image .6s}
+.ambient::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 70% 0%,transparent,var(--bg) 75%)}
+.btn{border-radius:10px;border-color:var(--line);background:var(--glass);font-weight:600}
+.btn.primary{background:light-dark(#17130f,#fff);border-color:transparent;color:light-dark(#fff,#111)}
+.btn.primary:hover{opacity:.9}
+.btn.ghost{background:var(--glass);backdrop-filter:blur(12px)}
+.btn svg{width:18px;height:18px;fill:currentColor;flex:none}
+.panel,.tile,dialog,.empty{border-radius:var(--rcard)}
+.panel{background:var(--glass);border-color:var(--line);backdrop-filter:blur(14px)}
+input[type=search],label input,label select,textarea,.toolbar select{border-color:var(--line)!important;background:var(--glass)!important;border-radius:10px!important}
+/* sidebar */
+.app{grid-template-columns:264px minmax(0,1fr)}
+.side{background:light-dark(rgb(255 255 255/.55),rgb(255 255 255/.03));backdrop-filter:blur(24px);border-right:1px solid var(--line);padding:26px 18px;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;letter-spacing:-.02em;margin:0 8px 6px}
+.logo svg{width:30px;height:30px;flex:none;color:var(--accent)}
+.sbox{position:relative}.sbox svg{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.side input[type=search]{padding-left:42px;border-radius:24px!important;min-height:46px}
+.side nav.tabs{gap:3px}
+.side nav.tabs a{display:flex;align-items:center;gap:14px;padding:11px 14px;border-radius:12px;opacity:.78;font-size:15px}
+.side nav.tabs a svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.side nav.tabs a:hover{background:var(--glass-hi);opacity:1}
+.side nav.tabs a[aria-current=page]{background:var(--glass-hi);box-shadow:none;font-weight:700}
+.side nav.tabs .badge{margin-left:auto}
+.navh{margin:16px 14px 6px;font-size:17px;font-weight:600;color:var(--ink);opacity:.9}
+.side .stats{margin:6px 14px 0;font-size:13px}
+/* top bar */
+.topbar{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:22px 0 0}
+.topbar .btn{min-height:40px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);font-size:14px}
+.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:#1a1206;background:linear-gradient(135deg,#ffd27a,#e0873f);box-shadow:0 0 0 2px var(--line);flex:none}
+h2.view{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:10px 0 6px}
+/* poster cards: art fills the whole card, details on a deep fade */
+.cards{gap:28px 22px}
+.cover{aspect-ratio:2/3;border-radius:var(--rcard);background:#151311;box-shadow:0 10px 30px rgb(0 0 0/.35)}
+.cover:hover{transform:translateY(-4px) scale(1.015)}
+.art{inset:0;aspect-ratio:auto}
+.art .ttl{display:none}
+.art::before{height:62%;background:linear-gradient(to top,rgb(8 7 6/.97) 8%,rgb(8 7 6/.75) 40%,rgb(8 7 6/0))}
+.gloss{border-radius:var(--rcard)}
+.ov{left:16px;right:16px;bottom:16px;gap:3px;z-index:2}
+.ov .plat{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.ov .t{font-size:clamp(16px,1.35vw,20px);font-weight:800;line-height:1.12;letter-spacing:-.01em;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:4px}
+.ov .stats2{font-size:13px;opacity:.92}.ov .stats2 .sc{color:#7be08f;font-weight:700}
+.card.done .cover{box-shadow:0 0 0 2px #e0b83a,0 10px 30px rgb(0 0 0/.35)}
+.crown{top:12px;right:12px;backdrop-filter:blur(8px)}
+.rank{top:12px;left:12px;backdrop-filter:blur(8px)}
+/* section heads with chevron */
+.rowh{display:flex;align-items:center;gap:10px;margin:38px 0 16px;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.rowh a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.rowh a svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;transition:transform .15s}
+.rowh a:hover svg{transform:translateX(3px)}
+.rowh small{font-size:14px;font-weight:400;color:var(--muted)}
+/* sideways rows */
+.rowscroll{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(150px,14.5vw,215px);gap:20px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:6px 6px 30px;margin:0 -6px -16px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.rowscroll>.card{scroll-snap-align:start}
+/* hero */
+.herorow{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:stretch}
+.herorow>.card .cover{height:100%;aspect-ratio:auto;min-height:100%}
+.hero{position:relative;min-height:clamp(340px,30vw,440px);border-radius:22px;overflow:hidden;background:#100e0c;color:#fff;box-shadow:0 20px 50px rgb(0 0 0/.45),inset 0 0 0 1px rgb(255 255 255/.08);display:flex;align-items:flex-end}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.hero img.bg.port{left:auto;width:52%;object-fit:cover;object-position:center 25%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(10 9 8/.96) 0%,rgb(10 9 8/.82) 32%,rgb(10 9 8/.15) 68%,transparent),linear-gradient(0deg,rgb(10 9 8/.7),transparent 45%)}
+.hero .hb{position:relative;z-index:1;padding:clamp(22px,3vw,40px);max-width:600px;display:flex;flex-direction:column;gap:10px}
+.kick{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ffd27a;display:flex;align-items:center;gap:8px}
+.hero h3{margin:0;font-size:clamp(30px,3.6vw,54px);font-weight:900;line-height:.98;letter-spacing:-.03em;text-wrap:balance}
+.hmeta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:15px;color:rgb(255 255 255/.85)}
+.hmeta .sc{color:#7be08f;font-weight:700}
+.hmeta .tag{border:1px solid rgb(255 255 255/.45);border-radius:5px;padding:0 6px;font-size:12px;font-weight:700;letter-spacing:.04em}
+.hero p{margin:0;color:rgb(255 255 255/.75);font-size:15px;line-height:1.5;max-width:46ch}
+.hbtns{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.hbtns .btn{min-height:48px;padding:0 22px;font-size:16px;display:inline-flex;align-items:center;gap:10px;text-decoration:none}
+.hbtns .btn.primary{background:#fff;color:#111}
+.hbtns .btn.ghost{background:rgb(255 255 255/.14);color:#fff;border-color:rgb(255 255 255/.12)}
+@media(max-width:1100px){.herorow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hero{grid-column:1/-1}}
+@media(max-width:600px){.herorow>.card:nth-of-type(3){display:none}.herorow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* the numbers sit lower and lighter */
+.statsec{margin-top:46px;padding-top:6px;border-top:1px solid var(--line)}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.tile{background:transparent;border:1px solid var(--line);padding:14px 16px;gap:2px}
+.tile b{font-size:26px;font-weight:800;letter-spacing:-.02em}.tile b.timer{font-size:19px}
+a.tile:hover{background:var(--glass)}
+.hgrid{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}.hgrid .panel{padding:20px 22px}.hgrid h3.year{margin-top:0}
+.mchart{border-color:var(--line)}
+.bar.this,.sw.this{background:var(--accent)}
+@media(prefers-reduced-motion:reduce){.rowh a svg,.ambient{transition:none}}
+@media(max-width:800px){.side{backdrop-filter:none}.topbar{padding-top:12px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent.replace(/[▲▼]/g,'').trim()||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<div class="ambient" id="ambient" aria-hidden="true"></div>
 <div class="app">
 <aside class="side">
-  <h1 class="logo">Game Dad Game Collection</h1>
-  <input type="search" id="q" placeholder="Search titles" aria-label="Search titles" autocomplete="off">
+  <h1 class="logo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M7.2 6h9.6a5 5 0 0 1 4.9 4l1 5.2a3 3 0 0 1-5.2 2.6L15.6 16H8.4l-1.9 1.8a3 3 0 0 1-5.2-2.6l1-5.2a5 5 0 0 1 4.9-4zM7.5 8.8v1.6H5.9v1.4h1.6v1.6h1.4v-1.6h1.6v-1.4H8.9V8.8zm8.8.4a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm-2 2.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>Game Dad Game Collection</h1>
+  <div class="sbox"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><input type="search" id="q" placeholder="Search…" aria-label="Search titles" autocomplete="off"></div>
   <nav class="tabs" id="tabs" aria-label="Sections">
-    <a href="#home">Home</a>
+    <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6.5H9V21H4.5a1 1 0 0 1-1-1z"/></svg>Home</a>
     <p class="navh">Library</p>
-    <a href="#unbeaten">Unbeaten games</a>
-    <a href="#all">All</a>
-    <a href="#queue">Queue</a>
-    <a href="#finished">Finished</a>
-    <a href="#switch">Switch</a>
+    <a href="#unbeaten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 13v4M8.5 21h7M9.5 17h5v4h-5z"/></svg>Unbeaten games</a>
+    <a href="#all"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>All</a>
+    <a href="#queue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 12h12M4 18h7M16 15.5v5l4-2.5z"/></svg>Queue</a>
+    <a href="#finished"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.2 2.6 2.6 4.9-5.4"/></svg>Finished</a>
+    <a href="#switch"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><path d="M7.5 10v4M5.5 12h4"/><circle cx="16" cy="11" r=".9"/><circle cx="18" cy="13.2" r=".9"/></svg>Switch</a>
     <p class="navh">Manage</p>
-    <a href="#attention">Needs attention <span class="badge" id="gapBadge" hidden>0</span></a>
-    <a href="#add">Add games</a>
-    <a href="#finished" id="logBeatLink">Log beaten games</a>
+    <a href="#attention"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4zM12 10v4.5M12 17.2v.1"/></svg>Needs attention <span class="badge" id="gapBadge" hidden>0</span></a>
+    <a href="#add"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg>Add games</a>
+    <a href="#finished" id="logBeatLink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8l4.3 3.8L12 5.5l4.2 6.3 4.3-3.8-1.7 10H5.2zM5.2 20.5h13.6"/></svg>Log beaten games</a>
   </nav>
   <div class="stats" id="stats">Loading your library…</div>
   <div class="side-foot">
     <button class="btn small" id="themeBtn" type="button" aria-label="Colour mode">Auto</button>
     <button class="btn small" id="ghBtn" type="button">Connect GitHub to edit</button>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note" id="buildTag">Version: 11 Dec, 17:15</p>
+    <p class="note" id="buildTag">Version: 11 Dec, 21:00</p>
   </div>
 </aside>
 <div class="content">
+<div class="topbar"><a class="btn ghost" href="#add">+ Add games</a><a class="btn ghost" href="#switch">+ Switch games</a><span class="avatar" title="Game Dad">GD</span></div>
 <main>
   <div class="toolbar" id="toolbar">
     <select id="sort" aria-label="Sort by"><option value="score-d">Score: best to worst</option><option value="score-a">Score: worst to best</option><option value="ttb-a">Length: shortest first</option><option value="ttb-d">Length: longest first</option><option value="purchased-d">Newest bought first</option><option value="purchased-a">Oldest bought first</option><option value="title-a">Title A to Z</option><option value="completed-d">Recently finished</option></select>
@@ -524,7 +619,7 @@ function card(g,o){
   const when=done?MN[+g.completed.slice(5,7)-1]+' '+g.completed.slice(0,4):'';
   const meta=[g.score!=null?`<span title="Steam score">★ ${g.score.toFixed(1)}</span>`:'',g.ttb?`<span title="Time to beat">${esc(fmtN(g.ttb))} h</span>`:''].join('');
   return `<article class="card${done?' done':''}${g.id===justDone?' cheer':''}">
-<button class="cover" type="button" data-edit="${esc(g.id)}" title="${esc(g.title)}" style="--h:${hue(g.title)}" aria-label="Edit ${esc(g.title)}${done?', beaten':''}"><span class="art">${/^https:\/\//.test(g.cover||'')?`<span class="ttl" aria-hidden="true">${esc(g.title)}</span><img src="${esc(g.cover)}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="ttl" aria-hidden="true">${esc(g.title)}</span>`}</span><span class="fade" aria-hidden="true"></span><span class="ov" aria-hidden="true"><b>${esc(g.platform||'No platform')}</b><span class="stats2">${g.score!=null?`<span title="${g.scoreSrc==='metacritic'?'Metacritic score':'Steam score'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>${g.scoreSrc==='metacritic'?`${g.score.toFixed(0)}<small class="src">MC</small>`:g.score.toFixed(1)}</span>`:''}${g.ttb?`<span title="Time to beat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6zM11 6.5v6.1l4.6 2.8 1-1.7-3.6-2.2V6.5z"/></svg>${esc(fmtN(g.ttb))}H</span>`:''}</span></span><span class="gloss" aria-hidden="true"></span>${done?`<span class="crown" title="Beaten ${when}">${when}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5l4.6 4 4.4-6.5 4.4 6.5 4.6-4-1.8 10.5H4.8zM4.8 19.5h14.4V21H4.8z"/></svg></span>`:''}${r?`<span class="rank">${r}</span>`:''}</button>
+<button class="cover" type="button" data-edit="${esc(g.id)}" title="${esc(g.title)}" style="--h:${hue(g.title)}" aria-label="Edit ${esc(g.title)}${done?', beaten':''}"><span class="art">${/^https:\/\//.test(g.cover||'')?`<span class="ttl" aria-hidden="true">${esc(g.title)}</span><img src="${esc(g.cover)}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="ttl" aria-hidden="true">${esc(g.title)}</span>`}</span><span class="fade" aria-hidden="true"></span><span class="ov" aria-hidden="true"><span class="plat">${esc(g.platform||'No platform')}</span><b class="t">${esc(g.title)}</b><span class="stats2">${g.score!=null?`<span class="sc" title="${g.scoreSrc==='metacritic'?'Metacritic score':'Steam score'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>${g.scoreSrc==='metacritic'?`${g.score.toFixed(0)}<small class="src">MC</small>`:g.score.toFixed(1)}</span>`:''}${g.ttb?`<span title="Time to beat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6zM11 6.5v6.1l4.6 2.8 1-1.7-3.6-2.2V6.5z"/></svg>${esc(fmtN(g.ttb))}H</span>`:''}</span></span><span class="gloss" aria-hidden="true"></span>${done?`<span class="crown" title="Beaten ${when}">${when}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5l4.6 4 4.4-6.5 4.4 6.5 4.6-4-1.8 10.5H4.8zM4.8 19.5h14.4V21H4.8z"/></svg></span>`:''}${r?`<span class="rank">${r}</span>`:''}</button>
 <div class="info"><h3 class="sr">${esc(g.title)}</h3>${o.gaps?`<p class="gap">Missing ${esc(g.gaps.join(', '))}</p><div class="fixes"><button class="btn small" type="button" data-edit="${esc(g.id)}">Fill in</button><button class="btn small" type="button" disabled title="Coming later">Fetch</button></div>`:''}${o.beatBtn&&!g.completed?`<button class="beatbtn" type="button" data-beat="${esc(g.id)}" data-from="${esc(o.beatBtn)}">👑 I've beaten this</button>`:''}</div></article>`;
 }
 const grid=(rows,o={})=>`<div class="cards">${rows.map(g=>card(g,o)).join('')}</div>`;
@@ -548,10 +643,30 @@ function pickPool(back){
   let pool=pick.from==='queue'?queue.map(id=>games.find(g=>g.id===id)).filter(g=>g&&!g.completed):pick.from==='top'?back.filter(g=>top.has(g.id)):back;
   return pool.filter(g=>max>=1e9||(g.ttb&&g.ttb<=max));
 }
+const CHEV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const rowh=(title,href,small)=>`<h3 class="rowh">${href?`<a href="${href}">${title}${CHEV}</a>`:title}${small?`<small>${small}</small>`:''}</h3>`;
+const rowscroll=(rows,o={})=>`<div class="rowscroll">${rows.map(g=>card(g,o)).join('')}</div>`;
+function heroGame(){const byId=new Map(games.map(g=>[g.id,g]));const qs=queue.map(id=>byId.get(id)).filter(g=>g&&!g.completed);return {qs,hero:qs[0]||ranked()[0]||null,fromQueue:!!qs[0]}}
+function heroCard(g,fromQueue){
+  const cover=/^https:\/\//.test(g.cover||'')?g.cover:'';
+  const wide=g.appid?`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${encodeURIComponent(g.appid)}/library_hero.jpg`:'';
+  const src=wide||cover;
+  const yrs=g.purchased?(new Date()-new Date(g.purchased))/(365.25*864e5):null;
+  const owned=yrs==null?'':yrs>=1?`${fmtN(Math.round(yrs*10)/10)} years`:`${Math.max(1,Math.round(yrs*12))} months`;
+  const crown='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5l4.6 4 4.4-6.5 4.4 6.5 4.6-4-1.8 10.5H4.8zM4.8 19.5h14.4V21H4.8z"/></svg>';
+  return `<article class="hero" style="--h:${hue(g.title)}">${src?`<img class="bg${wide?'':' port'}" src="${esc(src)}" alt="" ${wide&&cover?`onerror="this.onerror=function(){this.remove()};this.classList.add('port');this.src='${esc(cover)}'"`:`onerror="this.remove()"`}>`:''}
+  <div class="hb"><span class="kick">${crown.replace('<svg','<svg width="14" height="14" fill="currentColor"')}${fromQueue?'Up next · first in your queue':'Top of your unbeaten list'}</span>
+  <h3>${esc(g.title)}</h3>
+  <div class="hmeta">${g.score!=null?`<span class="sc">★ ${g.scoreSrc==='metacritic'?g.score.toFixed(0)+' Metacritic':g.score.toFixed(1)+' on Steam'}</span>`:''}${g.ttb?`<span>${esc(fmtN(g.ttb))} hours to beat</span>`:''}${g.platform?`<span class="tag">${esc(g.platform)}</span>`:''}</div>
+  ${owned?`<p>In your library for ${owned}, since ${esc(fmtDate(g.purchased))}.${fromQueue?' Beat it and a random game from your Backlog list takes its place.':''}</p>`:fromQueue?'<p>Beat it and a random game from your Backlog list takes its place.</p>':''}
+  <div class="hbtns"><button class="btn primary" type="button" data-beat="${esc(g.id)}" data-from="${fromQueue?'queue':''}">${crown}I've beaten this</button><button class="btn ghost" type="button" data-edit="${esc(g.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-1 4h2v2h-2zm0 4h2v6h-2z"/></svg>Details</button></div></div></article>`;
+}
 function homeView(all,fin,back,gapN){
   const Y=new Date().getFullYear(), ty=yearStats(fin,Y), ly=yearStats(fin,Y-1);
-  const recent=[...fin].sort((a,b)=>b.completed.localeCompare(a.completed)).slice(0,4);
-  const next=queue.map(id=>games.find(g=>g.id===id)).filter(g=>g&&!g.completed).slice(0,4);
+  const recent=[...fin].sort((a,b)=>b.completed.localeCompare(a.completed)).slice(0,14);
+  const {qs,hero,fromQueue}=heroGame();
+  const beside=fromQueue?qs.slice(1,3):[], rest=fromQueue?qs.slice(3):qs;
+  const top=ranked().slice(0,20), rank=new Map(ranked().map((g,i)=>[g.id,i+1]));
   const backH=back.reduce((s,g)=>s+(g.ttb&&g.ttb!==g.score?g.ttb:0),0), noTtb=back.filter(g=>!g.ttb).length;
   const pace=Math.max(ty.h,ly.h);
   const fmtH=h=>(Math.round(h*10)/10).toLocaleString();
@@ -570,8 +685,12 @@ function homeView(all,fin,back,gapN){
   const avgGap=gaps.length?Math.round(gaps.reduce((a,b)=>a+b,0)/gaps.length):null;
   const ago=d=>{const y=(new Date()-new Date(d))/(365.25*864e5);return y>=1?`${fmtN(Math.round(y*10)/10)} years`:`${Math.round(y*12)} months`};
   const fact=(k,v)=>v?`<li><span class="note">${k}</span><br>${v}</li>`:'';
-  return `<h2 class="view">Home</h2>
-  <div class="homebtns"><a class="btn primary" href="#add">+ Add games</a><a class="btn primary" href="#finished" id="homeLog">+ Log beaten games</a><a class="btn" href="#switch">+ Add Switch games</a></div>
+  return `<h2 class="sr">Home</h2>
+  ${hero?`${rowh('Continue playing','#queue')}<div class="herorow">${heroCard(hero,fromQueue)}${beside.map(g=>card(g,{beatBtn:'queue'})).join('')}</div>`:empty('Your queue is empty. Add games to Play next from the Queue tab.')}
+  ${rest.length?rowh('Up next','#queue',`${rest.length} more in Play next`)+rowscroll(rest,{beatBtn:'queue'}):''}
+  ${recent.length?rowh('Recently beaten','#finished')+rowscroll(recent):''}
+  ${top.length?rowh('Your top 100','#unbeaten','best rated games you haven\'t beaten')+rowscroll(top,{rank}):''}
+  <section class="statsec">${rowh(`Your ${Y} in games`)}
   <div class="tiles">
     <div class="tile"><span class="note">Beaten in ${Y}</span><b>${ty.n}</b><span class="note">${diff(ty.n,ly.n)} ${Y-1} (${ly.n})</span></div>
     <div class="tile"><span class="note">Hours played in ${Y}</span><b>${ty.exact?'':'~'}${fmtH(ty.h)}</b><span class="note">${Y-1}: ${ly.exact?'':'~'}${fmtH(ly.h)} hours</span></div>
@@ -579,8 +698,6 @@ function homeView(all,fin,back,gapN){
     <a class="tile" href="#attention"><span class="note">Needs attention</span><b>${gapN}</b><span class="note">games missing details</span></a>
     <div class="tile"><span class="note">Robot's next check</span><b id="robotTimer" class="timer">${robotLine()}</b><span class="note">It also runs a few minutes after you add games.</span></div>
   </div>
-  <section class="hsec"><h3 class="year">Recently beaten</h3>${recent.length?grid(recent,{big:1}).replace('class="cards"','class="cards big"'):empty('Nothing beaten yet.')}</section>
-  <section class="hsec"><h3 class="year">Up next in your queue <small><a href="#queue">See the queue</a></small></h3>${next.length?grid(next,{big:1}).replace('class="cards"','class="cards big"'):empty('Your queue is empty. Add games to it from the Queue tab.')}</section>
   <div class="hgrid">
     <section class="panel"><h3 class="year">Games beaten per month</h3>
       <div class="legend"><span><i class="sw this"></i>${Y}</span><span><i class="sw last"></i>${Y-1}</span></div>
@@ -602,7 +719,7 @@ function homeView(all,fin,back,gapN){
       ${fact('Average wait from buying to beating',avgGap!=null&&`${avgGap.toLocaleString()} days, across ${gaps.length} games`)}
       ${fact('Most beaten in one month',(()=>{const by={};for(const g of fin){const k=g.completed.slice(0,7);by[k]=(by[k]||0)+1}const e=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];return e&&`${e[1]} games in ${MN[+e[0].slice(5)-1]} ${e[0].slice(0,4)}`})())}
     </ul></section>
-  </div>`;
+  </div>  </section>`;
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('#homeLog')) openBeat=true;
@@ -619,6 +736,7 @@ function render(){
   $('#toolbar').hidden=view==='add'||view==='home'; $('#sort').hidden=view==='unbeaten'||view==='queue'; syncPills();
   const v=$('#view'); let h=''; const keepQ=$('#qPaste')?$('#qPaste').value:null, keepN=$('#qNote')?$('#qNote').textContent:'';
   const S=sortSel();
+  {const hg=heroGame().hero, amb=$('#ambient'); if(amb) amb.style.setProperty('--amb',hg&&/^https:\/\//.test(hg.cover||'')?`url("${hg.cover.replace(/["\\]/g,'')}")`:'none');}
   if(view==='home'){ h=homeView(all,fin,back,gapN); }
   else if(view==='unbeaten'){
     const r=ranked(), rank=new Map(r.map((g,i)=>[g.id,i+1]));
