@@ -174,6 +174,11 @@ footer{color:var(--muted);font-size:13px;padding:30px 0 40px}
 .legend{display:flex;gap:16px;font-size:13px;margin-bottom:6px}.legend span{display:inline-flex;align-items:center;gap:6px}.sw{display:inline-block;width:12px;height:12px;border-radius:3px}
 .movers,.facts{list-style:none;margin:0;padding:0;font-size:14px}.movers li,.facts li{padding:7px 0;border-bottom:1px solid var(--line)}.movers li:last-child,.facts li:last-child{border-bottom:0}
 .pickcard .cards{grid-template-columns:minmax(160px,220px)}
+.chk{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px}.chk input{width:auto!important;min-height:0!important;margin:0}
+.card .beatbtn{position:absolute;left:8px;right:8px;top:42%;z-index:3;min-height:44px;font-size:14px;padding:0 6px;border:0;border-radius:22px;background:rgb(0 0 0/.8);color:#f5c542;font-weight:700;cursor:pointer;opacity:0;transition:opacity .15s;box-shadow:0 0 0 2px #e0b83a}
+.card:hover .beatbtn,.card .beatbtn:focus-visible{opacity:1}
+@media(hover:none){.card .beatbtn{opacity:1;top:auto;bottom:70px}}
+@media(prefers-reduced-motion:reduce){.card .beatbtn{transition:none}}
 .pill-warn{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--warn);color:#fff;font-size:12px;font-weight:600}
 tr.muted td{opacity:.6}
 #beatPrev select{max-width:260px}
@@ -214,7 +219,7 @@ body.ro .qctl,body.ro #queueBtn,body.ro .qadd{display:none}
     <button class="btn small" id="themeBtn" type="button" aria-label="Colour mode">Auto</button>
     <button class="btn small" id="ghBtn" type="button">Connect GitHub to edit</button>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note" id="buildTag">Version: 11 Dec, 16:50</p>
+    <p class="note" id="buildTag">Version: 11 Dec, 17:00</p>
   </div>
 </aside>
 <div class="content">
@@ -386,13 +391,13 @@ const ranked=()=>games.filter(g=>g.score!=null&&!g.completed).sort((a,b)=>b.scor
 let topLog=[], checking=false, loaded=false;
 // ---------- queue (queue.json in the repo) ----------
 const Q_LS='gp.queue.v1';
-let queue=[], queueSha=null, qT=null, qPending=false;
-try{const lq=JSON.parse(localStorage.getItem(Q_LS)||'null'); if(lq&&lq.pending){queue=lq.ids;qPending=true}}catch(e){}
+let queue=[], backlogL=[], queueSha=null, qT=null, qPending=false;
+try{const lq=JSON.parse(localStorage.getItem(Q_LS)||'null'); if(lq&&lq.pending){queue=lq.ids;backlogL=lq.backlog||[];qPending=true}}catch(e){}
 function saveQueue(){
-  qPending=true; try{localStorage.setItem(Q_LS,JSON.stringify({ids:queue,pending:true}))}catch(e){}
+  qPending=true; try{localStorage.setItem(Q_LS,JSON.stringify({ids:queue,backlog:backlogL,pending:true}))}catch(e){}
   render(); if(!canEdit()) return;
   clearTimeout(qT); qT=setTimeout(async()=>{
-    try{ queueSha=await ghPut('queue.json',JSON.stringify({ids:queue},null,1)+'\n',queueSha,'Update queue ('+todayISO()+')'); qPending=false; try{localStorage.setItem(Q_LS,JSON.stringify({ids:queue,pending:false}))}catch(e){} }
+    try{ queueSha=await ghPut('queue.json',JSON.stringify({ids:queue,backlog:backlogL},null,1)+'\n',queueSha,'Update queue ('+todayISO()+')'); qPending=false; try{localStorage.setItem(Q_LS,JSON.stringify({ids:queue,backlog:backlogL,pending:false}))}catch(e){} }
     catch(e){ setStatus('Queue not saved to GitHub: '+e.message+'. It will retry.',true); saveQueue(); }
   },800);
 }
@@ -430,11 +435,11 @@ async function load(){
       const g=await ghGet('games.json'), t=await ghGet('top100.json');
       if(!g.data) throw new Error('games.json was not found in '+cfg.owner+'/'+cfg.repo);
       base=g.data; gamesSha=g.sha; topFile=t.data; topSha=t.sha;
-      const qf=await ghGet('queue.json'); queueSha=qf.sha; if(!qPending) queue=(qf.data&&qf.data.ids)||[];
+      const qf=await ghGet('queue.json'); queueSha=qf.sha; if(!qPending){queue=(qf.data&&qf.data.ids)||[];backlogL=(qf.data&&qf.data.backlog)||[]}
     }else{
       base=await (await fetch('games.json',{cache:'no-store'})).json();
       try{topFile=await (await fetch('top100.json',{cache:'no-store'})).json()}catch(e){topFile=null}
-      try{const qf=await (await fetch('queue.json',{cache:'no-store'})).json(); if(!qPending) queue=qf.ids||[]}catch(e){}
+      try{const qf=await (await fetch('queue.json',{cache:'no-store'})).json(); if(!qPending){queue=qf.ids||[];backlogL=qf.backlog||[]}}catch(e){}
     }
   }catch(e){
     setStatus('Could not reach GitHub ('+e.message+'). Showing the published copy.',true);
@@ -520,7 +525,7 @@ function card(g,o){
   const meta=[g.score!=null?`<span title="Steam score">★ ${g.score.toFixed(1)}</span>`:'',g.ttb?`<span title="Time to beat">${esc(fmtN(g.ttb))} h</span>`:''].join('');
   return `<article class="card${done?' done':''}${g.id===justDone?' cheer':''}">
 <button class="cover" type="button" data-edit="${esc(g.id)}" title="${esc(g.title)}" style="--h:${hue(g.title)}" aria-label="Edit ${esc(g.title)}${done?', beaten':''}"><span class="art">${/^https:\/\//.test(g.cover||'')?`<span class="ttl" aria-hidden="true">${esc(g.title)}</span><img src="${esc(g.cover)}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="ttl" aria-hidden="true">${esc(g.title)}</span>`}</span><span class="fade" aria-hidden="true"></span><span class="ov" aria-hidden="true"><b>${esc(g.platform||'No platform')}</b><span class="stats2">${g.score!=null?`<span title="${g.scoreSrc==='metacritic'?'Metacritic score':'Steam score'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>${g.scoreSrc==='metacritic'?`${g.score.toFixed(0)}<small class="src">MC</small>`:g.score.toFixed(1)}</span>`:''}${g.ttb?`<span title="Time to beat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6zM11 6.5v6.1l4.6 2.8 1-1.7-3.6-2.2V6.5z"/></svg>${esc(fmtN(g.ttb))}H</span>`:''}</span></span><span class="gloss" aria-hidden="true"></span>${done?`<span class="crown" title="Beaten ${when}">${when}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5l4.6 4 4.4-6.5 4.4 6.5 4.6-4-1.8 10.5H4.8zM4.8 19.5h14.4V21H4.8z"/></svg></span>`:''}${r?`<span class="rank">${r}</span>`:''}</button>
-<div class="info"><h3 class="sr">${esc(g.title)}</h3>${o.gaps?`<p class="gap">Missing ${esc(g.gaps.join(', '))}</p><div class="fixes"><button class="btn small" type="button" data-edit="${esc(g.id)}">Fill in</button><button class="btn small" type="button" disabled title="Coming later">Fetch</button></div>`:''}${o.queue?`<div class="qctl"><button class="btn small" type="button" data-qmove="-1" data-id="${esc(g.id)}" aria-label="Move up">↑</button><button class="btn small" type="button" data-qmove="1" data-id="${esc(g.id)}" aria-label="Move down">↓</button><button class="btn small" type="button" data-qrm="${esc(g.id)}" aria-label="Remove from queue">✕</button></div>`:''}</div></article>`;
+<div class="info"><h3 class="sr">${esc(g.title)}</h3>${o.gaps?`<p class="gap">Missing ${esc(g.gaps.join(', '))}</p><div class="fixes"><button class="btn small" type="button" data-edit="${esc(g.id)}">Fill in</button><button class="btn small" type="button" disabled title="Coming later">Fetch</button></div>`:''}${o.beatBtn&&!g.completed?`<button class="beatbtn" type="button" data-beat="${esc(g.id)}" data-from="${esc(o.beatBtn)}">👑 I've beaten this</button>`:''}</div></article>`;
 }
 const grid=(rows,o={})=>`<div class="cards">${rows.map(g=>card(g,o)).join('')}</div>`;
 const empty=msg=>`<div class="empty">${msg}</div>`;
@@ -634,14 +639,17 @@ function render(){
     const rows=S(filtered(all));
     h=`<h2 class="view">All</h2><p class="intro">${rows.length} of ${all.length} games.</p>`+(rows.length?grid(rows):empty('No games match.'));
   }else if(view==='queue'){
-    const byId=new Map(all.map(g=>[g.id,g])), qs=queue.map(id=>byId.get(id)).filter(g=>g&&!g.completed);
-    const rows=filtered(qs), pos=new Map(qs.map((g,i)=>[g.id,i+1]));
-    h=`<h2 class="view">Queue</h2><p class="intro">What you're playing now and next, in order. Beaten games drop off by themselves.</p>
-      ${canEdit()?`<div class="panel qadd"><label for="qPaste">Paste a list of games, one per line. Numbers at the start ("3 - The Pathless") are ignored; the list order is kept. Each line is matched to your library, like Log beaten games.</label>
+    const byId=new Map(all.map(g=>[g.id,g])), qs=queue.map(id=>byId.get(id)).filter(g=>g&&!g.completed), bl=backlogL.map(id=>byId.get(id)).filter(g=>g&&!g.completed);
+    const pos=new Map(qs.map((g,i)=>[g.id,i+1]));
+    h=`<h2 class="view">Queue</h2><p class="intro">Play next is what you're playing now and next, in order. When you beat one, hover it and choose "I've beaten this": it's marked beaten today and a random game from your Backlog list takes its place.</p>
+      ${canEdit()?`<div class="panel qadd"><label for="qPaste">Paste a list of games, one per line. Numbers at the start ("3 - The Pathless") are ignored and the order is kept. Each line is matched to your library.</label>
       <textarea id="qPaste" style="min-height:110px;margin-top:6px" placeholder="1 - Hollow Knight&#10;2 - Outer Wilds"></textarea>
-      <div class="row"><label class="note"><input type="checkbox" id="qReplace"> Replace my current queue with this list</label><button class="btn" type="button" id="qPreview">Preview</button><button class="btn primary" type="button" id="qApply" disabled>Add to queue</button><span class="note" id="qNote" role="status"></span></div>
-      <div id="qPrev"></div></div>`:''}`+
-      (rows.length?grid(rows,{queue:true,pos}):empty(isFiltered()?'No games match your search.':'Your queue is empty. Paste some titles above, or open a game and select Add to queue.'));
+      <div class="row"><label class="note">Add to <select id="qTarget"><option value="queue"${qTarget==='queue'?' selected':''}>Play next</option><option value="backlog"${qTarget==='backlog'?' selected':''}>Backlog list</option></select></label><label class="note chk"><input type="checkbox" id="qReplace"> Replace that list with this one</label><button class="btn" type="button" id="qPreview">Preview</button><button class="btn primary" type="button" id="qApply" disabled>Add</button><span class="note" id="qNote" role="status"></span></div>
+      <div id="qPrev"></div></div>`:''}
+      <h3 class="year">Play next<small>${qs.length} game${qs.length===1?'':'s'}</small></h3>`+
+      (qs.length?grid(qs,{pos,beatBtn:'queue',rank:pos}):empty('Nothing in Play next. Paste some games above with "Play next" chosen.'))+
+      `<h3 class="year" style="margin-top:30px">Backlog list<small>${bl.length} game${bl.length===1?'':'s'}, picked at random when you beat something</small></h3>`+
+      (bl.length?grid(bl,{beatBtn:'backlog'}):empty('Your Backlog list is empty. Paste games above with "Backlog list" chosen.'));
   }else if(view==='finished'){
     const rows=S(filtered(fin)); const by={};
     for(const g of rows){const y=g.completed.slice(0,4);(by[y]=by[y]||[]).push(g)}
@@ -913,7 +921,8 @@ $('#delGame').onclick=()=>{
 dlg.addEventListener('close',()=>{$('#delGame').dataset.arm='';$('#delGame').textContent='Remove'});
 
 // ---------- queue, pills, theme ----------
-let qRows=[];
+let qRows=[], qTarget='queue';
+const qList=()=>qTarget==='backlog'?backlogL:queue;
 const cleanListLine=l=>l.replace(/^[\s*•◦▪‣·●○■□>\-–—]+/,'').replace(/^(\[[ xX✓✔]?\]|[☐☑☒✓✔✅])\s*/,'').replace(/^\d{1,3}\s*[-.):–—]\s*/,'').replace(/\s*[(\[]\s*[\d.,]+\s*(h|hrs?|hours?)\s*[)\]]\s*$/i,'').trim();
 function qPreview(){
   const seen=new Set();
@@ -931,18 +940,20 @@ function qOutcome(r){
   if(r.choice==='new') return {txt:'Not in your library: added as a new game and queued',act:true};
   const g=games.find(x=>x.id===r.choice);
   if(g.completed) return {txt:'Already beaten, so it won\'t show in the queue',act:false};
-  if(!$('#qReplace').checked&&queue.includes(g.id)) return {txt:'Already in your queue',act:false};
+  if(!$('#qReplace').checked&&qList().includes(g.id)) return {txt:qTarget==='backlog'?'Already in your Backlog list':'Already in Play next',act:false};
+  if(qTarget==='backlog'&&queue.includes(g.id)) return {txt:'In Play next: moves to the Backlog list',act:true};
+  if(qTarget==='queue'&&backlogL.includes(g.id)) return {txt:'In the Backlog list: moves to Play next',act:true};
   return {txt:'Queued',act:true};
 }
 function drawQ(){
-  let pos=$('#qReplace').checked?0:queue.filter(id=>{const g=games.find(x=>x.id===id);return g&&!g.completed}).length;
+  let pos=$('#qReplace').checked?0:qList().filter(id=>{const g=games.find(x=>x.id===id);return g&&!g.completed}).length;
   const body=qRows.map((r,i)=>{const o=qOutcome(r); if(o.act) pos++;
     const opts=r.cands.map(c=>{const g=games.find(x=>x.id===c.id);return `<option value="${esc(c.id)}"${r.choice===c.id?' selected':''}>${esc(g.title)}${g.completed?' (beaten)':''}</option>`}).join('')
       +`<option value="new"${r.choice==='new'?' selected':''}>Add as a new game</option><option value="skip"${r.choice==='skip'?' selected':''}>Skip this line</option>`;
     const flag=r.choice!=='new'&&r.choice!=='skip'&&!r.sure?' <span class="pill-warn">check</span>':'';
     return `<tr${o.act?'':' class="muted"'}><td class="n">${o.act?'#'+pos:''}</td><td>${esc(r.title)}</td><td><select data-qi="${i}" aria-label="Match for ${esc(r.title)}">${opts}</select>${flag}</td><td>${esc(o.txt)}</td></tr>`}).join('');
   const n=qRows.filter(r=>qOutcome(r).act).length;
-  $('#qApply').disabled=!n; $('#qApply').textContent=n?($('#qReplace').checked?`Make these ${n} my queue`:`Add ${n} to queue`):'Add to queue';
+  $('#qApply').disabled=!n; const tn=qTarget==='backlog'?'Backlog list':'Play next'; $('#qApply').textContent=n?($('#qReplace').checked?`Make these ${n} my ${tn}`:`Add ${n} to ${tn}`):'Add';
   $('#qNote').textContent=qRows.length?`${qRows.length} lines read, ${n} to add.`:'Nothing found: paste one game per line.';
   $('#qPrev').innerHTML=qRows.length?`<div class="scroll"><table class="stack"><thead><tr><th class="n">Place</th><th>From your list</th><th>Matches</th><th>What happens</th></tr></thead><tbody>${body}</tbody></table></div>`:'';
 }
@@ -952,11 +963,27 @@ function qApply(){
     if(r.choice==='new'){const id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);over[id]={title:r.title,platform:null,purchased:null,score:null,ttb:null,completed:null};ids.push(id)}
     else ids.push(r.choice);}
   if(ids.some(id=>over[id]&&!games.find(g=>g.id===id))){try{localStorage.setItem(PEND_LS,JSON.stringify(over))}catch(e){} rebuild(); schedulePush();}
-  queue=$('#qReplace').checked?ids:[...queue,...ids.filter(id=>!queue.includes(id))];
+  const rep_=$('#qReplace').checked;
+  if(qTarget==='backlog'){backlogL=rep_?ids:[...backlogL,...ids.filter(id=>!backlogL.includes(id))]; queue=queue.filter(id=>!ids.includes(id));}
+  else{queue=rep_?ids:[...queue,...ids.filter(id=>!queue.includes(id))]; backlogL=backlogL.filter(id=>!ids.includes(id));}
   saveQueue(); const n=ids.length; qRows=[]; $('#qPaste').value='';
-  render(); if($('#qNote')) $('#qNote').textContent=`Queued ${n} game${n===1?'':'s'}.`;
+  render(); if($('#qNote')) $('#qNote').textContent=`Added ${n} game${n===1?'':'s'} to ${qTarget==='backlog'?'the Backlog list':'Play next'}.`;
 }
-document.addEventListener('change',e=>{if(e.target.dataset.qi!=null){qRows[+e.target.dataset.qi].choice=e.target.value;drawQ()}else if(e.target.id==='qReplace'&&qRows.length)drawQ()});
+document.addEventListener('change',e=>{if(e.target.dataset.qi!=null){qRows[+e.target.dataset.qi].choice=e.target.value;drawQ()}else if(e.target.id==='qReplace'&&qRows.length)drawQ(); else if(e.target.id==='qTarget'){qTarget=e.target.value; if(qRows.length)drawQ()}});
+function beatFromQueue(id,from){
+  const g=games.find(x=>x.id===id); if(!g) return;
+  if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
+  justDone=id; save(id,{...(over[id]||{}),completed:todayISO()}); setTimeout(()=>{justDone=null},1500);
+  let msg='Beaten! '+g.title+'.';
+  if(from==='queue'){
+    queue=queue.filter(x=>x!==id);
+    const pool=backlogL.filter(x=>{const b=games.find(y=>y.id===x);return b&&!b.completed&&!queue.includes(x)});
+    if(pool.length){const nx=pool[Math.floor(Math.random()*pool.length)]; backlogL=backlogL.filter(x=>x!==nx); queue.push(nx); msg+=` ${games.find(y=>y.id===nx).title} joins Play next.`}
+    else if(backlogL.length===0) msg+=' Your Backlog list is empty, so nothing new was added.';
+  } else backlogL=backlogL.filter(x=>x!==id);
+  saveQueue(); toast(msg);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-beat]'); if(b){e.preventDefault();beatFromQueue(b.dataset.beat,b.dataset.from)}});
 function addTitlesToQueue(text){
   const lines=text.split(/\r?\n/).map(l=>l.split('\t').map(x=>x.trim()).filter(Boolean)).filter(f=>f.length);
   const added=[], already=[], missing=[], beaten=[];
