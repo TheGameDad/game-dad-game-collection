@@ -30,6 +30,7 @@ nav.tabs{display:flex;gap:2px;overflow-x:auto;margin-top:12px}
 nav.tabs a{flex:none;padding:10px 14px;text-decoration:none;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
 nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--accent);font-weight:600}
 .badge{display:inline-block;min-width:22px;padding:0 6px;margin-left:4px;border-radius:11px;background:var(--warn);color:#fff;font-size:12px;text-align:center;font-weight:600}
+[hidden]{display:none!important}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0}
 .toolbar input[type=search]{flex:1 1 260px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);font-size:16px}
 .toolbar select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
@@ -155,6 +156,24 @@ footer{color:var(--muted);font-size:13px;padding:30px 0 40px}
 .pill{min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:18px;background:var(--bg);cursor:pointer;font-size:14px}
 .pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .beatbox{margin:4px 0 18px}.beatbox>summary{cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--accent);color:#fff;font-weight:600;list-style:none}.beatbox>summary::-webkit-details-marker{display:none}.beatbox[open]>summary{margin-bottom:12px}
+.homebtns{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 18px}.homebtns .btn{text-decoration:none;display:inline-flex;align-items:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:26px}
+.tile{display:flex;flex-direction:column;gap:4px;padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--ink);text-decoration:none}
+.tile b{font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}.tile b.timer{font-size:22px}
+.cards.big{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+@media(max-width:800px){.cards.big{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+.hsec{margin-bottom:22px}.hsec h3 small a{font-weight:400}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start;margin:10px 0 30px}
+.hgrid .panel{margin:0}
+.mchart{display:flex;gap:6px;align-items:flex-end;height:160px;padding:6px 0 0;border-bottom:1px solid var(--line)}
+.mcol{flex:1;display:flex;flex-direction:column;align-items:center;height:100%}
+.mbars{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:2px}
+.bar{width:40%;max-width:14px;min-height:0;border-radius:4px 4px 0 0}
+.bar.this,.sw.this{background:var(--accent)}.bar.last,.sw.last{background:var(--muted);opacity:.45}
+.mlab{font-size:11px;color:var(--muted);margin-top:4px}
+.legend{display:flex;gap:16px;font-size:13px;margin-bottom:6px}.legend span{display:inline-flex;align-items:center;gap:6px}.sw{display:inline-block;width:12px;height:12px;border-radius:3px}
+.movers,.facts{list-style:none;margin:0;padding:0;font-size:14px}.movers li,.facts li{padding:7px 0;border-bottom:1px solid var(--line)}.movers li:last-child,.facts li:last-child{border-bottom:0}
+.pickcard .cards{grid-template-columns:minmax(160px,220px)}
 .pill-warn{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--warn);color:#fff;font-size:12px;font-weight:600}
 tr.muted td{opacity:.6}
 #beatPrev select{max-width:260px}
@@ -178,6 +197,7 @@ body.ro .qctl,body.ro #queueBtn,body.ro .qadd{display:none}
   <h1 class="logo">Game Dad Game Collection</h1>
   <input type="search" id="q" placeholder="Search titles" aria-label="Search titles" autocomplete="off">
   <nav class="tabs" id="tabs" aria-label="Sections">
+    <a href="#home">Home</a>
     <p class="navh">Library</p>
     <a href="#unbeaten">Unbeaten games</a>
     <a href="#all">All</a>
@@ -194,7 +214,7 @@ body.ro .qctl,body.ro #queueBtn,body.ro .qadd{display:none}
     <button class="btn small" id="themeBtn" type="button" aria-label="Colour mode">Auto</button>
     <button class="btn small" id="ghBtn" type="button">Connect GitHub to edit</button>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note" id="buildTag">Version: 11 Dec, 16:30</p>
+    <p class="note" id="buildTag">Version: 11 Dec, 16:40</p>
   </div>
 </aside>
 <div class="content">
@@ -426,7 +446,7 @@ async function load(){
 }
 
 // ---------- views ----------
-const VIEWS=['unbeaten','all','queue','finished','switch','attention','add'];
+const VIEWS=['home','unbeaten','all','queue','finished','switch','attention','add'];
 let view='unbeaten'; const sortState={};
 const COLS={
   rank:{h:'#',n:1},title:{h:'Title'},score:{h:'Steam score',n:1},ttb:{h:'Hours to beat',n:1},
@@ -475,7 +495,7 @@ function syncPills(){
   for(const b of document.querySelectorAll('[data-pf]')) b.setAttribute('aria-pressed',b.dataset.pf===platF);
   for(const b of document.querySelectorAll('[data-st]')) b.setAttribute('aria-pressed',b.dataset.st===stF);
   for(const b of document.querySelectorAll('#pills .st')) b.hidden=view!=='all';
-  $('#pills').hidden=view==='add'||view==='queue';
+  $('#pills').hidden=view==='add'||view==='queue'||view==='home';
 }
 const BASE_PLATS=['SteamOS','Steam Frame','Switch','PS5','Xbox'];
 const OLD_PLAT={'PC':'SteamOS','Steam Deck':'SteamOS','Steam Machine':'SteamOS'};
@@ -504,6 +524,86 @@ function card(g,o){
 }
 const grid=(rows,o={})=>`<div class="cards">${rows.map(g=>card(g,o)).join('')}</div>`;
 const empty=msg=>`<div class="empty">${msg}</div>`;
+// ---------- home ----------
+let pick={from:'top',len:'any',id:null};
+function nextRobotRun(now=new Date()){   // cron "17 */6 * * *" in UTC
+  const t=new Date(now); t.setUTCSeconds(0,0);
+  for(let i=0;i<8;i++){ const c=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate(),Math.floor(t.getUTCHours()/6)*6+6*i,17)); if(c>now) return c; }
+}
+function robotLine(){
+  const n=nextRobotRun(), ms=n-new Date(), hh=Math.floor(ms/3.6e6), mm=Math.floor(ms/6e4)%60, ss=Math.floor(ms/1000)%60;
+  return `${hh}h ${String(mm).padStart(2,'0')}m ${String(ss).padStart(2,'0')}s <span class="note">(at ${n.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})})</span>`;
+}
+setInterval(()=>{const el=document.getElementById('robotTimer'); if(el) el.innerHTML=robotLine()},1000);
+const playedH=g=>g.played??(g.ttb&&g.ttb!==g.score?g.ttb:0);
+function yearStats(fin,y){const r=fin.filter(g=>g.completed.startsWith(String(y)));return {n:r.length,h:r.reduce((s,g)=>s+playedH(g),0),exact:r.length&&r.every(g=>g.played!=null),months:MN.map((_,i)=>r.filter(g=>+g.completed.slice(5,7)===i+1).length)}}
+function pickPool(back){
+  const max={any:1e9,'5':5,'10':10,'20':20}[pick.len];
+  const top=new Set(ranked().slice(0,100).map(g=>g.id));
+  let pool=pick.from==='queue'?queue.map(id=>games.find(g=>g.id===id)).filter(g=>g&&!g.completed):pick.from==='top'?back.filter(g=>top.has(g.id)):back;
+  return pool.filter(g=>max>=1e9||(g.ttb&&g.ttb<=max));
+}
+function homeView(all,fin,back,gapN){
+  const Y=new Date().getFullYear(), ty=yearStats(fin,Y), ly=yearStats(fin,Y-1);
+  const recent=[...fin].sort((a,b)=>b.completed.localeCompare(a.completed)).slice(0,4);
+  const next=queue.map(id=>games.find(g=>g.id===id)).filter(g=>g&&!g.completed).slice(0,4);
+  const backH=back.reduce((s,g)=>s+(g.ttb&&g.ttb!==g.score?g.ttb:0),0), noTtb=back.filter(g=>!g.ttb).length;
+  const pace=Math.max(ty.h,ly.h);
+  const fmtH=h=>(Math.round(h*10)/10).toLocaleString();
+  const diff=(a,b)=>a===b?'same as':a>b?`${fmtN(Math.round((a-b)*10)/10)} more than`:`${fmtN(Math.round((b-a)*10)/10)} fewer than`;
+  // chart: games beaten per month, this year against last
+  const mx=Math.max(1,...ty.months,...ly.months);
+  const bars=MN.map((m,i)=>`<div class="mcol"><div class="mbars"><span class="bar last" style="height:${ly.months[i]/mx*100}%" title="${m} ${Y-1}: ${ly.months[i]} game${ly.months[i]===1?'':'s'}"></span><span class="bar this" style="height:${ty.months[i]/mx*100}%" title="${m} ${Y}: ${ty.months[i]} game${ty.months[i]===1?'':'s'}"></span></div><span class="mlab">${m}</span></div>`).join('');
+  // pick for me
+  const pool=pickPool(back); let pg=pick.id&&pool.find(g=>g.id===pick.id);
+  const movers=topLog.slice(0,5).map(e=>`<li>${e.kind==='in'?`▲ <b>${esc(e.title)}</b> entered at #${esc(e.nowRank)}`:e.kind==='beaten'?`👑 <b>${esc(e.title)}</b> beaten, left from #${esc(e.wasRank)}`:e.kind==='removed'?`✕ <b>${esc(e.title)}</b> removed (was #${esc(e.wasRank)})`:`▼ <b>${esc(e.title)}</b> dropped out (was #${esc(e.wasRank)})`}</li>`).join('');
+  // fun facts
+  const withH=fin.filter(g=>playedH(g)>0);
+  const longest=withH.reduce((a,g)=>!a||playedH(g)>playedH(a)?g:a,null), quickest=withH.reduce((a,g)=>!a||playedH(g)<playedH(a)?g:a,null);
+  const oldest=back.filter(g=>g.purchased).sort((a,b)=>a.purchased.localeCompare(b.purchased))[0];
+  const gaps=fin.filter(g=>g.purchased&&g.purchased<=g.completed).map(g=>(new Date(g.completed)-new Date(g.purchased))/864e5);
+  const avgGap=gaps.length?Math.round(gaps.reduce((a,b)=>a+b,0)/gaps.length):null;
+  const ago=d=>{const y=(new Date()-new Date(d))/(365.25*864e5);return y>=1?`${fmtN(Math.round(y*10)/10)} years`:`${Math.round(y*12)} months`};
+  const fact=(k,v)=>v?`<li><span class="note">${k}</span><br>${v}</li>`:'';
+  return `<h2 class="view">Home</h2>
+  <div class="homebtns"><a class="btn primary" href="#add">+ Add games</a><a class="btn primary" href="#finished" id="homeLog">+ Log beaten games</a><a class="btn" href="#switch">+ Add Switch games</a></div>
+  <div class="tiles">
+    <div class="tile"><span class="note">Beaten in ${Y}</span><b>${ty.n}</b><span class="note">${diff(ty.n,ly.n)} ${Y-1} (${ly.n})</span></div>
+    <div class="tile"><span class="note">Hours played in ${Y}</span><b>${ty.exact?'':'~'}${fmtH(ty.h)}</b><span class="note">${Y-1}: ${ly.exact?'':'~'}${fmtH(ly.h)} hours</span></div>
+    <div class="tile"><span class="note">Backlog</span><b>${back.length}</b><span class="note">games, about ${Math.round(backH).toLocaleString()} hours to clear${noTtb?` (${noTtb} without a time yet)`:''}${pace?`. At your best pace that's ${fmtN(Math.round(backH/pace*10)/10)} years`:''}</span></div>
+    <a class="tile" href="#attention"><span class="note">Needs attention</span><b>${gapN}</b><span class="note">games missing details</span></a>
+    <div class="tile"><span class="note">Robot's next check</span><b id="robotTimer" class="timer">${robotLine()}</b><span class="note">It also runs a few minutes after you add games.</span></div>
+  </div>
+  <section class="hsec"><h3 class="year">Recently beaten</h3>${recent.length?grid(recent,{big:1}).replace('class="cards"','class="cards big"'):empty('Nothing beaten yet.')}</section>
+  <section class="hsec"><h3 class="year">Up next in your queue <small><a href="#queue">See the queue</a></small></h3>${next.length?grid(next,{big:1}).replace('class="cards"','class="cards big"'):empty('Your queue is empty. Add games to it from the Queue tab.')}</section>
+  <div class="hgrid">
+    <section class="panel"><h3 class="year">Games beaten per month</h3>
+      <div class="legend"><span><i class="sw this"></i>${Y}</span><span><i class="sw last"></i>${Y-1}</span></div>
+      <div class="mchart" role="img" aria-label="Games beaten per month in ${Y} and ${Y-1}">${bars}</div>
+      <details><summary class="note">Show as a table</summary><table class="stack"><thead><tr><th>Month</th><th class="n">${Y}</th><th class="n">${Y-1}</th></tr></thead><tbody>${MN.map((m,i)=>`<tr><td>${m}</td><td class="n">${ty.months[i]}</td><td class="n">${ly.months[i]}</td></tr>`).join('')}</tbody></table></details>
+    </section>
+    <section class="panel"><h3 class="year">Pick for me</h3>
+      <div class="row"><label>From <select id="pickFrom"><option value="top"${pick.from==='top'?' selected':''}>Top 100</option><option value="queue"${pick.from==='queue'?' selected':''}>Queue</option><option value="all"${pick.from==='all'?' selected':''}>Anything unbeaten</option></select></label>
+      <label>Length <select id="pickLen"><option value="any"${pick.len==='any'?' selected':''}>Any length</option><option value="5"${pick.len==='5'?' selected':''}>Under 5 hours</option><option value="10"${pick.len==='10'?' selected':''}>Under 10 hours</option><option value="20"${pick.len==='20'?' selected':''}>Under 20 hours</option></select></label>
+      <button class="btn primary" type="button" id="pickBtn">${pg?'Pick again':'Pick a game'}</button></div>
+      <p class="note">${pool.length} game${pool.length===1?'':'s'} to choose from.</p>
+      ${pg?`<div class="pickcard">${grid([pg],{})}</div>`:''}
+    </section>
+    <section class="panel"><h3 class="year">Top 100 movers <small><a href="#unbeaten">See the top 100</a></small></h3>${movers?`<ul class="movers">${movers}</ul>`:'<p class="note">No changes yet.</p>'}</section>
+    <section class="panel"><h3 class="year">Fun facts</h3><ul class="facts">
+      ${fact('Longest game beaten',longest&&`<b>${esc(longest.title)}</b>, ${fmtH(playedH(longest))} hours`)}
+      ${fact('Quickest beat',quickest&&`<b>${esc(quickest.title)}</b>, ${fmtH(playedH(quickest))} hours`)}
+      ${fact('Oldest unplayed game',oldest&&`<b>${esc(oldest.title)}</b>, bought ${esc(fmtDate(oldest.purchased))} (${ago(oldest.purchased)} ago)`)}
+      ${fact('Average wait from buying to beating',avgGap!=null&&`${avgGap.toLocaleString()} days, across ${gaps.length} games`)}
+      ${fact('Most beaten in one month',(()=>{const by={};for(const g of fin){const k=g.completed.slice(0,7);by[k]=(by[k]||0)+1}const e=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];return e&&`${e[1]} games in ${MN[+e[0].slice(5)-1]} ${e[0].slice(0,4)}`})())}
+    </ul></section>
+  </div>`;
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#homeLog')) openBeat=true;
+  if(e.target.closest('#pickBtn')){const back=games.filter(g=>!g.completed);const pool=pickPool(back).filter(g=>g.id!==pick.id);const all=pool.length?pool:pickPool(back);pick.id=all.length?all[Math.floor(Math.random()*all.length)].id:null;render()}
+});
+document.addEventListener('change',e=>{if(e.target.id==='pickFrom'){pick.from=e.target.value;pick.id=null;render()}else if(e.target.id==='pickLen'){pick.len=e.target.value;pick.id=null;render()}});
 function render(){
   const all=games, fin=all.filter(g=>g.completed), back=all.filter(g=>!g.completed);
   const hrs=back.reduce((s,g)=>s+(g.ttb&&g.ttb!==g.score?g.ttb:0),0);
@@ -511,10 +611,11 @@ function render(){
   $('#stats').innerHTML=`<span><b>${all.length}</b> games</span><span><b>${fin.length}</b> finished</span><span><b>${back.length}</b> to play</span><span>about <b>${Math.round(hrs).toLocaleString()}</b> hours of backlog</span>`;
   const b=$('#gapBadge'); b.textContent=gapN; b.hidden=!gapN;
   for(const a of document.querySelectorAll('#tabs a')) { if(a.id!=='logBeatLink'&&a.getAttribute('href')==='#'+view) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); }
-  $('#toolbar').hidden=view==='add'; $('#sort').hidden=view==='unbeaten'||view==='queue'; syncPills();
+  $('#toolbar').hidden=view==='add'||view==='home'; $('#sort').hidden=view==='unbeaten'||view==='queue'; syncPills();
   const v=$('#view'); let h=''; const keepQ=$('#qPaste')?$('#qPaste').value:null, keepN=$('#qNote')?$('#qNote').textContent:'';
   const S=sortSel();
-  if(view==='unbeaten'){
+  if(view==='home'){ h=homeView(all,fin,back,gapN); }
+  else if(view==='unbeaten'){
     const r=ranked(), rank=new Map(r.map((g,i)=>[g.id,i+1]));
         const rows=filtered(r), inTop=rows.filter(g=>rank.get(g.id)<=100), rest=rows.filter(g=>rank.get(g.id)>100);
     const unscored=filtered(back.filter(g=>g.score==null));
@@ -899,7 +1000,7 @@ $('#newBtn').onclick=()=>openEdit(null,view==='switch'?'Switch':null);
 let qt; $('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(render,120)});
 
 $('#sort').addEventListener('change',e=>{sortState[view]=e.target.value;render()});
-function route(){const h=location.hash.slice(1); view=VIEWS.includes(h)?h:'unbeaten'; $('#view').innerHTML=''; $('#q').value=''; platF=''; stF=''; render(); window.scrollTo(0,0)}
+function route(){const h=location.hash.slice(1); view=VIEWS.includes(h)?h:'home'; $('#view').innerHTML=''; $('#q').value=''; platF=''; stF=''; render(); window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 
 load();
