@@ -40,7 +40,90 @@ def get_json(url, tries=3):
             time.sleep(3 * (i + 1))
 
 
+ROMAN = {"ii": "2", "iii": "3", "iv": "4", "v": "5", "vi": "6", "vii": "7", "viii": "8", "ix": "9", "x": "10"}
+FILLER = {"the", "a", "an", "edition", "goty", "game", "of", "year", "directors", "cut", "definitive", "deluxe", "complete",
+          "remaster", "enhanced", "hd", "standard", "ultimate", "retail", "single", "player", "special", "steam"}
+
+
+def mtoks(t):
+    t = (t or "").lower()
+    t = re.sub(r"[™®©]", "", t).replace("<3", " ").replace("&", " and ").replace("colour", "color")
+    w = [ROMAN.get(x, x) for x in re.sub(r"[^a-z0-9]+", " ", t).split()]
+    return [x for x in w if x not in FILLER]
+
+
+def lev(a, b):
+    if a == b:
+        return 0
+    p = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        c = [i]
+        for j, cb in enumerate(b, 1):
+            c.append(min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (ca != cb)))
+        p = c
+    return p[-1]
+
+
+def lr(a, b):
+    return 1 - lev(a, b) / max(len(a), len(b), 1)
+
+
+def tok_eq(x, y):
+    return x == y or (len(x) > 3 and len(y) > 3 and lr(x, y) >= 0.8)
+
+
+def match_score(a_title, b_title):
+    """How sure we are two titles are the same game, 0..1 (same rules as the site)."""
+    A, B = mtoks(a_title), mtoks(b_title)
+    if not A or not B:
+        return 0
+    ca, cb = "".join(A), "".join(B)
+    if ca == cb:
+        return 1
+    s = lr(ca, cb)
+    found = sum(1 for x in A if any(tok_eq(x, y) for y in B))
+    used = sum(1 for y in B if any(tok_eq(x, y) for x in A))
+    c, c2 = found / len(A), used / len(B)
+    tt = 0.6 * c + 0.4 * c2
+    if c == 1 and all(tok_eq(A[i], y) for i, y in enumerate(B[:len(A)])):
+        tt = max(tt, 0.9)
+    s = max(s, tt)
+    dg = lambda X: ",".join(x for x in X if x.isdigit() and x != "1")
+    if dg(A) != dg(B):
+        s -= 0.3
+    return max(0, min(1, s))
+
+
+def title_variants(title):
+    """The title as typed, then tidied: shop tags, edition names and the like taken off."""
+    t = title
+    out = [t]
+    t = re.sub(r"\((?:beta|post launch|prc-restricted|tier \d+|new \d{4}|\d{4})\)", " ", t, flags=re.I)
+    t = re.sub(r"\b(?:retail|single player)\b", " ", t, flags=re.I)
+    t = re.sub(r"\s+", " ", t).strip()
+    t = re.sub(r"\s?[-:–]\s(?:the\s)?[\w' ]*\b(?:edition|collection)$", "", t, flags=re.I)
+    t = re.sub(r"\b(?:goty|game of the year|standard|deluxe|definitive|difinitive|enhanced|special|ultimate)\b(?:\s+edition)?", " ", t, flags=re.I)
+    t = re.sub(r":\s*\d+\s*cp\b", "", t, flags=re.I)
+    t = re.sub(r"\s*/.*$", "", t)            # "OKAMI HD / 大神 絶景版"
+    t = t.replace("Starwars", "Star Wars").replace("Arkam", "Arkham").replace("Rougelike", "Roguelike")
+    t = re.sub(r"\s+", " ", t).strip(" -:")
+    if t and t != title:
+        out.append(t)
+    return out
+
+
 def steam_find(title):
+    best = None
+    for v in title_variants(title):
+        hit = _steam_find(v)
+        if hit and hit.get("_score", 0) >= 0.999:
+            return hit
+        if hit and (not best or hit["_score"] > best["_score"]):
+            best = hit
+    return best
+
+
+def _steam_find(title):
     q = urllib.parse.quote(title)
     data = get_json(f"https://store.steampowered.com/api/storesearch/?term={q}&cc=GB&l=english")
     items = [i for i in (data or {}).get("items", []) if i.get("type") == "app"]
@@ -49,11 +132,12 @@ def steam_find(title):
     want = norm(title)
     for i in items:
         if norm(i["name"]) == want:
-            return i
-    clean = [i for i in items if not JUNK.search(i["name"])]
-    if clean and (norm(clean[0]["name"]).startswith(want) or want.startswith(norm(clean[0]["name"]))):
-        return clean[0]
-    return clean[0] if clean and len(items) == 1 else None
+            return {**i, "_score": 1}
+    clean = [i for i in items if not JUNK.search(i["name"]) or JUNK.search(title)]
+    scored = sorted(((match_score(title, i["name"]), n, i) for n, i in enumerate(clean)), key=lambda x: (-x[0], x[1]))
+    if scored and scored[0][0] >= 0.8:
+        return {**scored[0][2], "_score": scored[0][0]}
+    return None
 
 
 def steam_type(appid):
@@ -113,6 +197,14 @@ def hltb_info(title):
 
 
 def _hltb_info(title):
+    for v in title_variants(title):
+        r = _hltb_one(v)
+        if r[0] or r[1]:
+            return r
+    return None, None
+
+
+def _hltb_one(title):
     global _hltb
     try:
         if _hltb is None:
@@ -308,6 +400,23 @@ def main():
         else:
             base_lookup = u.get("lookup") or next((g.get("lookup") for g in games if str(g["id"]) == gid), None) or {}
             u["lookup"] = {**base_lookup, "cover": TODAY}
+    # last resort for art: HowLongToBeat's box art for games Steam couldn't give a cover for
+    MAX_ART = 150
+    art = [g for g in games if not g.get("cover") and not (updates.get(str(g["id"])) or {}).get("cover")
+           and g.get("platform") in STEAMY and not recent((g.get("lookup") or {}).get("art"))][:MAX_ART]
+    print(f"{len(art)} games to find box art for on HowLongToBeat")
+    for g in art:
+        u = updates.setdefault(str(g["id"]), {})
+        if u.get("cover"):
+            continue
+        h, img = hltb_info(g["title"])
+        base_lookup = u.get("lookup") or g.get("lookup") or {}
+        u["lookup"] = {**base_lookup, "art": TODAY}
+        if img:
+            u["cover"] = img
+        if h and (not g.get("ttb") or g.get("ttb") == g.get("score")):
+            u["ttb"] = h
+        time.sleep(0.8)
     if not updates:
         return
     filled = sum(1 for u in updates.values() if "score" in u or "ttb" in u or "cover" in u or "appid" in u)
@@ -331,6 +440,10 @@ def main():
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "selftest":
+        for t in ["Batman: Arkham City GOTY", "Batman Arkam Knight", "Binding of Isaac: Rebirth", "LEGO Batman Retail", "Starwars Jedi: The Fallen Order",
+                  "Marvel's Avengers - The Difinitive Edition", "(NEW 2025) Shadow Gambit: The Cursed Crew", "OKAMI HD / 大神 絶景版", "Pacific Drive: 4 CP", "Hue"]:
+            hit = steam_find(t)
+            print("FIND", t, "->", hit and (hit["name"], hit["id"], round(hit["_score"], 2)), "| hltb:", hltb_info(t))
         for t in ["The Legend of Zelda: Tears of the Kingdom", "Super Mario Odyssey", "Metroid Dread", "Animal Crossing: New Horizons", "Pikmin 4"]:
             print("SWITCH", t, "-> metacritic:", metacritic(t), "hltb:", hltb_info(t))
         for t in ["Stardew Valley", "Trepang2", "Sea of Stars: Sunset Edition", "Dead Cells: The Bad Seed"]:
