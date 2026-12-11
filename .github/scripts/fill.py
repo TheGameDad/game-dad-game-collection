@@ -274,7 +274,9 @@ def mc_slug(t):
 def metacritic(title, platform_slug="nintendo-switch"):
     """Metascore (0-100) from the game's Metacritic page, or None."""
     slugs = [mc_slug(title)]
-    short = re.split(r"\s[:\-–]\s|:\s", title)[0]
+    # only drop an edition suffix like " - Nintendo Switch 2"; cutting at a colon
+    # can land on a different game ("The Legend of Zelda" is the NES original)
+    short = re.split(r"\s[\-–]\s", title)[0]
     if short != title:
         slugs.append(mc_slug(short))
     for slug in dict.fromkeys(slugs):
