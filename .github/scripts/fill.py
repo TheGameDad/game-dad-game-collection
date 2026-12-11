@@ -11,6 +11,7 @@ import json, math, re, subprocess, sys, time, datetime, urllib.parse, urllib.req
 
 GAMES = "games.json"
 MAX_PER_RUN = 80
+MAX_APPID_PER_RUN = 250   # cheap lookups: just the Steam store id, for cover art
 RETRY_DAYS = 30
 TODAY = datetime.date.today().isoformat()
 UA = {"User-Agent": "Mozilla/5.0 (game-collection-filler)"}
@@ -77,6 +78,23 @@ def steam_rating(appid):
     return round(score * 100, 2)
 
 
+def steam_covers(appids):
+    """Portrait library art (600x900) for up to 50 apps per call."""
+    out = {}
+    for i in range(0, len(appids), 50):
+        chunk = appids[i:i + 50]
+        q = json.dumps({"ids": [{"appid": a} for a in chunk], "context": {"language": "english", "country_code": "GB"},
+                        "data_request": {"include_assets": True}})
+        d = get_json("https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=" + urllib.parse.quote(q))
+        for it in ((d or {}).get("response") or {}).get("store_items", []):
+            a = it.get("assets") or {}
+            fmt, cap = a.get("asset_url_format"), a.get("library_capsule") or a.get("library_capsule_2x")
+            if fmt and cap:
+                out[it.get("appid") or it.get("id")] = "https://shared.akamai.steamstatic.com/store_item_assets/" + fmt.replace("${FILENAME}", cap)
+        time.sleep(1)
+    return out
+
+
 _hltb = None
 def hltb_hours(title):
     global _hltb
@@ -111,6 +129,10 @@ def needs(g):
     return True
 
 
+def recent(d):
+    return bool(d) and (datetime.date.today() - datetime.date.fromisoformat(d)).days < RETRY_DAYS
+
+
 def lookup(g):
     upd = {}
     appid = g.get("appid")
@@ -129,7 +151,7 @@ def lookup(g):
         h = hltb_hours(g["title"])
         if h:
             upd["ttb"] = h
-    upd["lookup"] = {"date": TODAY, "steam": bool(appid), "hltb": "ttb" in upd}
+    upd["lookup"] = {**(g.get("lookup") or {}), "date": TODAY, "steam": bool(appid), "hltb": "ttb" in upd}
     return upd
 
 
@@ -164,9 +186,37 @@ def main():
         print("-", g["title"])
         updates[str(g["id"])] = lookup(g)
         time.sleep(1.2)
+    # find Steam ids for everything else (needed for cover art)
+    ids_todo = [g for g in games if not g.get("appid") and str(g["id"]) not in updates and g.get("platform") != "Switch"
+                and not recent((g.get("lookup") or {}).get("app"))][:MAX_APPID_PER_RUN]
+    print(f"{len(ids_todo)} games to find on Steam")
+    for g in ids_todo:
+        hit = steam_find(g["title"])
+        u = {"lookup": {**(g.get("lookup") or {}), "app": TODAY}}
+        if hit:
+            u["appid"] = hit["id"]
+            if steam_type(hit["id"]) == "dlc":
+                u["dlc"] = True
+        updates[str(g["id"])] = u
+        time.sleep(0.6)
+    # cover art for every game with a Steam id and no cover yet
+    want = {}
+    for g in games:
+        aid = g.get("appid") or (updates.get(str(g["id"])) or {}).get("appid")
+        if aid and not g.get("cover") and not recent((g.get("lookup") or {}).get("cover")):
+            want[str(g["id"])] = aid
+    print(f"{len(want)} covers to fetch")
+    covers = steam_covers(sorted(set(want.values())))
+    for gid, aid in want.items():
+        u = updates.setdefault(gid, {})
+        if aid in covers:
+            u["cover"] = covers[aid]
+        else:
+            base_lookup = u.get("lookup") or next((g.get("lookup") for g in games if str(g["id"]) == gid), None) or {}
+            u["lookup"] = {**base_lookup, "cover": TODAY}
     if not updates:
         return
-    filled = sum(1 for u in updates.values() if "score" in u or "ttb" in u)
+    filled = sum(1 for u in updates.values() if "score" in u or "ttb" in u or "cover" in u or "appid" in u)
     for attempt in range(4):
         apply(updates)
         git("add", GAMES)
@@ -190,6 +240,6 @@ if __name__ == "__main__":
         for t in ["Stardew Valley", "Trepang2", "Sea of Stars: Sunset Edition", "Dead Cells: The Bad Seed"]:
             hit = steam_find(t)
             aid = hit and hit["id"]
-            print(t, "->", hit and hit["name"], aid, "type:", aid and steam_type(aid), "score:", aid and steam_rating(aid), "hltb:", hltb_hours(t))
+            print(t, "->", hit and hit["name"], aid, "type:", aid and steam_type(aid), "score:", aid and steam_rating(aid), "hltb:", hltb_hours(t), "cover:", aid and steam_covers([aid]))
     else:
         main()
