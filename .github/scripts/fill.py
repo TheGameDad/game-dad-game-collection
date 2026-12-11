@@ -15,7 +15,7 @@ MAX_APPID_PER_RUN = 250   # cheap lookups: just the Steam store id, for cover ar
 RETRY_DAYS = 30
 TODAY = datetime.date.today().isoformat()
 UA = {"User-Agent": "Mozilla/5.0 (game-collection-filler)"}
-STEAMY = (None, "", "PC", "Steam Deck", "Steam Frame", "Steam Machine")  # other platforms have no Steam page
+STEAMY = (None, "", "SteamOS", "Steam Frame", "PC", "Steam Deck", "Steam Machine")  # other platforms have no Steam page
 JUNK = re.compile(r"soundtrack|\bost\b|\bdemo\b|playtest|season pass|\bdlc\b|artbook|dedicated server|\bsdk\b|wallpaper", re.I)
 
 

@@ -342,7 +342,7 @@ function gapsOf(g){
 function rebuild(){
   const map=new Map(base.map(g=>[String(g.id),{...g,id:String(g.id)}]));
   for(const [id,o] of Object.entries(over)){ if(o.deleted) map.delete(id); else map.set(id,{...(map.get(id)||{}),...o,id}); }
-  games=[...map.values()].map(g=>({...g,gaps:gapsOf(g)}));
+  games=[...map.values()].map(g=>{g=OLD_PLAT[g.platform]?{...g,platform:OLD_PLAT[g.platform]}:g;return {...g,gaps:gapsOf(g)}});
   render();
   checkTop();
 }
@@ -467,9 +467,10 @@ function syncPills(){
   for(const b of document.querySelectorAll('#pills .st')) b.hidden=view!=='all';
   $('#pills').hidden=view==='add'||view==='queue';
 }
-const BASE_PLATS=['PC','Steam Deck','Steam Frame','Steam Machine','Switch','PS5','Xbox'];
-const STEAMY=new Set(['PC','Steam Deck','Steam Frame','Steam Machine']);
-const BAND={'PC':'#1b2838','Steam Deck':'#1a6fb5','Steam Frame':'#5b4fc4','Steam Machine':'#2a475e','Switch':'#e60012','PS5':'#0070d1','Xbox':'#107c10'};
+const BASE_PLATS=['SteamOS','Steam Frame','Switch','PS5','Xbox'];
+const OLD_PLAT={'PC':'SteamOS','Steam Deck':'SteamOS','Steam Machine':'SteamOS'};
+const STEAMY=new Set(['SteamOS','Steam Frame']);
+const BAND={'SteamOS':'#1b2838','Steam Frame':'#5b4fc4','Switch':'#e60012','PS5':'#0070d1','Xbox':'#107c10'};
 const platforms=()=>{const set=new Set([...BASE_PLATS,...((window.GP_CONFIG&&GP_CONFIG.platforms)||[])]);for(const g of games) if(g.platform) set.add(g.platform);return [...set]};
 const platOptions=cur=>`<option value="">(not set)</option>${platforms().map(p=>`<option${cur===p?' selected':''}>${esc(p)}</option>`).join('')}<option value="__new">+ Add a platform…</option>`;
 const platVal=sel=>{if(!sel)return null;if(sel.value!=='__new')return sel.value||null;const i=sel.parentElement.querySelector('.newplat');return (i&&i.value.trim())||null};
@@ -564,7 +565,7 @@ function render(){
     <div class="panel"><p class="intro">Select all on Steam&#39;s <a href="https://store.steampowered.com/account/licenses/">Licenses and product keys</a> page, copy, and paste it here. The purchase date and title are picked up; shop tags like "Retail (ROW)" are tidied away; soundtracks, packs, demos, ads, drivers, free licences and games you already have are left out. Plain titles (one per line) or rows from your spreadsheet work too. You can paste the whole page, headers and all, one page at a time. A few minutes after you add games, the Steam score and time to beat fill in by themselves (from Steam reviews and HowLongToBeat). Anything it can't find stays in Needs attention.</p>
       <textarea id="paste" aria-label="Games to add" placeholder="11 Dec, 2026&#9;Hades&#9;Steam Store&#10;Celeste&#10;Balatro"></textarea>
       <div class="grid" style="margin-top:12px">
-        <label>Platform for these games<select id="pastePlat">${platOptions(null)}</select></label>
+        <label>Platform for these games<select id="pastePlat">${platOptions('SteamOS')}</select></label>
         <label>Purchase date for titles without one<input type="date" id="pasteDate"></label>
       </div>
       <div class="row"><button class="btn" type="button" id="preview">Preview</button><button class="btn primary" type="button" id="doAdd" disabled>Add games</button><span class="note" id="pasteNote"></span></div>
