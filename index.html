@@ -320,6 +320,36 @@ a.tile:hover{background:var(--glass)}
 .nbt b{color:var(--ink);font-weight:600}
 @media(prefers-reduced-motion:reduce){.nbknob{transition:none}}
 #hrsDlg form{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+/* needs attention */
+.gapchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.gchip{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:18px;background:var(--glass);font-size:14px;font-weight:600}
+.gchip small{font-weight:500;color:var(--muted);font-size:12px}
+.gchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.gchip.on small{color:inherit;opacity:.7}
+.gchip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.attn2{display:grid;grid-template-columns:minmax(0,calc(240px*var(--cardk,1))) minmax(0,1fr);gap:28px;align-items:start}
+.attn2 .attn-form{padding:26px 28px;border-radius:20px;margin:0}
+.kick2{margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.atitle{margin:6px 0 10px;font-size:clamp(24px,2.6vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.mpills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.mpill{padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700;background:light-dark(rgb(180 83 9/.12),rgb(240 165 74/.14));color:var(--warn)}
+.mtag{margin-left:6px;font-size:11px;font-weight:700;color:var(--warn);text-transform:uppercase;letter-spacing:.05em}
+.fetchrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px;margin-bottom:18px;border-radius:14px;border:1px dashed var(--line);background:light-dark(rgb(0 0 0/.02),rgb(255 255 255/.03))}
+.fetchrow .btn{display:inline-flex;align-items:center;gap:8px}
+.fetchrow svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.fetchrow.busy svg{animation:spin 1.2s linear infinite}
+.fetchrow .note{flex:1 1 240px;margin:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.linkbtn{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:2px;color:inherit;text-transform:none;letter-spacing:0}
+.linkbtn:focus-visible{outline:2px solid var(--ink)}
+.duppanel{padding:20px 22px;border-radius:18px;margin:0 0 26px}
+.dupgrp{border-top:1px solid var(--line);padding:12px 0}
+.duprow{display:flex;align-items:center;gap:12px;padding:6px 0}
+.duprow .thumb{width:38px;height:54px;border-radius:6px;object-fit:cover;background:var(--line);flex:none}
+.dupinfo{display:grid;flex:1;min-width:0}
+.dupt{all:unset;cursor:pointer;font-weight:700}.dupt:hover{text-decoration:underline}
+.dupact{padding-left:50px;font-size:13px;color:var(--muted)}
+@media(max-width:700px){.attn2{grid-template-columns:minmax(0,1fr)}.attn2 .attn-card{max-width:220px}}
+@media(prefers-reduced-motion:reduce){.fetchrow.busy svg{animation:none}}
 /* finished page */
 .yjump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
 .yjump button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:18px;background:var(--glass);font-weight:700;font-size:15px}
@@ -458,7 +488,7 @@ body.ro .beatmini{display:none}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 01:00</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 10:20</span></p>
   </div>
 </aside>
 <div class="content">
@@ -622,6 +652,7 @@ function gapsOf(g){
   else if(g.score!=null&&g.ttb===g.score) out.push('time to beat looks wrong');
   if(g.score==null) out.push(!g.platform||STEAMY.has(g.platform)||g.platform==='Epic Games'?'Steam score':'Metacritic score');
   if(!g.purchased) out.push('purchase date');
+  if(!/^https:\/\//.test(g.cover||'')) out.push('cover art');
   if(g.dlc) out.push('looks like DLC, not a game');
   return out;
 }
@@ -726,7 +757,7 @@ function cell(g,c,i){
     case 'completed': return `<td class="d">${esc(fmtDate(g.completed))}</td>`;
     case 'passed': return `<td class="d">${esc(timePassed(g.purchased,g.completed))}</td>`;
     case 'gaps': return `<td class="gap">${esc(g.gaps.join(', '))}</td>`;
-    case 'fix': return `<td><div class="fixes"><button class="btn small" type="button" data-edit="${esc(g.id)}">Fill in</button><button class="btn small" type="button" disabled title="Coming later">Fetch</button></div></td>`;
+    case 'fix': return `<td><div class="fixes"><button class="btn small" type="button" data-edit="${esc(g.id)}">Fill in</button><button class="btn small" type="button" data-fetch="${esc(g.id)}">Fetch</button></div></td>`;
   }
 }
 function table(rows,cols,defKey,defDir,sortable=true){
@@ -737,7 +768,7 @@ function table(rows,cols,defKey,defDir,sortable=true){
     return `<th class="${C.n?'n':''}"${aria}>${so?`<button type="button" data-sort="${c}">${C.h}</button>`:C.h}</th>`}).join('');
   return `<div class="scroll"><table class="stack"><thead><tr>${head}</tr></thead><tbody>${data.map((g,i)=>`<tr>${cols.map(c=>cell(g,c,i)).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
-let platF='', stF='', attnSkip=new Set();
+let platF='', stF='', attnSkip=new Set(), attnGap='', attnFocus=null, showDups=false;
 function filtered(list){
   const q=$('#q').value.trim().toLowerCase(), p=platF, st=view==='all'?stF:'';
   return list.filter(g=>(!q||g.title.toLowerCase().includes(q))&&(!p||(p==='-'?!g.platform:g.platform===p))&&(!st||(st==='beaten')===!!g.completed));
@@ -779,7 +810,7 @@ function card(g,o){
   const meta=[g.score!=null?`<span title="Steam score">★ ${g.score.toFixed(1)}</span>`:'',g.ttb?`<span title="Time to beat">${esc(fmtN(g.ttb))} h</span>`:''].join('');
   const qn=showQ&&view==='unbeaten'&&!done?queue.indexOf(g.id)+1:0, bn=showQ&&view==='unbeaten'&&!done&&!qn&&backlogL.includes(g.id);
   return `<article class="card${done?' done':''}${qn?' inq':''}${bn?' inb':''}${g.id===justDone?' cheer':''}">
-<button class="cover" type="button" data-edit="${esc(g.id)}" title="${esc(g.title)}" style="--h:${hue(g.title)}" aria-label="Edit ${esc(g.title)}${done?', beaten':''}"><span class="art">${/^https:\/\//.test(g.cover||'')?`<span class="ttl" aria-hidden="true">${esc(g.title)}</span><img src="${esc(g.cover)}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="ttl" aria-hidden="true">${esc(g.title)}</span>`}</span><span class="fade" aria-hidden="true"></span><span class="ov" aria-hidden="true"><span class="plat">${esc(g.platform||'No platform')}</span><b class="t">${esc(g.title)}</b><span class="stats2">${g.score!=null?`<span class="sc" title="${g.scoreSrc==='metacritic'?'Metacritic score':'Steam score'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>${g.scoreSrc==='metacritic'?`${g.score.toFixed(0)}<small class="src">MC</small>`:g.score.toFixed(1)}</span>`:''}${g.ttb?`<span title="Time to beat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6zM11 6.5v6.1l4.6 2.8 1-1.7-3.6-2.2V6.5z"/></svg>${esc(fmtN(g.ttb))}H</span>`:''}</span></span><span class="gloss" aria-hidden="true"></span>${qn?`<span class="qtag">Play next #${qn}</span>`:bn?'<span class="qtag b">Backlog</span>':''}${done?`<span class="crown${took?' cyc':''}" title="Beaten ${when}${took?` · ${took} from purchase to beating`:''}">${took?`<span class="cw"><span class="cw1">${when}</span><span class="cw2">${took}</span></span>`:when}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5l4.6 4 4.4-6.5 4.4 6.5 4.6-4-1.8 10.5H4.8zM4.8 19.5h14.4V21H4.8z"/></svg></span>`:''}${r?`<span class="rank">${r}</span>`:''}</button>
+<button class="cover" type="button" ${o.jump?'data-attnjump':'data-edit'}="${esc(g.id)}" title="${esc(g.title)}" style="--h:${hue(g.title)}" aria-label="Edit ${esc(g.title)}${done?', beaten':''}"><span class="art">${/^https:\/\//.test(g.cover||'')?`<span class="ttl" aria-hidden="true">${esc(g.title)}</span><img src="${esc(g.cover)}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="ttl" aria-hidden="true">${esc(g.title)}</span>`}</span><span class="fade" aria-hidden="true"></span><span class="ov" aria-hidden="true"><span class="plat">${esc(g.platform||'No platform')}</span><b class="t">${esc(g.title)}</b><span class="stats2">${g.score!=null?`<span class="sc" title="${g.scoreSrc==='metacritic'?'Metacritic score':'Steam score'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>${g.scoreSrc==='metacritic'?`${g.score.toFixed(0)}<small class="src">MC</small>`:g.score.toFixed(1)}</span>`:''}${g.ttb?`<span title="Time to beat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6zM11 6.5v6.1l4.6 2.8 1-1.7-3.6-2.2V6.5z"/></svg>${esc(fmtN(g.ttb))}H</span>`:''}</span></span><span class="gloss" aria-hidden="true"></span>${qn?`<span class="qtag">Play next #${qn}</span>`:bn?'<span class="qtag b">Backlog</span>':''}${done?`<span class="crown${took?' cyc':''}" title="Beaten ${when}${took?` · ${took} from purchase to beating`:''}">${took?`<span class="cw"><span class="cw1">${when}</span><span class="cw2">${took}</span></span>`:when}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5l4.6 4 4.4-6.5 4.4 6.5 4.6-4-1.8 10.5H4.8zM4.8 19.5h14.4V21H4.8z"/></svg></span>`:''}${r?`<span class="rank">${r}</span>`:''}</button>
 <div class="info"><h3 class="sr">${esc(g.title)}</h3>${o.gaps?`<p class="gap">Missing ${esc(g.gaps.join(', '))}</p><div class="fixes"><button class="btn small" type="button" data-edit="${esc(g.id)}">Fill in</button><button class="btn small" type="button" disabled title="Coming later">Fetch</button></div>`:''}${o.beatBtn&&!g.completed?`<button class="beatbtn" type="button" data-beat="${esc(g.id)}" data-from="${esc(o.beatBtn)}">👑 I've beaten this</button>`:''}</div></article>`;
 }
 const grid=(rows,o={})=>`<div class="cards">${rows.map(g=>card(g,o)).join('')}</div>`;
@@ -987,22 +1018,39 @@ function render(){
         (done.length?rowh('Beaten','#finished',`${done.length} game${done.length===1?'':'s'}`)+grid(done):'')
       :empty(sw.length?'No Switch games match.':'No Switch games yet. Use "+ Add Switch games" to type a list.'));
   }else if(view==='attention'){
-    const rows=S(filtered(all.filter(g=>g.gaps.length))), todo=rows.filter(g=>!attnSkip.has(g.id)), g=todo[0];
-    h=`<h2 class="view">Needs attention</h2><p class="intro">${rows.length} games are missing details. Work through them one at a time: fill in what you know, then save or skip.${attnSkip.size?` ${attnSkip.size} skipped. <button class="btn small" type="button" id="attnReset">Bring skipped back</button>`:''}</p>`;
-    if(!g) h+=empty(isFiltered()?'No games match your search.':rows.length?'You have skipped the rest. Bring them back to carry on.':'Every game is complete.');
+    const all_=all.filter(g=>g.gaps.length), counts={};
+    for(const g of all_) for(const x of g.gaps) counts[x]=(counts[x]||0)+1;
+    if(attnGap&&!counts[attnGap]) attnGap='';
+    const rows=S(filtered(all_.filter(g=>!attnGap||g.gaps.includes(attnGap))));
+    let todo=rows.filter(g=>!attnSkip.has(g.id)); if(attnFocus){const f=todo.find(x=>x.id===attnFocus); if(f) todo=[f,...todo.filter(x=>x!==f)]; else attnFocus=null;}
+    const g=todo[0], dups=showDups?dupGroups():null;
+    const GAP_ORDER=['platform','purchase date','time to beat','time to beat looks wrong','Steam score','Metacritic score','cover art','looks like DLC, not a game'];
+    h=`<header class="phead"><div><h2 class="view">Needs attention</h2><p class="intro">${all_.length} game${all_.length===1?'':'s'} missing details. Work through them one at a time, or press Fetch and the robot looks them up.</p></div>
+      <div class="pactions"><button class="btn${showDups?' primary':''}" type="button" id="dupBtn" aria-pressed="${showDups}">${showDups?'Hide duplicates':'Check for duplicates'}</button></div></header>
+      <div class="gapchips" role="group" aria-label="Show games missing">${[['','All',all_.length],...GAP_ORDER.filter(k=>counts[k]).map(k=>[k,k[0].toUpperCase()+k.slice(1),counts[k]])].map(([k,l,n])=>`<button type="button" class="gchip${attnGap===k?' on':''}" data-gap="${esc(k)}" aria-pressed="${attnGap===k}">${esc(l)}<small>${n}</small></button>`).join('')}</div>`+
+      (dups?dupPanel(dups):'');
+    if(!g) h+=empty(isFiltered()||attnGap?'No games match.':rows.length?`You have skipped the rest. <button class="btn small" type="button" id="attnReset">Bring skipped back</button>`:'Every game is complete.');
     else{
-      const miss=new Set(g.gaps), hint=x=>miss.has(x)?' <span class="gap">missing</span>':'';
-      h+=`<div class="attn"><div class="attn-card">${card(g,{})}</div>
+      const miss=new Set(g.gaps), hint=x=>miss.has(x)?' <span class="mtag">missing</span>':'';
+      const fetching=!!g.fetch, mc=g.platform&&!STEAMY.has(g.platform)&&g.platform!=='Epic Games';
+      h+=`<div class="attn2"><div class="attn-card">${card(g,{})}</div>
       <form class="panel attn-form" id="attnForm" data-id="${esc(g.id)}">
-        <p class="note" style="margin:0 0 10px">Game ${rows.length-todo.length+1} of ${rows.length} · missing ${esc(g.gaps.join(', '))}${!g.lookup&&(g.score==null||!g.ttb)&&g.platform!=='Switch'?' · auto-fill hasn\'t looked this one up yet':g.lookup?` · auto-fill checked ${esc(fmtDate(g.lookup.date))}`:''}</p>
+        <p class="kick2">Game ${rows.length-todo.length+1} of ${rows.length}${attnSkip.size?` · ${attnSkip.size} skipped <button class="linkbtn" type="button" id="attnReset">bring back</button>`:''}</p>
+        <h3 class="atitle">${esc(g.title)}</h3>
+        <div class="mpills">${g.gaps.map(x=>`<span class="mpill">${esc(x)}</span>`).join('')}</div>
+        <div class="fetchrow${fetching?' busy':''}"><button class="btn" type="button" data-fetch="${esc(g.id)}" ${fetching?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg>${fetching?'Looking it up…':'Fetch from the internet'}</button>
+          <span class="note">${fetching?'The robot is searching now. Results usually appear in 2 to 3 minutes; this page updates by itself.':`Looks up ${mc?'the Metacritic score':'the Steam score'}, time to beat on HowLongToBeat and cover art.${g.lookup&&g.lookup.date?` Last checked ${esc(fmtDate(g.lookup.date))}.`:''}`}</span></div>
         <div class="grid">
           <label><span>Platform${hint('platform')}</span><select name="platform">${platOptions(g.platform)}</select></label>
-          <label><span>Steam score${hint('Steam score')}</span><input name="score" inputmode="decimal" value="${esc(g.score??'')}"></label>
+          <label><span>${mc?'Metacritic':'Steam'} score${hint('Steam score')||hint('Metacritic score')}</span><input name="score" inputmode="decimal" value="${esc(g.score??'')}"></label>
           <label><span>Time to beat (hours)${hint('time to beat')||hint('time to beat looks wrong')}</span><input name="ttb" inputmode="decimal" value="${esc(g.ttb??'')}"></label>
           <label><span>Date purchased${hint('purchase date')}</span><input name="purchased" type="date" value="${esc(g.purchased||'')}"></label>
+          <label style="grid-column:1/-1"><span>Cover art link${hint('cover art')}</span><input name="cover" type="url" placeholder="https://…" value="${esc(g.cover||'')}"></label>
         </div>
-        <div class="row"><button class="btn primary" type="submit">Save and next</button><button class="btn" type="button" id="attnSkip">Skip</button><button class="btn small" type="button" disabled title="Coming later">Fetch from Steam</button></div>
+        <div class="row"><button class="btn primary" type="submit">Save and next</button><button class="btn" type="button" id="attnSkip">Skip</button>${g.dlc?`<button class="btn" type="button" data-edit="${esc(g.id)}">Remove or edit…</button>`:''}</div>
       </form></div>`;
+      const nx=todo.slice(1,25);
+      if(nx.length) h+=rowh('Next up',null,`${todo.length-1} more · select one to jump to it`)+rowscroll(nx,{jump:true});
     }
   }else if(view==='add'){
     if(v.querySelector('#paste')) return; // keep the add form intact while data refreshes
@@ -1139,6 +1187,45 @@ const BEAT_HTML=`<div class="panel"><p class="intro">Paste the list from your no
       <div id="beatPrev"></div>
     </div>`;
 let beatRows=[], openBeat=false;
+// ---------- needs attention: gap filters, jump, fetch, duplicates ----------
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-gap]'); if(c){attnGap=c.dataset.gap;attnFocus=null;render();return}
+  const j=e.target.closest('[data-attnjump]'); if(j){attnFocus=j.dataset.attnjump;render();window.scrollTo({top:0,behavior:'smooth'});return}
+  const f=e.target.closest('[data-fetch]'); if(f){e.preventDefault();fetchGame(f.dataset.fetch);return}
+  if(e.target.closest('#dupBtn')){showDups=!showDups;render();return}
+  const nd=e.target.closest('[data-notdup]'); if(nd){const ids=nd.dataset.notdup.split(','); dupOk.add(ids.sort().join('|')); try{localStorage.setItem('gp.notdup',JSON.stringify([...dupOk]))}catch(x){} render(); toast('Marked as not duplicates'); return}
+  const rm=e.target.closest('[data-duprm]'); if(rm){ if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
+    if(rm.dataset.arm!=='1'){rm.dataset.arm='1';rm.textContent='Select again to remove';return}
+    const id=rm.dataset.duprm, g=games.find(x=>x.id===id); save(id,{...(over[id]||{}),deleted:true}); queue=queue.filter(x=>x!==id); backlogL=backlogL.filter(x=>x!==id); if(nowId===id) nowId=null; saveQueue(); toast('Removed '+(g?g.title:'')); return}
+});
+function fetchGame(id){
+  if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
+  const g=games.find(x=>x.id===id); if(!g) return;
+  const {date,cover,art,app,...lk}=g.lookup||{};
+  save(id,{...(over[id]||{}),fetch:true,lookup:lk});
+  toast('Looking up '+g.title+'. Results usually take 2 to 3 minutes.');
+}
+setInterval(()=>{if(games.some(g=>g.fetch)) refreshRemote()},20000);
+let dupOk=new Set(); try{dupOk=new Set(JSON.parse(localStorage.getItem('gp.notdup')||'[]'))}catch(e){}
+const EDITION=/\b(goty|game of the year|definitive|remastered|remaster|enhanced|complete|deluxe|ultimate|gold|special|anniversary|directors cut|director s cut|hd|edition|collection|the|a|an|and|of)\b/g;
+const dupKey=t=>norm(t).replace(EDITION,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function dupGroups(){
+  const list=games.filter(g=>!g.dlc), keyed=list.map(g=>({g,k:dupKey(g.title)})).filter(x=>x.k.length>=3);
+  const parent=new Map(keyed.map(x=>[x.g.id,x.g.id])), find=a=>{while(parent.get(a)!==a)a=parent.get(a);return a}, join=(a,b)=>parent.set(find(a),find(b));
+  const ok=(a,b)=>!dupOk.has([a,b].sort().join('|'));
+  const byK=new Map(); for(const x of keyed){const o=byK.get(x.k); if(o&&ok(o.g.id,x.g.id)) join(x.g.id,o.g.id); else if(!o) byK.set(x.k,x)}
+  const ks=[...byK.values()].sort((a,b)=>a.k.localeCompare(b.k));
+  for(let i=0;i<ks.length;i++) for(let j=i+1;j<ks.length;j++){const a=ks[i].k,b=ks[j].k; if(b[0]!==a[0]) break; if(Math.abs(a.length-b.length)>2||a.length<8) continue;
+    const nums=t=>(t.match(/\b(\d+|[ivx]+)\b/g)||[]).join(' '); if(nums(a)!==nums(b)) continue;
+    if(lev(a,b)<=Math.max(1,Math.floor(Math.min(a.length,b.length)/10))&&ok(ks[i].g.id,ks[j].g.id)) join(ks[i].g.id,ks[j].g.id);}
+  const groups=new Map(); for(const x of keyed){const r=find(x.g.id); if(!groups.has(r)) groups.set(r,[]); groups.get(r).push(x.g)}
+  return [...groups.values()].filter(a=>a.length>1).sort((a,b)=>a[0].title.localeCompare(b[0].title));
+}
+function dupPanel(gs){
+  if(!gs.length) return `<div class="panel duppanel"><p class="intro" style="margin:0">No duplicates found. Titles are compared without edition words like "Definitive" or "GOTY", and close spellings are caught too.</p></div>`;
+  return `<div class="panel duppanel"><p class="intro" style="margin:0 0 14px">${gs.length} possible duplicate${gs.length===1?'':'s'}. Remove the copy you don't want, or mark them as different games.</p>${gs.map(grp=>`<div class="dupgrp">${grp.map(g=>`<div class="duprow">${/^https:\/\//.test(g.cover||'')?`<img class="thumb" src="${esc(g.cover)}" alt="" loading="lazy" onerror="this.remove()">`:'<span class="thumb"></span>'}<div class="dupinfo"><button type="button" class="dupt" data-edit="${esc(g.id)}">${esc(g.title)}</button><span class="note">${esc(g.platform||'No platform')}${g.purchased?` · bought ${esc(fmtDate(g.purchased))}`:''}${g.completed?' · beaten':''}${g.score!=null?` · ★ ${esc(fmtN(g.score))}`:''}</span></div><button class="btn small" type="button" data-duprm="${esc(g.id)}">Remove</button></div>`).join('')}<div class="dupact"><button class="linkbtn" type="button" data-notdup="${esc(grp.map(g=>g.id).join(','))}">Not duplicates</button></div></div>`).join('')}</div>`;
+}
 (function(){const k=+(localStorage.getItem('gp.cardk')||100); const r=$('#cardSize'); r.value=k; document.documentElement.style.setProperty('--cardk',k/100);
   r.addEventListener('input',()=>{document.documentElement.style.setProperty('--cardk',r.value/100); try{localStorage.setItem('gp.cardk',r.value)}catch(e){}});})();
 document.addEventListener('click',e=>{
@@ -1392,13 +1479,13 @@ document.addEventListener('submit',e=>{
   if(e.target.id!=='attnForm') return; e.preventDefault();
   if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
   const f=e.target, id=f.dataset.id;
-  save(id,{...(over[id]||{}),platform:platVal(f.platform),score:num(f.score.value),ttb:num(f.ttb.value),purchased:f.purchased.value||null});
+  const cv=f.cover.value.trim(); save(id,{...(over[id]||{}),platform:platVal(f.platform),score:num(f.score.value),ttb:num(f.ttb.value),purchased:f.purchased.value||null,cover:/^https:\/\//.test(cv)?cv:null}); attnFocus=null;
   const g=games.find(x=>x.id===id); if(g&&g.gaps.length) attnSkip.add(id); // still incomplete: move on
   render(); toast(g&&g.gaps.length?'Saved, still missing '+g.gaps.join(', '):'Saved'); window.scrollTo(0,0);
 });
 document.addEventListener('click',e=>{
   const t=e.target.closest('#attnSkip,#attnReset'); if(!t) return;
-  if(t.id==='attnSkip'){attnSkip.add($('#attnForm').dataset.id);render()}
+  if(t.id==='attnSkip'){attnSkip.add($('#attnForm').dataset.id);attnFocus=null;render();window.scrollTo(0,0)}
   else{attnSkip.clear();render()}
 });
 

@@ -305,6 +305,8 @@ def metacritic(title, platform_slug="nintendo-switch"):
 
 
 def needs(g):
+    if g.get("fetch"):   # someone pressed Fetch on the site: look it up now
+        return True
     missing = g.get("score") is None or not g.get("ttb") or g.get("ttb") == g.get("score")
     if g.get("platform") not in STEAMY:
         missing = missing or not g.get("cover")
@@ -377,7 +379,7 @@ def apply(updates):
             for k, v in u.items():
                 if k == "scoreSrc" and "score" in u and g.get("score") != u["score"]:
                     continue
-                if v is None and k in ("appid", "cover", "dlc"):
+                if v is None and k in ("appid", "cover", "dlc", "fetch"):
                     g.pop(k, None)   # audit found a wrong Steam match
                     continue
                 if k in ("score", "ttb", "cover") and g.get(k) not in (None, 0, "") and not (k == "ttb" and g.get("ttb") == g.get("score")):
@@ -442,7 +444,7 @@ def main():
     updates = {}
     audit(games, updates)
     games = [{**g, **{k: v for k, v in (updates.get(str(g["id"])) or {}).items() if k in ("appid", "cover", "dlc", "lookup")}} for g in games]
-    todo = [g for g in games if needs(g)][:MAX_PER_RUN]
+    todo = sorted((g for g in games if needs(g)), key=lambda g: not g.get("fetch"))[:MAX_PER_RUN]
     print(f"{len(todo)} games to look up")
     for g in todo:
         print("-", g["title"])
@@ -493,6 +495,9 @@ def main():
         if h and (not g.get("ttb") or g.get("ttb") == g.get("score")):
             u["ttb"] = h
         time.sleep(0.8)
+    for g in games:   # Fetch requests are done once this run has tried everything
+        if g.get("fetch"):
+            updates.setdefault(str(g["id"]), {})["fetch"] = None
     if not updates:
         return
     filled = sum(1 for u in updates.values() if "score" in u or "ttb" in u or "cover" in u or "appid" in u)
