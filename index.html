@@ -513,7 +513,7 @@ body.ro .beatmini{display:none}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 12:10</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 12:20</span></p>
   </div>
 </aside>
 <div class="content">
@@ -1134,7 +1134,7 @@ let pending=[];
 const LIC_ROW=/^\d{1,2}\s*[A-Za-z]{3,9},?\s*\d{4}\t/;
 const JUNK=/advertising|driver|promotional package|soundtrack|\bost\b|\bdemo\b|playtest|free weekend|dedicated server|\bsdk\b|artbook|art book|season pass|\bdlc\b|\bpack$|bonus content|wallpaper|\bbeta$|\btest server\b|benchmark/i;
 const money=v=>{const n=num(String(v??'').replace(/[£\s]/g,''));return n==null||n<0?null:Math.round(n*100)/100};
-const fmtGBP=(v,dp)=>v==null?'–':'£'+Number(v).toLocaleString('en-GB',{minimumFractionDigits:dp??(v%1?2:0),maximumFractionDigits:2});
+const fmtGBP=(v,dp)=>v==null?'–':'£'+Number(v).toLocaleString('en-GB',{minimumFractionDigits:dp??(v%1?2:0),maximumFractionDigits:dp??2});
 const PRICE_RE=/\s*[-–,]?\s*£\s*(\d+(?:[.,]\d{1,2})?)\s*/;
 function splitPrice(t){const m=String(t).match(PRICE_RE); return m?{t:String(t).replace(PRICE_RE,' ').replace(/\s+/g,' ').trim(),p:money(m[1])}:{t,p:null}}
 function cleanTitle(t){
