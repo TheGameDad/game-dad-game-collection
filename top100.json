@@ -93,14 +93,14 @@
   "umxj4b36r82tw",
   "umxj4b36rnhr9",
   "u269fc4aacivtp",
+  "umxkab2ab705p",
   "103",
   "104",
   "108",
   "109",
   "umxj4b36rjpvg",
   "umxj4b36r5fo1",
-  "111",
-  "umxj7q3bxafg7"
+  "111"
  ],
  "titles": {
   "1": "Stardew Valley",
@@ -200,12 +200,33 @@
   "umxj4b36r82tw": "Like a Dragon Gaiden: The Man Who Erased His Name",
   "umxj4b36rnhr9": "Against the Storm",
   "u269fc4aacivtp": "Celeste",
+  "umxkab2ab705p": "Super Mario Bros. Wonder",
   "umxj4b36rjpvg": "Shogun Showdown",
-  "umxj4b36r5fo1": "1000xRESIST",
-  "umxj7q3bxafg7": "Mass Effect 2"
+  "umxj4b36r5fo1": "1000xRESIST"
  },
- "updated": "2026-12-12T11:22:16.195Z",
+ "updated": "2026-12-12T11:24:40.242Z",
  "log": [
+  {
+   "kind": "in",
+   "id": "umxkab2ab705p",
+   "title": "Super Mario Bros. Wonder",
+   "date": "2026-12-12",
+   "at": "2026-12-12T11:24:40.242Z",
+   "nowRank": 93,
+   "wasRank": null
+  },
+  {
+   "kind": "out",
+   "id": "umxj7q3bxafg7",
+   "title": "Mass Effect 2",
+   "date": "2026-12-12",
+   "at": "2026-12-12T11:24:40.242Z",
+   "wasRank": 100,
+   "nowRank": 101,
+   "by": [
+    "Super Mario Bros. Wonder"
+   ]
+  },
   {
    "kind": "in",
    "id": "u269fc4aacivtp",
