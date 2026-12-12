@@ -417,6 +417,7 @@ a.tile:hover{background:var(--glass)}
 @keyframes tick{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.ttrack{animation:none}.tview{overflow-x:auto}.tcopy{display:none}}
 .tdot{color:var(--muted);opacity:.6}
+.hometick{margin:14px 0 4px}.hometick:empty{display:none}
 .news{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:14px}
 .news svg{width:16px;height:16px;flex:none;fill:currentColor}
 .news time{font-size:12px;font-weight:600;opacity:.7;padding:1px 7px;border-radius:8px;background:var(--glass-hi);color:var(--ink)}
@@ -523,7 +524,7 @@ body.ro .beatmini{display:none}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 18:00</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 18:20</span></p>
   </div>
 </aside>
 <div class="content">
@@ -756,6 +757,8 @@ async function checkTop(){
         log.unshift({kind:!g?'removed':g.completed?'beaten':'out',id,title:(prev.titles&&prev.titles[id])||(g&&g.title)||'A game',date:today,at:now,wasRank:prev.ids.indexOf(id)+1,nowRank:pos.get(id)||null,by:ins.map(x=>x.title).slice(0,3)});
       }
       for(const g of ins) log.unshift({kind:'in',id:g.id,title:g.title,date:today,at:now,nowRank:pos.get(g.id),wasRank:null});
+      const mv=top.filter(g=>was.has(g.id)).map(g=>({g,from:prev.ids.indexOf(g.id)+1,to:pos.get(g.id)})).filter(m=>Math.abs(m.from-m.to)>=5).sort((x,y)=>Math.abs(y.from-y.to)-Math.abs(x.from-x.to)).slice(0,8);
+      for(const m of mv) log.unshift({kind:'moved',id:m.g.id,title:m.g.title,date:today,at:now,wasRank:m.from,nowRank:m.to});
     }
     const next={scope:'unbeaten',ids,titles:Object.fromEntries(top.map(g=>[g.id,g.title])),updated:now,log:log.slice(0,500)};
     topSha=await ghPut('top100.json',JSON.stringify(next,null,1)+'\n',topSha,'Update top 100 ('+today+')');
@@ -903,12 +906,13 @@ const shortDate=iso=>{if(!iso)return '';const[,m,d]=iso.split('-');return (+d)+'
 function newsItem(e,long){
   const when=`<time datetime="${esc(e.date||'')}">${esc(shortDate(e.date))}</time>`;
   if(e.kind==='in') return `<span class="news up">${UP}<span><b>${esc(e.title)}</b> entered at #${esc(e.nowRank)}</span>${when}</span>`;
+  if(e.kind==='moved'){const up=e.nowRank<e.wasRank;return `<span class="news ${up?'up':'down'}">${up?UP:DOWN}<span><b>${esc(e.title)}</b> ${up?'up':'down'} ${Math.abs(e.wasRank-e.nowRank)} to #${esc(e.nowRank)}</span>${when}</span>`}
   if(e.kind==='beaten') return `<span class="news won">${CROWN_I}<span><b>${esc(e.title)}</b> left: you beat it${long?` (was #${esc(e.wasRank)})`:''}</span>${when}</span>`;
   const why=e.kind==='removed'?'removed':'dropped out';
   return `<span class="news down">${DOWN}<span><b>${esc(e.title)}</b> ${why} (was #${esc(e.wasRank)}${long&&e.nowRank?`, now #${esc(e.nowRank)}`:''})${long&&e.by&&e.by.length?` · pushed out by ${esc(e.by.join(', '))}`:''}</span>${when}</span>`;
 }
 function ticker(){
-  const items=topLog.slice(0,20); if(!items.length) return '';
+  const items=topLog.filter(e=>e.kind!=='moved'||Math.abs(e.wasRank-e.nowRank)>=5).slice(0,20); if(!items.length) return '';
   const run=items.map(e=>newsItem(e)).join('<span class="tdot" aria-hidden="true">•</span>');
   return `<section class="ticker" aria-label="Latest top 100 changes"><span class="tlabel">Top 100</span><div class="tview"><div class="ttrack" style="--tdur:${Math.max(30,items.length*5)}s">${run}<span class="tdot" aria-hidden="true">•</span><span aria-hidden="true" class="tcopy">${run}</span><span class="tdot" aria-hidden="true">•</span></div></div></section>`;
 }
@@ -966,6 +970,7 @@ function homeView(all,fin,back,gapN){
   const ago=d=>{const y=(new Date()-new Date(d))/(365.25*864e5);return y>=1?`${fmtN(Math.round(y*10)/10)} years`:`${Math.round(y*12)} months`};
   const fact=(k,v)=>v?`<li><span class="note">${k}</span><br>${v}</li>`:'';
   return `<h2 class="sr">Home</h2>
+  <div class="hometick">${ticker()}</div>
   ${hero?`${rowh('Continue playing','#queue')}<div class="herorow">${heroCard(hero,fromQueue,isNow)}${beside.map(g=>card(g,{beatBtn:'queue'})).join('')}</div>`:empty('Your queue is empty. Add games to Play next from the Queue tab.')}
   ${rest.length?rowh('Up next','#queue',`${rest.length} more in Play next`)+rowscroll(rest,{beatBtn:'queue'}):''}
   ${recent.length?rowh('Recently beaten','#finished')+rowscroll(recent):''}
