@@ -301,6 +301,16 @@ a.tile:hover{background:var(--glass)}
 .side-foot .note{font-size:12px;opacity:.85}
 .side-foot .copy{margin-top:2px}
 @media(max-width:800px){.flinks{flex-direction:row;flex-wrap:wrap;gap:10px 18px}}
+.slimBtn{width:40px;height:40px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:var(--glass);color:var(--ink);cursor:pointer;opacity:.85}
+.slimBtn:hover{opacity:1}.slimBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:801px){
+  body.slim .app{grid-template-columns:78px minmax(0,1fr)}
+  body.slim .side{padding:26px 10px;align-items:center}
+  body.slim .logo{font-size:0;gap:0;margin:0 0 6px}
+  body.slim .sbox,body.slim .navh,body.slim .side .stats,body.slim .side-foot,body.slim .side nav.tabs .badge{display:none}
+  body.slim .side nav.tabs a{font-size:0;gap:0;justify-content:center;padding:12px}
+}
+@media(max-width:800px){.slimBtn{display:none}}
 .topbar .csize{flex-direction:row;margin-top:0;margin-bottom:0;display:inline-flex;align-items:center;gap:8px;margin-right:auto;color:var(--muted);font-size:13px}
 .csize svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
 .csize input{width:130px;accent-color:var(--gold)}
@@ -513,11 +523,11 @@ body.ro .beatmini{display:none}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 14:05</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 18:00</span></p>
   </div>
 </aside>
 <div class="content">
-<div class="topbar"><label class="csize" title="Card size"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="6" height="10" rx="1.5"/><rect x="12" y="4" width="9" height="16" rx="2"/></svg><span class="sr">Card size</span><input type="range" id="cardSize" min="70" max="170" step="5" value="100" aria-label="Card size"></label><a class="btn ghost" href="#add">+ Add games</a><button class="btn ghost" type="button" data-swopen="">+ Switch games</button><span class="avatar" title="Game Dad">GD</span></div>
+<div class="topbar"><button class="slimBtn" id="slimBtn" type="button" aria-label="Hide menu" title="Hide menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/></svg></button><label class="csize" title="Card size"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="6" height="10" rx="1.5"/><rect x="12" y="4" width="9" height="16" rx="2"/></svg><span class="sr">Card size</span><input type="range" id="cardSize" min="70" max="170" step="5" value="100" aria-label="Card size"></label><a class="btn ghost" href="#add">+ Add games</a><button class="btn ghost" type="button" data-swopen="">+ Switch games</button><span class="avatar" title="Game Dad">GD</span></div>
 <main>
   <div class="toolbar" id="toolbar">
     <select id="sort" aria-label="Sort by"><option value="score-d">Score: best to worst</option><option value="score-a">Score: worst to best</option><option value="ttb-a">Length: shortest first</option><option value="ttb-d">Length: longest first</option><option value="purchased-d">Newest bought first</option><option value="purchased-a">Oldest bought first</option><option value="title-a">Title A to Z</option><option value="completed-d">Recently finished</option></select>
@@ -1029,7 +1039,7 @@ function render(){
     const pos=new Map(qs.map((g,i)=>[g.id,i+1]));
     const totH=qs.reduce((t,g)=>t+(g.ttb||0),0);
     h=`<header class="phead"><div><h2 class="view">Queue</h2><p class="intro">Play next is your running order. Beat one and a random Backlog game takes its place.</p></div>
-      <div class="pactions"><button class="btn primary" type="button" data-qopen="">+ Add games to queue</button></div></header>`+
+      <div class="pactions"><button class="btn" type="button" id="qExport" title="Copy both lists as plain text for your phone notes">Copy as text</button><button class="btn primary" type="button" data-qopen="">+ Add games to queue</button></div></header>`+
       rowh('Play next',null,`${qs.length} game${qs.length===1?'':'s'}${totH?` · about ${Math.round(totH).toLocaleString()} hours`:''}`)+
       (qs.length?grid(qs,{pos,beatBtn:'queue',rank:pos}):empty('Nothing in Play next yet. Use "+ Add games to queue" to paste a list.'))+
       rowh('Backlog list',null,`${bl.length} game${bl.length===1?'':'s'} · click a heading to sort · one is picked at random when you beat something`)+
@@ -1706,6 +1716,17 @@ ghF.addEventListener('submit',async e=>{
 
 // ---------- misc ----------
 let tt; function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+(()=>{ // collapsible sidebar, remembered
+  const set=on=>{document.body.classList.toggle('slim',on);const b=$('#slimBtn');b.setAttribute('aria-label',on?'Show menu':'Hide menu');b.title=on?'Show menu':'Hide menu';b.setAttribute('aria-expanded',String(!on))};
+  for(const a of document.querySelectorAll('#tabs a')) a.title=a.textContent.trim().replace(/\s+\d+$/,'');
+  let on=false; try{on=localStorage.getItem('gp.slim')==='1'}catch(e){} set(on);
+  $('#slimBtn').onclick=()=>{on=!on;set(on);try{localStorage.setItem('gp.slim',on?'1':'0')}catch(e){}};
+})();
+document.addEventListener('click',e=>{ if(!e.target.closest('#qExport')) return;
+  const byId=new Map(games.map(g=>[g.id,g])), t=ids=>ids.map(id=>byId.get(id)).filter(g=>g&&!g.completed).map(g=>g.title);
+  const qs=t(queue), bl=t(backlogL);
+  copy(['Play next',...qs,'','Backlog',...bl].join('\n')+'\n',`Copied ${qs.length+bl.length} games`);
+});
 async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg)}catch(e){toast('Copy was blocked by the browser')}}
 $('#copyTsv').onclick=()=>copy(['Game Title\tDate Purchased\tSteam Score\tTime to Beat (in Hours)\tPlatform\tDate Completed\tTime Passed',
   ...sortRows(games,'score','desc').map(g=>[g.title,fmtDate(g.purchased),fmtN(g.score,2),fmtN(g.ttb),g.platform||'',fmtDate(g.completed),timePassed(g.purchased,g.completed)].join('\t'))].join('\n'),'Copied, paste into your spreadsheet');
