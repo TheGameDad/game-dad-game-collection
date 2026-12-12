@@ -232,7 +232,10 @@ def _hltb_one(title):
         if _hltb is None:
             from howlongtobeatpy import HowLongToBeat
             _hltb = HowLongToBeat()
-        res = _hltb.search(title) or []
+        try:   # "DAEMON X MACHINA" should still match "Daemon X Machina"
+            res = _hltb.search(title, similarity_case_sensitive=False) or []
+        except TypeError:
+            res = _hltb.search(title) or []
     except Exception as e:
         print("  hltb failed", e)
         return None, None
@@ -359,6 +362,10 @@ def lookup(g):
             upd["score"] = sc
     if not g.get("ttb") or g.get("ttb") == g.get("score"):
         h = hltb_hours(g["title"])
+        if not h and appid:   # try Steam's own name ("TMNT" -> "Teenage Mutant Ninja Turtles: ...")
+            nm = steam_names([appid]).get(appid)
+            if nm and norm(nm) != norm(g["title"]):
+                h = hltb_hours(nm)
         if h:
             upd["ttb"] = h
     upd["lookup"] = {**(g.get("lookup") or {}), "date": TODAY, "steam": bool(appid), "hltb": "ttb" in upd}
