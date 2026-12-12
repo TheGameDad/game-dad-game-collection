@@ -91,6 +91,7 @@
   "102",
   "umxj4b36r82tw",
   "umxj4b36rnhr9",
+  "umxkab2ab705p",
   "103",
   "104",
   "108",
@@ -99,8 +100,7 @@
   "umxj4b36r5fo1",
   "111",
   "umxj7q3bxafg7",
-  "umxj41emjhmra",
-  "113"
+  "umxj41emjhmra"
  ],
  "titles": {
   "1": "Stardew Valley",
@@ -183,7 +183,6 @@
   "108": "Descenders",
   "109": "Disco Elysium",
   "111": "This War of Mine",
-  "113": "Resident Evil 4 (2005)",
   "umxj41emj5627": "Half-Life: Alyx",
   "umxj41emj1zar": "Chants of Sennaar",
   "umxj4b36rhetf": "Balatro",
@@ -199,13 +198,35 @@
   "umxj4b36r3gsa": "Nine Sols",
   "umxj4b36r82tw": "Like a Dragon Gaiden: The Man Who Erased His Name",
   "umxj4b36rnhr9": "Against the Storm",
+  "umxkab2ab705p": "Super Mario Bros. Wonder",
   "umxj4b36rjpvg": "Shogun Showdown",
   "umxj4b36r5fo1": "1000xRESIST",
   "umxj7q3bxafg7": "Mass Effect 2",
   "umxj41emjhmra": "The Procession to Calvary"
  },
- "updated": "2026-12-12T10:09:58.631Z",
+ "updated": "2026-12-12T10:41:51.174Z",
  "log": [
+  {
+   "kind": "in",
+   "id": "umxkab2ab705p",
+   "title": "Super Mario Bros. Wonder",
+   "date": "2026-12-12",
+   "at": "2026-12-12T10:41:51.174Z",
+   "nowRank": 91,
+   "wasRank": null
+  },
+  {
+   "kind": "out",
+   "id": "113",
+   "title": "Resident Evil 4 (2005)",
+   "date": "2026-12-12",
+   "at": "2026-12-12T10:41:51.174Z",
+   "wasRank": 100,
+   "nowRank": 101,
+   "by": [
+    "Super Mario Bros. Wonder"
+   ]
+  },
   {
    "kind": "in",
    "id": "113",
