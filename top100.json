@@ -92,6 +92,7 @@
   "102",
   "umxj4b36r82tw",
   "umxj4b36rnhr9",
+  "u269fc4aacivtp",
   "103",
   "104",
   "108",
@@ -99,8 +100,7 @@
   "umxj4b36rjpvg",
   "umxj4b36r5fo1",
   "111",
-  "umxj7q3bxafg7",
-  "umxj41emjhmra"
+  "umxj7q3bxafg7"
  ],
  "titles": {
   "1": "Stardew Valley",
@@ -199,13 +199,34 @@
   "umxj4b36r3gsa": "Nine Sols",
   "umxj4b36r82tw": "Like a Dragon Gaiden: The Man Who Erased His Name",
   "umxj4b36rnhr9": "Against the Storm",
+  "u269fc4aacivtp": "Celeste",
   "umxj4b36rjpvg": "Shogun Showdown",
   "umxj4b36r5fo1": "1000xRESIST",
-  "umxj7q3bxafg7": "Mass Effect 2",
-  "umxj41emjhmra": "The Procession to Calvary"
+  "umxj7q3bxafg7": "Mass Effect 2"
  },
- "updated": "2026-12-12T10:45:08.981Z",
+ "updated": "2026-12-12T11:22:16.195Z",
  "log": [
+  {
+   "kind": "in",
+   "id": "u269fc4aacivtp",
+   "title": "Celeste",
+   "date": "2026-12-12",
+   "at": "2026-12-12T11:22:16.195Z",
+   "nowRank": 92,
+   "wasRank": null
+  },
+  {
+   "kind": "out",
+   "id": "umxj41emjhmra",
+   "title": "The Procession to Calvary",
+   "date": "2026-12-12",
+   "at": "2026-12-12T11:22:16.195Z",
+   "wasRank": 100,
+   "nowRank": 101,
+   "by": [
+    "Celeste"
+   ]
+  },
   {
    "kind": "in",
    "id": "umxkaenk40omq",
