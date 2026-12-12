@@ -34,7 +34,6 @@
   "35",
   "umxj4b36r3alh",
   "38",
-  "39",
   "40",
   "41",
   "42",
@@ -83,10 +82,8 @@
   "88",
   "89",
   "90",
-  "91",
   "93",
   "95",
-  "96",
   "99",
   "100",
   "101",
@@ -100,7 +97,10 @@
   "109",
   "umxj4b36rjpvg",
   "umxj4b36r5fo1",
-  "111"
+  "111",
+  "umxj7q3bxafg7",
+  "umxj41emjhmra",
+  "113"
  ],
  "titles": {
   "1": "Stardew Valley",
@@ -129,7 +129,6 @@
   "33": "Dorfromantik",
   "35": "Post Void",
   "38": "Enter the Gungeon",
-  "39": "Titanfall 2",
   "40": "SOMA",
   "41": "Desperados III",
   "42": "Outer Wilds",
@@ -173,10 +172,8 @@
   "88": "Sid Meier's Civilization IV: Beyond the Sword",
   "89": "Yoku's Island Express",
   "90": "Leap Year",
-  "91": "BioShock Infinite",
   "93": "Supraland",
   "95": "Journey",
-  "96": "Guardians of the Galaxy",
   "99": "ISLANDERS",
   "100": "Cassette Beasts",
   "101": "Symphony of War: The Nephilim Saga",
@@ -186,6 +183,7 @@
   "108": "Descenders",
   "109": "Disco Elysium",
   "111": "This War of Mine",
+  "113": "Resident Evil 4 (2005)",
   "umxj41emj5627": "Half-Life: Alyx",
   "umxj41emj1zar": "Chants of Sennaar",
   "umxj4b36rhetf": "Balatro",
@@ -202,10 +200,81 @@
   "umxj4b36r82tw": "Like a Dragon Gaiden: The Man Who Erased His Name",
   "umxj4b36rnhr9": "Against the Storm",
   "umxj4b36rjpvg": "Shogun Showdown",
-  "umxj4b36r5fo1": "1000xRESIST"
+  "umxj4b36r5fo1": "1000xRESIST",
+  "umxj7q3bxafg7": "Mass Effect 2",
+  "umxj41emjhmra": "The Procession to Calvary"
  },
- "updated": "2026-12-11T22:27:09.235Z",
+ "updated": "2026-12-12T10:09:58.631Z",
  "log": [
+  {
+   "kind": "in",
+   "id": "113",
+   "title": "Resident Evil 4 (2005)",
+   "date": "2026-12-12",
+   "at": "2026-12-12T10:09:58.631Z",
+   "nowRank": 100,
+   "wasRank": null
+  },
+  {
+   "kind": "in",
+   "id": "umxj41emjhmra",
+   "title": "The Procession to Calvary",
+   "date": "2026-12-12",
+   "at": "2026-12-12T10:09:58.631Z",
+   "nowRank": 99,
+   "wasRank": null
+  },
+  {
+   "kind": "in",
+   "id": "umxj7q3bxafg7",
+   "title": "Mass Effect 2",
+   "date": "2026-12-12",
+   "at": "2026-12-12T10:09:58.631Z",
+   "nowRank": 98,
+   "wasRank": null
+  },
+  {
+   "kind": "beaten",
+   "id": "96",
+   "title": "Guardians of the Galaxy",
+   "date": "2026-12-12",
+   "at": "2026-12-12T10:09:58.631Z",
+   "wasRank": 86,
+   "nowRank": null,
+   "by": [
+    "Mass Effect 2",
+    "The Procession to Calvary",
+    "Resident Evil 4 (2005)"
+   ]
+  },
+  {
+   "kind": "beaten",
+   "id": "91",
+   "title": "BioShock Infinite",
+   "date": "2026-12-12",
+   "at": "2026-12-12T10:09:58.631Z",
+   "wasRank": 83,
+   "nowRank": null,
+   "by": [
+    "Mass Effect 2",
+    "The Procession to Calvary",
+    "Resident Evil 4 (2005)"
+   ]
+  },
+  {
+   "kind": "beaten",
+   "id": "39",
+   "title": "Titanfall 2",
+   "date": "2026-12-12",
+   "at": "2026-12-12T10:09:58.631Z",
+   "wasRank": 34,
+   "nowRank": null,
+   "by": [
+    "Mass Effect 2",
+    "The Procession to Calvary",
+    "Resident Evil 4 (2005)"
+   ]
+  },
   {
    "kind": "in",
    "id": "111",
