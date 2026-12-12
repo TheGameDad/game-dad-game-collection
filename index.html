@@ -339,6 +339,7 @@ a.tile:hover{background:var(--glass)}
 .fetchrow.busy svg{animation:spin 1.2s linear infinite}
 .fetchrow .note{flex:1 1 240px;margin:0}
 @keyframes spin{to{transform:rotate(360deg)}}
+.apq{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;padding-bottom:4px}
 .linkbtn{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:2px;color:inherit;text-transform:none;letter-spacing:0}
 .linkbtn:focus-visible{outline:2px solid var(--ink)}
 .duppanel{padding:20px 22px;border-radius:18px;margin:0 0 26px}
@@ -511,7 +512,7 @@ body.ro .beatmini{display:none}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 11:00</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 11:05</span></p>
   </div>
 </aside>
 <div class="content">
@@ -690,6 +691,7 @@ function gapsOf(g){
   if(g.score==null) out.push(!g.platform||STEAMY.has(g.platform)||g.platform==='Epic Games'?'Steam score':'Metacritic score');
   if(!g.purchased) out.push('purchase date');
   if(!/^https:\/\//.test(g.cover||'')) out.push('cover art');
+  if(g.price==null) out.push('price');
   if(g.dlc) out.push('looks like DLC, not a game');
   return out;
 }
@@ -1061,7 +1063,7 @@ function render(){
     const rows=S(filtered(all_.filter(g=>!attnGap||g.gaps.includes(attnGap))));
     let todo=rows.filter(g=>!attnSkip.has(g.id)); if(attnFocus){const f=todo.find(x=>x.id===attnFocus); if(f) todo=[f,...todo.filter(x=>x!==f)]; else attnFocus=null;}
     const g=todo[0], dups=showDups?dupGroups():null;
-    const GAP_ORDER=['platform','purchase date','time to beat','time to beat looks wrong','Steam score','Metacritic score','cover art','looks like DLC, not a game'];
+    const GAP_ORDER=['platform','purchase date','time to beat','time to beat looks wrong','Steam score','Metacritic score','cover art','price','looks like DLC, not a game'];
     h=`<header class="phead"><div><h2 class="view">Needs attention</h2><p class="intro">${all_.length} game${all_.length===1?'':'s'} missing details. Work through them one at a time, or press Fetch and the robot looks them up.</p></div>
       <div class="pactions"><button class="btn${showDups?' primary':''}" type="button" id="dupBtn" aria-pressed="${showDups}">${showDups?'Hide duplicates':'Check for duplicates'}</button></div></header>
       <div class="gapchips" role="group" aria-label="Show games missing">${[['','All',all_.length],...GAP_ORDER.filter(k=>counts[k]).map(k=>[k,k[0].toUpperCase()+k.slice(1),counts[k]])].map(([k,l,n])=>`<button type="button" class="gchip${attnGap===k?' on':''}" data-gap="${esc(k)}" aria-pressed="${attnGap===k}">${esc(l)}<small>${n}</small></button>`).join('')}</div>`+
@@ -1082,6 +1084,8 @@ function render(){
           <label><span>${mc?'Metacritic':'Steam'} score${hint('Steam score')||hint('Metacritic score')}</span><input name="score" inputmode="decimal" value="${esc(g.score??'')}"></label>
           <label><span>Time to beat (hours)${hint('time to beat')||hint('time to beat looks wrong')}</span><input name="ttb" inputmode="decimal" value="${esc(g.ttb??'')}"></label>
           <label><span>Date purchased${hint('purchase date')}</span><input name="purchased" type="date" value="${esc(g.purchased||'')}"></label>
+          <label><span>Price paid (£)${hint('price')}</span><input name="price" inputmode="decimal" placeholder="e.g. 24.99" value="${esc(g.price??'')}"></label>
+          <div class="apq"><span class="note">${g.priceType==='free'?'Marked as free':g.priceType==='bundle'?esc('From '+(g.bundle||'Humble Choice')):'Or:'}</span><button class="btn small" type="button" data-free="${esc(g.id)}">Free</button><button class="btn small" type="button" data-humble="${esc(g.id)}">Humble Choice…</button></div>
           <label style="grid-column:1/-1"><span>Cover art link${hint('cover art')}</span><input name="cover" type="url" placeholder="https://…" value="${esc(g.cover||'')}"></label>
         </div>
         <div class="row"><button class="btn primary" type="submit">Save and next</button><button class="btn" type="button" id="attnSkip">Skip</button>${g.dlc?`<button class="btn" type="button" data-notdlc="${esc(g.id)}">It's a full game, not DLC</button><button class="btn" type="button" data-edit="${esc(g.id)}">Remove or edit…</button>`:''}</div>
@@ -1597,7 +1601,7 @@ document.addEventListener('submit',e=>{
   if(e.target.id!=='attnForm') return; e.preventDefault();
   if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
   const f=e.target, id=f.dataset.id;
-  const cv=f.cover.value.trim(); save(id,{...(over[id]||{}),platform:platVal(f.platform),score:num(f.score.value),ttb:num(f.ttb.value),purchased:f.purchased.value||null,cover:/^https:\/\//.test(cv)?cv:null}); attnFocus=null;
+  const cv=f.cover.value.trim(); save(id,{...(over[id]||{}),platform:platVal(f.platform),score:num(f.score.value),ttb:num(f.ttb.value),purchased:f.purchased.value||null,cover:/^https:\/\//.test(cv)?cv:null,...(money(f.price.value)!==(games.find(x=>x.id===id)||{}).price?{price:money(f.price.value),priceType:null,bundle:null}:{})}); attnFocus=null;
   const g=games.find(x=>x.id===id); if(g&&g.gaps.length) attnSkip.add(id); // still incomplete: move on
   render(); toast(g&&g.gaps.length?'Saved, still missing '+g.gaps.join(', '):'Saved'); window.scrollTo(0,0);
 });
