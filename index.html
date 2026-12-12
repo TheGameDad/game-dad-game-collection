@@ -513,7 +513,7 @@ body.ro .beatmini{display:none}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 11:45</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 14:05</span></p>
   </div>
 </aside>
 <div class="content">
@@ -997,7 +997,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id==='pickFrom'){pick.from=e.target.value;pick.id=null;render()}else if(e.target.id==='pickLen'){pick.len=e.target.value;pick.id=null;render()}});
 function render(){
-  const all=games, fin=all.filter(g=>g.completed), back=all.filter(g=>!g.completed);
+  const all=games, fin=oneBeat(all.filter(g=>g.completed)), back=all.filter(g=>!g.completed);
   const hrs=back.reduce((s,g)=>s+(g.ttb&&g.ttb!==g.score?g.ttb:0),0);
   const gapN=all.filter(g=>g.gaps.length).length;
   $('#stats').innerHTML=`<span><b>${all.length}</b> games</span><span><b>${fin.length}</b> finished</span><span><b>${back.length}</b> to play</span><span>about <b>${Math.round(hrs).toLocaleString()}</b> hours of backlog</span>`;
@@ -1394,6 +1394,10 @@ function twiceIds(){ // games owned on more than one platform (same title, ignor
   const by=new Map(); for(const g of games){if(g.dlc||!g.platform) continue; const k=dupKey(g.title); if(k.length<3) continue; if(!by.has(k)) by.set(k,[]); by.get(k).push(g)}
   const out=new Set(); for(const a of by.values()) if(new Set(a.map(g=>g.platform)).size>1) for(const g of a) out.add(g.id);
   twFor=games; return twMemo=out;
+}
+function oneBeat(list){ // a game beaten once but owned on two platforms (both marked beaten, same date) counts once; keep the copy with hours
+  const best=new Map(); for(const g of list){const k=dupKey(g.title)+'|'+g.completed, o=best.get(k); if(!o||(o.played==null&&g.played!=null)) best.set(k,g)}
+  return list.filter(g=>best.get(dupKey(g.title)+'|'+g.completed)===g);
 }
 function dupGroups(){
   const list=games.filter(g=>!g.dlc), keyed=list.map(g=>({g,k:dupKey(g.title)})).filter(x=>x.k.length>=3);
