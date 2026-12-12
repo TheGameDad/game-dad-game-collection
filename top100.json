@@ -8,6 +8,7 @@
   "umxj41emj5627",
   "5",
   "8",
+  "umxkaenk40omq",
   "umxj41emj1zar",
   "11",
   "umxj4b36rhetf",
@@ -99,8 +100,7 @@
   "umxj4b36r5fo1",
   "111",
   "umxj7q3bxafg7",
-  "umxj41emjhmra",
-  "113"
+  "umxj41emjhmra"
  ],
  "titles": {
   "1": "Stardew Valley",
@@ -183,8 +183,8 @@
   "108": "Descenders",
   "109": "Disco Elysium",
   "111": "This War of Mine",
-  "113": "Resident Evil 4 (2005)",
   "umxj41emj5627": "Half-Life: Alyx",
+  "umxkaenk40omq": "The Legend of Zelda: Tears of the Kingdom",
   "umxj41emj1zar": "Chants of Sennaar",
   "umxj4b36rhetf": "Balatro",
   "umxj41emjd5gv": "Dead Cells",
@@ -204,8 +204,29 @@
   "umxj7q3bxafg7": "Mass Effect 2",
   "umxj41emjhmra": "The Procession to Calvary"
  },
- "updated": "2026-12-12T10:42:11.660Z",
+ "updated": "2026-12-12T10:45:08.981Z",
  "log": [
+  {
+   "kind": "in",
+   "id": "umxkaenk40omq",
+   "title": "The Legend of Zelda: Tears of the Kingdom",
+   "date": "2026-12-12",
+   "at": "2026-12-12T10:45:08.981Z",
+   "nowRank": 8,
+   "wasRank": null
+  },
+  {
+   "kind": "out",
+   "id": "113",
+   "title": "Resident Evil 4 (2005)",
+   "date": "2026-12-12",
+   "at": "2026-12-12T10:45:08.981Z",
+   "wasRank": 100,
+   "nowRank": 101,
+   "by": [
+    "The Legend of Zelda: Tears of the Kingdom"
+   ]
+  },
   {
    "kind": "in",
    "id": "113",
