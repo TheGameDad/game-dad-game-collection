@@ -350,6 +350,23 @@ a.tile:hover{background:var(--glass)}
 .dupact{padding-left:50px;font-size:13px;color:var(--muted)}
 @media(max-width:700px){.attn2{grid-template-columns:minmax(0,1fr)}.attn2 .attn-card{max-width:220px}}
 @media(prefers-reduced-motion:reduce){.fetchrow.busy svg{animation:none}}
+/* spent */
+.spentt{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));margin-bottom:22px}
+.spentt .tile b{font-size:30px}
+.sbars{display:grid;gap:8px}
+.sbar{display:grid;grid-template-columns:minmax(0,110px) minmax(0,1fr) 70px;align-items:center;gap:10px;font-size:14px}
+.sbar .sy{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbar .st{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.sbar .st i{display:block;height:100%;border-radius:5px;background:var(--good)}
+.sbar .sv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.slist{margin:0;padding:0 0 0 22px;display:grid;gap:8px}
+.slist li{padding-left:4px}.slist li>span{float:right;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:10px}
+.ptable td.t{display:flex;align-items:center;gap:12px}
+.ptable .thumb{width:34px;height:48px;border-radius:5px;object-fit:cover;background:var(--line);flex:none}
+.ptable .pcell{width:150px}
+.pin{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px;margin:0!important}
+.pin span{color:var(--muted);font-weight:600}
+.pin input{width:100px;min-height:38px;font-variant-numeric:tabular-nums}
 /* finished page */
 .yjump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
 .yjump button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:18px;background:var(--glass);font-weight:700;font-size:15px}
@@ -475,6 +492,7 @@ body.ro .beatmini{display:none}
     <a href="#switch"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><path d="M7.5 10v4M5.5 12h4"/><circle cx="16" cy="11" r=".9"/><circle cx="18" cy="13.2" r=".9"/></svg>Switch</a>
     <p class="navh">Manage</p>
     <a href="#attention"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4zM12 10v4.5M12 17.2v.1"/></svg>Needs attention <span class="badge" id="gapBadge" hidden>0</span></a>
+    <a href="#spent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 6.5A4.5 4.5 0 0 0 8 8.5V12m0 0v3.5c0 1.5-.8 2.8-2 3.5h12M5.5 12H14"/></svg>Spent</a>
     <a href="#add"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg>Add games</a>
     <a href="#finished" id="logBeatLink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8l4.3 3.8L12 5.5l4.2 6.3 4.3-3.8-1.7 10H5.2zM5.2 20.5h13.6"/></svg>Log beaten games</a>
   </nav>
@@ -488,7 +506,7 @@ body.ro .beatmini{display:none}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 10:25</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 10:45</span></p>
   </div>
 </aside>
 <div class="content">
@@ -516,6 +534,7 @@ body.ro .beatmini{display:none}
     <label>Date purchased<input name="purchased" type="date"></label>
     <label>Date completed<input name="completed" type="date"></label>
     <label>Hours played<input name="played" inputmode="decimal" placeholder="e.g. 7"></label>
+    <label>Price paid (£)<input name="price" inputmode="decimal" placeholder="e.g. 24.99"></label>
   </div>
   <div class="row">
     <button class="btn primary" value="save" type="submit">Save</button>
@@ -536,8 +555,8 @@ body.ro .beatmini{display:none}
   <div id="qPrev"></div>
 </dialog>
 <dialog id="swDlg" class="wide" aria-labelledby="swDlgT"><div class="dhead"><h2 id="swDlgT">Add Switch games</h2><button class="x" type="button" id="swClose" aria-label="Close">✕</button></div>
-  <label for="swList">Type your Switch games, one per line. The robot finds the box art, time to beat and Metacritic score within a few minutes. Add the purchase date later from Needs attention.</label>
-  <textarea id="swList" style="min-height:160px;margin-top:8px" placeholder="Mario Kart 8 Deluxe&#10;Metroid Dread&#10;Pikmin 4"></textarea>
+  <label for="swList">Type your Switch games, one per line. Add a price like £49.99 after a title if you want. The robot finds the box art, time to beat and Metacritic score within a few minutes. Add the purchase date later from Needs attention.</label>
+  <textarea id="swList" style="min-height:160px;margin-top:8px" placeholder="Mario Kart 8 Deluxe £49.99&#10;Metroid Dread&#10;Pikmin 4"></textarea>
   <div class="row"><button class="btn primary" type="button" id="swAdd">Add to Switch</button><span class="note" id="swNote" role="status"></span></div>
 </dialog>
 <dialog id="hrsDlg" aria-labelledby="hrsT"><h2 id="hrsT">Hours played</h2><p class="note" id="hrsG"></p><form id="hrsForm" method="dialog"><label>Total hours so far<input name="h" type="number" min="0" step="0.5" inputmode="decimal"></label><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="hrsCancel">Cancel</button></form></dialog>
@@ -734,7 +753,7 @@ async function load(){
 }
 
 // ---------- views ----------
-const VIEWS=['home','unbeaten','all','queue','finished','switch','attention','add'];
+const VIEWS=['home','unbeaten','all','queue','finished','switch','attention','spent','add'];
 let view='unbeaten'; const sortState={};
 const COLS={
   rank:{h:'#',n:1},title:{h:'Title'},score:{h:'Steam score',n:1},ttb:{h:'Hours to beat',n:1},
@@ -956,7 +975,7 @@ function render(){
   $('#stats').innerHTML=`<span><b>${all.length}</b> games</span><span><b>${fin.length}</b> finished</span><span><b>${back.length}</b> to play</span><span>about <b>${Math.round(hrs).toLocaleString()}</b> hours of backlog</span>`;
   const b=$('#gapBadge'); b.textContent=gapN; b.hidden=!gapN;
   for(const a of document.querySelectorAll('#tabs a')) { if(a.id!=='logBeatLink'&&a.getAttribute('href')==='#'+view) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); }
-  $('#toolbar').hidden=view==='add'||view==='home'||view==='queue'; $('#sort').hidden=view==='unbeaten'||view==='queue'; syncPills();
+  $('#toolbar').hidden=view==='add'||view==='home'||view==='queue'||view==='spent'; $('#sort').hidden=view==='unbeaten'||view==='queue'; syncPills();
   const v=$('#view'); let h=''; const keepQ=$('#qPaste')?$('#qPaste').value:null, keepN=$('#qNote')?$('#qNote').textContent:'';
   const S=sortSel();
   {const hg=heroGame().hero, amb=$('#ambient'); if(amb) amb.style.setProperty('--amb',hg&&/^https:\/\//.test(hg.cover||'')?`url("${hg.cover.replace(/["\\]/g,'')}")`:'none');}
@@ -1053,6 +1072,8 @@ function render(){
       const nx=todo.slice(1,25);
       if(nx.length) h+=rowh('Next up',null,`${todo.length-1} more · select one to jump to it`)+rowscroll(nx,{jump:true});
     }
+  }else if(view==='spent'){
+    h=spentView(filtered(all));
   }else if(view==='add'){
     if(v.querySelector('#paste')) return; // keep the add form intact while data refreshes
     h=`<h2 class="view">Add games</h2>
@@ -1083,6 +1104,10 @@ let pending=[];
 // Steam's "Licenses and product key activations" page: strip shop suffixes and skip non-games
 const LIC_ROW=/^\d{1,2}\s*[A-Za-z]{3,9},?\s*\d{4}\t/;
 const JUNK=/advertising|driver|promotional package|soundtrack|\bost\b|\bdemo\b|playtest|free weekend|dedicated server|\bsdk\b|artbook|art book|season pass|\bdlc\b|\bpack$|bonus content|wallpaper|\bbeta$|\btest server\b|benchmark/i;
+const money=v=>{const n=num(String(v??'').replace(/[£\s]/g,''));return n==null||n<0?null:Math.round(n*100)/100};
+const fmtGBP=(v,dp)=>v==null?'–':'£'+Number(v).toLocaleString('en-GB',{minimumFractionDigits:dp??(v%1?2:0),maximumFractionDigits:2});
+const PRICE_RE=/\s*[-–,]?\s*£\s*(\d+(?:[.,]\d{1,2})?)\s*/;
+function splitPrice(t){const m=String(t).match(PRICE_RE); return m?{t:String(t).replace(PRICE_RE,' ').replace(/\s+/g,' ').trim(),p:money(m[1])}:{t,p:null}}
 function cleanTitle(t){
   t=t.replace(/\s+/g,' ').trim();
   let prev;
@@ -1109,7 +1134,7 @@ function parsePaste(){
   for(const line of lines){
     if(!line.trim()) continue;
     if(licence&&!LIC_ROW.test(line)) continue;
-    const f=line.split('\t').map(s=>s.trim());
+    const pf=line.split('\t').map(s=>s.trim()); let price=null; const f=pf.filter(x=>{if(/^£\s*\d/.test(x)){price=money(x);return false}return true}).map(x=>{const sp=splitPrice(x); if(sp.p!=null&&price==null){price=sp.p;return sp.t}return x});
     if(/^(game title|date)$/i.test(f[0])) continue;
     let raw=licence?f[1]:f[0]; if(!raw) continue;
     if(licence&&/^Remove(?=\S)/.test(raw)){junk.push(raw.replace(/^Remove/,'')+' (free licence)');continue}
@@ -1118,6 +1143,7 @@ function parsePaste(){
     if(have.has(k)||seen.has(k)){skip.push(t);continue} seen.add(k);
     const g=licence?{title:t,purchased:parseDate(f[0]),score:null,ttb:null,platform:plat||null,completed:null}
       :{title:t,purchased:f.length>1?parseDate(f[1]):d,score:num(f[2]),ttb:num(f[3]),platform:f[4]||plat||null,completed:parseDate(f[5])};
+    if(price!=null) g.price=price;
     add.push(g);
   }
   return {add,skip,junk};
@@ -1126,7 +1152,7 @@ function previewPaste(){
   const {add,skip,junk}=parsePaste(); pending=add;
   $('#doAdd').disabled=!add.length;
   $('#pasteNote').textContent=`${add.length} to add`+(skip.length?`, ${skip.length} already in your library`:'');
-  $('#pastePrev').innerHTML=add.length?`<div class="scroll"><table class="stack"><thead><tr><th>Title</th><th class="n">Steam score</th><th class="n">Hours</th><th>Platform</th><th>Purchased</th><th>Completed</th></tr></thead><tbody>${add.map(g=>`<tr><td>${esc(g.title)}</td><td class="n">${esc(fmtN(g.score,2))}</td><td class="n">${esc(fmtN(g.ttb))}</td><td>${esc(g.platform||'')}</td><td>${esc(fmtDate(g.purchased))}</td><td>${esc(fmtDate(g.completed))}</td></tr>`).join('')}</tbody></table></div>`+(skip.length?`<p class="note">Already in your library: ${esc(skip.join(', '))}</p>`:'')+(junk.length?`<p class="note">Left out (soundtracks, demos, DLC and the like): ${esc(junk.join(', '))}</p>`:''):'';
+  $('#pastePrev').innerHTML=add.length?`<div class="scroll"><table class="stack"><thead><tr><th>Title</th><th class="n">Steam score</th><th class="n">Hours</th><th>Platform</th><th>Purchased</th><th>Completed</th><th class="n">Price</th></tr></thead><tbody>${add.map(g=>`<tr><td>${esc(g.title)}</td><td class="n">${esc(fmtN(g.score,2))}</td><td class="n">${esc(fmtN(g.ttb))}</td><td>${esc(g.platform||'')}</td><td>${esc(fmtDate(g.purchased))}</td><td>${esc(fmtDate(g.completed))}</td><td class="n">${g.price!=null?esc(fmtGBP(g.price,2)):''}</td></tr>`).join('')}</tbody></table></div>`+(skip.length?`<p class="note">Already in your library: ${esc(skip.join(', '))}</p>`:'')+(junk.length?`<p class="note">Left out (soundtracks, demos, DLC and the like): ${esc(junk.join(', '))}</p>`:''):'';
 }
 // ---------- log beaten games from notes ----------
 const ROMAN={ii:'2',iii:'3',iv:'4',v:'5',vi:'6',vii:'7',viii:'8',ix:'9',x:'10',zero:'0'};
@@ -1188,6 +1214,47 @@ const BEAT_HTML=`<div class="panel"><p class="intro">Paste the list from your no
       <div id="beatPrev"></div>
     </div>`;
 let beatRows=[], openBeat=false;
+// ---------- spent: what James paid ----------
+let spentMore=40;
+function spentView(all){
+  const priced=all.filter(g=>g.price!=null), un=all.filter(g=>g.price==null).sort((a,b)=>(b.purchased||'').localeCompare(a.purchased||'')||a.title.localeCompare(b.title));
+  const tot=priced.reduce((t,g)=>t+g.price,0), Y=new Date().getFullYear();
+  const yr=y=>priced.filter(g=>(g.purchased||'').startsWith(String(y))).reduce((t,g)=>t+g.price,0);
+  const pile=priced.filter(g=>!g.completed).reduce((t,g)=>t+g.price,0);
+  const val=priced.filter(g=>g.completed&&(g.played||g.ttb)).map(g=>({g,ph:g.price/(g.played||g.ttb)}));
+  const vh=val.reduce((t,x)=>t+(x.g.played||x.g.ttb),0), vp=val.reduce((t,x)=>t+x.g.price,0);
+  const years=[...new Set(priced.map(g=>(g.purchased||'').slice(0,4)).filter(Boolean))].sort();
+  const byY=years.map(y=>[y,yr(y)]), mx=Math.max(1,...byY.map(x=>x[1]));
+  const plats={}; for(const g of priced){const k=g.platform||'No platform'; plats[k]=(plats[k]||0)+g.price}
+  const row=(g,extra)=>`<li><button type="button" class="dupt" data-edit="${esc(g.id)}">${esc(g.title)}</button><span>${extra}</span></li>`;
+  const free=priced.filter(g=>g.price===0).length;
+  let h=`<header class="phead"><div><h2 class="view">Spent</h2><p class="intro">What you paid for your games, in pounds. Add a price below, in a game's Details, or with "£24.99" after a title when you add games.</p></div></header>`;
+  h+=`<div class="tiles spentt">
+    <div class="tile"><span class="note">Total spent</span><b>${fmtGBP(tot,0)}</b><span class="note">${priced.length} of ${all.length} games priced${free?` · ${free} free`:''}</span></div>
+    <div class="tile"><span class="note">Average per game</span><b>${priced.length?fmtGBP(tot/priced.length,2):'–'}</b><span class="note">across priced games</span></div>
+    <div class="tile"><span class="note">Spent in ${Y}</span><b>${fmtGBP(yr(Y),0)}</b><span class="note">${fmtGBP(yr(Y-1),0)} in ${Y-1}</span></div>
+    <div class="tile"><span class="note">Cost per hour</span><b>${vh?fmtGBP(vp/vh,2):'–'}</b><span class="note">on games you've beaten</span></div>
+    <div class="tile"><span class="note">Still unbeaten</span><b>${fmtGBP(pile,0)}</b><span class="note">paid for games you haven't beaten yet</span></div>
+  </div>`;
+  if(priced.length){
+    h+=`<div class="hgrid">
+      <div class="panel"><h3 class="year" style="margin-top:0">By year bought</h3><div class="sbars">${byY.map(([y,v])=>`<div class="sbar"><span class="sy">${y}</span><span class="st"><i style="width:${v/mx*100}%"></i></span><span class="sv">${fmtGBP(v,0)}</span></div>`).join('')}</div></div>
+      <div class="panel"><h3 class="year" style="margin-top:0">By platform</h3><div class="sbars">${Object.entries(plats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="sbar"><span class="sy">${esc(k)}</span><span class="st"><i style="width:${v/Math.max(...Object.values(plats))*100}%"></i></span><span class="sv">${fmtGBP(v,0)}</span></div>`).join('')}</div></div>
+      <div class="panel"><h3 class="year" style="margin-top:0">Best value</h3><ol class="slist">${val.sort((a,b)=>a.ph-b.ph).slice(0,8).map(x=>row(x.g,`${fmtGBP(x.ph,2)}/hour`)).join('')||'<li class="note">Beat a priced game to see this.</li>'}</ol></div>
+      <div class="panel"><h3 class="year" style="margin-top:0">Most expensive</h3><ol class="slist">${[...priced].sort((a,b)=>b.price-a.price).slice(0,8).map(g=>row(g,fmtGBP(g.price,2))).join('')}</ol></div>
+    </div>`;
+  }
+  h+=rowh('Add prices',null,`${un.length} game${un.length===1?'':'s'} without a price · newest first · press Enter to save`);
+  h+=un.length?`<div class="panel tablepanel"><table class="backlog ptable"><tbody>${un.slice(0,spentMore).map((g,i)=>`<tr><td class="t">${/^https:\/\//.test(g.cover||'')?`<img class="thumb" src="${esc(g.cover)}" alt="" loading="lazy" onerror="this.remove()">`:'<span class="thumb"></span>'}<span><b>${esc(g.title)}</b><br><span class="note">${esc(g.platform||'No platform')}${g.purchased?` · bought ${esc(fmtDate(g.purchased))}`:''}</span></span></td><td class="pcell"><label class="pin"><span>£</span><input type="text" inputmode="decimal" data-price="${esc(g.id)}" data-i="${i}" aria-label="Price paid for ${esc(g.title)}" placeholder="0.00"></label></td></tr>`).join('')}</tbody></table>${un.length>spentMore?`<div class="row" style="justify-content:center;padding:12px"><button class="btn" type="button" id="spentMore">Show ${Math.min(40,un.length-spentMore)} more</button></div>`:''}</div>`:empty('Every game has a price.');
+  return h;
+}
+function savePrice(inp){ if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
+  const v=money(inp.value); if(inp.value.trim()===''||v==null){inp.value='';return}
+  const i=+inp.dataset.i, id=inp.dataset.price; save(id,{...(over[id]||{}),price:v});
+  const nx=document.querySelector(`[data-price][data-i="${i}"]`); if(nx) nx.focus(); }
+document.addEventListener('keydown',e=>{const t=e.target; if(t.matches&&t.matches('[data-price]')&&e.key==='Enter'){e.preventDefault();savePrice(t)}});
+document.addEventListener('change',e=>{const t=e.target; if(t.matches&&t.matches('[data-price]')) savePrice(t)});
+document.addEventListener('click',e=>{if(e.target.closest('#spentMore')){spentMore+=40;render()}});
 // ---------- needs attention: gap filters, jump, fetch, duplicates ----------
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-gap]'); if(c){attnGap=c.dataset.gap;attnFocus=null;render();return}
@@ -1293,11 +1360,11 @@ document.addEventListener('change',e=>{const t=e.target;
 function addSwitchList(){
   const have=new Map(games.map(g=>[norm(g.title),g])), seen=new Set(), added=[], skip=[];
   for(const line of $('#swList').value.split(/\r?\n/)){
-    const t=line.replace(/^[*•\-–\d.)\s]+(?=\D)/,'').replace(/\s+/g,' ').trim(); if(!t) continue;
+    const sp=splitPrice(line.replace(/^[*•\-–\d.)\s]+(?=\D)/,'')), t=sp.t.replace(/\s+/g,' ').trim(); if(!t) continue;
     const k=norm(t); if(seen.has(k)) continue; seen.add(k);
     const g=have.get(k); if(g&&g.platform==='Switch'){skip.push(t);continue}
     const id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    over[id]={title:t,purchased:null,score:null,ttb:null,platform:'Switch',completed:null}; added.push(t);
+    over[id]={title:t,purchased:null,score:null,ttb:null,platform:'Switch',completed:null,...(sp.p!=null?{price:sp.p}:{})}; added.push(t);
   }
   try{localStorage.setItem(PEND_LS,JSON.stringify(over))}catch(e){}
   $('#swList').value='';
@@ -1323,7 +1390,7 @@ function openEdit(id,preset){
   if(!g) return;
   $('#dlgTitle').textContent=id?'Edit game':'New game';
   form.title.value=g.title||''; form.platform.innerHTML=platOptions(g.platform||''); const np=form.querySelector('.newplat'); if(np) np.remove(); form.score.value=g.score??''; form.ttb.value=g.ttb??'';
-  form.purchased.value=g.purchased||''; form.completed.value=g.completed||''; form.played.value=g.played??'';
+  form.purchased.value=g.purchased||''; form.completed.value=g.completed||''; form.played.value=g.played??''; form.price.value=g.price??'';
   $('#notDlcBtn').hidden=!id||!g.dlc; $('#nowBtn').hidden=!id||!!g.completed; $('#nowBtn').textContent=id&&nowId===id?'Stop playing':'Set as now playing'; $('#delGame').hidden=!id; $('#queueBtn').hidden=!id||!!g.completed; $('#queueBtn').textContent=id&&queue.includes(id)?'Remove from queue':'Add to queue';
   $('#dlgNote').textContent=id&&g.gaps.length?'Missing: '+g.gaps.join(', '):'';
   dlg.showModal(); form.title.focus();
@@ -1331,7 +1398,7 @@ function openEdit(id,preset){
 form.addEventListener('submit',e=>{
   e.preventDefault();
   const title=form.title.value.trim(); if(!title){form.title.focus();return}
-  const rec={title,platform:platVal(form.platform),score:num(form.score.value),ttb:num(form.ttb.value),purchased:form.purchased.value||null,completed:form.completed.value||null,played:num(form.played.value)};
+  const rec={title,platform:platVal(form.platform),score:num(form.score.value),ttb:num(form.ttb.value),purchased:form.purchased.value||null,completed:form.completed.value||null,played:num(form.played.value),price:money(form.price.value)};
   const id=editId||('u'+Date.now().toString(36));
   const prev=over[id]||{}; const was=editId&&games.find(x=>x.id===editId); justDone=rec.completed&&!(was&&was.completed)?id:null; save(id,{...prev,...rec,deleted:false}); setTimeout(()=>{justDone=null},1500);
   dlg.close(); toast(justDone?'Beaten! '+title+' moved to Finished':editId?'Saved':'Added '+title);
