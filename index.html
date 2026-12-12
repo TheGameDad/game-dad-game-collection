@@ -363,7 +363,12 @@ a.tile:hover{background:var(--glass)}
 .slist li{padding-left:4px}.slist li>span{float:right;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:10px}
 .ptable td.t{display:flex;align-items:center;gap:12px}
 .ptable .thumb{width:34px;height:48px;border-radius:5px;object-fit:cover;background:var(--line);flex:none}
-.ptable .pcell{width:150px}
+.ptable .pcell{width:330px;white-space:nowrap}.ptable .pcell .btn{margin-left:6px}
+.pquick{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.hbgrid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end}
+.hbper{display:grid;gap:2px;padding-bottom:6px}.hbper b{font-size:24px}
+.hbl{display:grid;gap:6px;max-height:220px;overflow:auto;padding:4px 2px}
+.chk{display:flex!important;flex-direction:row!important;align-items:center;gap:8px}
 .pin{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px;margin:0!important}
 .pin span{color:var(--muted);font-weight:600}
 .pin input{width:100px;min-height:38px;font-variant-numeric:tabular-nums}
@@ -506,7 +511,7 @@ body.ro .beatmini{display:none}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 10:45</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 11:00</span></p>
   </div>
 </aside>
 <div class="content">
@@ -534,7 +539,7 @@ body.ro .beatmini{display:none}
     <label>Date purchased<input name="purchased" type="date"></label>
     <label>Date completed<input name="completed" type="date"></label>
     <label>Hours played<input name="played" inputmode="decimal" placeholder="e.g. 7"></label>
-    <label>Price paid (£)<input name="price" inputmode="decimal" placeholder="e.g. 24.99"></label>
+    <label>Price paid (£)<input name="price" inputmode="decimal" placeholder="e.g. 24.99"><span class="pquick"><button class="btn small" type="button" id="pFree">Free</button><button class="btn small" type="button" id="pHumble">Humble Choice…</button><span class="note" id="pType"></span></span></label>
   </div>
   <div class="row">
     <button class="btn primary" value="save" type="submit">Save</button>
@@ -560,6 +565,18 @@ body.ro .beatmini{display:none}
   <div class="row"><button class="btn primary" type="button" id="swAdd">Add to Switch</button><span class="note" id="swNote" role="status"></span></div>
 </dialog>
 <dialog id="hrsDlg" aria-labelledby="hrsT"><h2 id="hrsT">Hours played</h2><p class="note" id="hrsG"></p><form id="hrsForm" method="dialog"><label>Total hours so far<input name="h" type="number" min="0" step="0.5" inputmode="decimal"></label><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="hrsCancel">Cancel</button></form></dialog>
+<dialog id="hbDlg" class="wide" aria-labelledby="hbT"><div class="dhead"><h2 id="hbT">Humble Choice</h2><button class="x" type="button" id="hbClose" aria-label="Close">✕</button></div>
+  <p class="note" id="hbIntro"></p>
+  <div class="grid hbgrid">
+    <label>Bundle month<input id="hbMonth" type="month"></label>
+    <label>Bundle price (£)<input id="hbPrice" inputmode="decimal"></label>
+    <label>Games in the bundle<input id="hbCount" type="number" min="1" step="1"></label>
+    <div class="hbper"><span class="note">Each game</span><b id="hbPer">–</b></div>
+  </div>
+  <p class="note" id="hbGuess"></p>
+  <div id="hbList"></div>
+  <div class="row"><button class="btn primary" type="button" id="hbSave">Save prices</button><button class="btn" type="button" id="hbCancel">Cancel</button></div>
+</dialog>
 <dialog id="ghDlg"><form id="ghForm" method="dialog">
   <h2>Connect GitHub</h2>
   <p class="note">Your token is kept in this browser only and is never put in the repo. Use a fine-grained token limited to this one repository, with Contents set to Read and write.</p>
@@ -1215,7 +1232,32 @@ const BEAT_HTML=`<div class="panel"><p class="intro">Paste the list from your no
     </div>`;
 let beatRows=[], openBeat=false;
 // ---------- spent: what James paid ----------
-let spentMore=40;
+let spentMore=40, editPT=null, editBundle=null, hbIds=[];
+const ptLabel=g=>g.priceType==='free'?'Marked as free':g.priceType==='bundle'?`Share of ${g.bundle||'a Humble Choice bundle'}`:'';
+// Humble Choice UK price by month (a best guess; James can change it in the window)
+function hcGuess(ym){ if(ym>='2025-07') return [11.49,'£11.49 a month from July 2025']; if(ym>='2022-02') return [8.99,'£8.99 a month from Feb 2022 to June 2025']; return [14.99,'Humble Choice had a different plan before Feb 2022, so check this price']; }
+function openHumble(id){ if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
+  const g=games.find(x=>x.id===id); if(!g) return; hbIds=[id];
+  const ym=(g.bundle&&/\d{4}-\d{2}/.exec(g.bundle)||[])[0]||(g.purchased||todayISO()).slice(0,7);
+  $('#hbIntro').textContent=`Pick the month ${g.title} came in. The bundle price is split evenly across every game in that month's bundle.`;
+  $('#hbMonth').value=ym; $('#hbCount').value=8; $('#hbPrice').value=''; hbFill(true); hbCalc(); $('#hbDlg').showModal(); }
+function hbFill(setPrice){ const ym=$('#hbMonth').value; const [p,why]=hcGuess(ym||'2024-01'); if(setPrice||!$('#hbPrice').value) $('#hbPrice').value=p.toFixed(2); $('#hbGuess').textContent='Price filled in as '+why+'. Change it if you paid something else. Most months since 2022 have 8 games.';
+  const main=hbIds[0], others=games.filter(g=>g.id!==main&&g.price==null&&(g.purchased||'').slice(0,7)===ym);
+  $('#hbList').innerHTML=others.length?`<p class="note" style="margin:14px 0 6px">Other games you activated in that month with no price yet. Tick any that came from the same bundle:</p><div class="hbl">${others.map(g=>`<label class="chk"><input type="checkbox" data-hb="${esc(g.id)}"> ${esc(g.title)} <span class="note">${esc(fmtDate(g.purchased))}</span></label>`).join('')}</div>`:''; }
+function hbCalc(){ const p=money($('#hbPrice').value), n=parseInt($('#hbCount').value,10); $('#hbPer').textContent=p!=null&&n>0?fmtGBP(Math.round(p/n*100)/100,2):'–'; }
+$('#hbMonth').addEventListener('change',()=>{hbFill(true);hbCalc()}); $('#hbPrice').addEventListener('input',hbCalc); $('#hbCount').addEventListener('input',hbCalc);
+$('#hbClose').onclick=$('#hbCancel').onclick=()=>$('#hbDlg').close();
+$('#hbSave').onclick=()=>{ const p=money($('#hbPrice').value), n=parseInt($('#hbCount').value,10), ym=$('#hbMonth').value; if(p==null||!(n>0)||!ym) return;
+  const per=Math.round(p/n*100)/100, name='Humble Choice '+ym, ids=[...hbIds,...[...document.querySelectorAll('[data-hb]:checked')].map(x=>x.dataset.hb)];
+  for(const id of ids) save(id,{...(over[id]||{}),price:per,priceType:'bundle',bundle:name});
+  $('#hbDlg').close(); toast(`${ids.length} game${ids.length>1?'s':''} priced at ${fmtGBP(per,2)} each`); };
+function setFree(id){ if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
+  const g=games.find(x=>x.id===id); save(id,{...(over[id]||{}),price:0,priceType:'free',bundle:null}); toast((g?g.title:'Game')+' marked as free'); }
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-free]'); if(f){setFree(f.dataset.free);return}
+  const hb=e.target.closest('[data-humble]'); if(hb){openHumble(hb.dataset.humble);return}
+});
+
 function spentView(all){
   const priced=all.filter(g=>g.price!=null), un=all.filter(g=>g.price==null).sort((a,b)=>(b.purchased||'').localeCompare(a.purchased||'')||a.title.localeCompare(b.title));
   const tot=priced.reduce((t,g)=>t+g.price,0), Y=new Date().getFullYear();
@@ -1227,13 +1269,14 @@ function spentView(all){
   const byY=years.map(y=>[y,yr(y)]), mx=Math.max(1,...byY.map(x=>x[1]));
   const plats={}; for(const g of priced){const k=g.platform||'No platform'; plats[k]=(plats[k]||0)+g.price}
   const row=(g,extra)=>`<li><button type="button" class="dupt" data-edit="${esc(g.id)}">${esc(g.title)}</button><span>${extra}</span></li>`;
-  const free=priced.filter(g=>g.price===0).length;
+  const free=priced.filter(g=>g.price===0).length, bund=priced.filter(g=>g.priceType==='bundle'), bundT=bund.reduce((t,g)=>t+g.price,0);
   let h=`<header class="phead"><div><h2 class="view">Spent</h2><p class="intro">What you paid for your games, in pounds. Add a price below, in a game's Details, or with "£24.99" after a title when you add games.</p></div></header>`;
   h+=`<div class="tiles spentt">
-    <div class="tile"><span class="note">Total spent</span><b>${fmtGBP(tot,0)}</b><span class="note">${priced.length} of ${all.length} games priced${free?` · ${free} free`:''}</span></div>
+    <div class="tile"><span class="note">Total spent</span><b>${fmtGBP(tot,0)}</b><span class="note">${priced.length} of ${all.length} games priced</span></div>
     <div class="tile"><span class="note">Average per game</span><b>${priced.length?fmtGBP(tot/priced.length,2):'–'}</b><span class="note">across priced games</span></div>
     <div class="tile"><span class="note">Spent in ${Y}</span><b>${fmtGBP(yr(Y),0)}</b><span class="note">${fmtGBP(yr(Y-1),0)} in ${Y-1}</span></div>
     <div class="tile"><span class="note">Cost per hour</span><b>${vh?fmtGBP(vp/vh,2):'–'}</b><span class="note">on games you've beaten</span></div>
+    <div class="tile"><span class="note">From Humble Choice</span><b>${fmtGBP(bundT,0)}</b><span class="note">${bund.length} game${bund.length===1?'':'s'} · ${free} free game${free===1?'':'s'}</span></div>
     <div class="tile"><span class="note">Still unbeaten</span><b>${fmtGBP(pile,0)}</b><span class="note">paid for games you haven't beaten yet</span></div>
   </div>`;
   if(priced.length){
@@ -1241,11 +1284,11 @@ function spentView(all){
       <div class="panel"><h3 class="year" style="margin-top:0">By year bought</h3><div class="sbars">${byY.map(([y,v])=>`<div class="sbar"><span class="sy">${y}</span><span class="st"><i style="width:${v/mx*100}%"></i></span><span class="sv">${fmtGBP(v,0)}</span></div>`).join('')}</div></div>
       <div class="panel"><h3 class="year" style="margin-top:0">By platform</h3><div class="sbars">${Object.entries(plats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="sbar"><span class="sy">${esc(k)}</span><span class="st"><i style="width:${v/Math.max(...Object.values(plats))*100}%"></i></span><span class="sv">${fmtGBP(v,0)}</span></div>`).join('')}</div></div>
       <div class="panel"><h3 class="year" style="margin-top:0">Best value</h3><ol class="slist">${val.sort((a,b)=>a.ph-b.ph).slice(0,8).map(x=>row(x.g,`${fmtGBP(x.ph,2)}/hour`)).join('')||'<li class="note">Beat a priced game to see this.</li>'}</ol></div>
-      <div class="panel"><h3 class="year" style="margin-top:0">Most expensive</h3><ol class="slist">${[...priced].sort((a,b)=>b.price-a.price).slice(0,8).map(g=>row(g,fmtGBP(g.price,2))).join('')}</ol></div>
+      <div class="panel"><h3 class="year" style="margin-top:0">Most expensive</h3><ol class="slist">${[...priced].sort((a,b)=>b.price-a.price).slice(0,8).map(g=>row(g,fmtGBP(g.price,2)+(g.priceType==='bundle'?' <span class="ptag">Humble</span>':''))).join('')}</ol></div>
     </div>`;
   }
   h+=rowh('Add prices',null,`${un.length} game${un.length===1?'':'s'} without a price · newest first · press Enter to save`);
-  h+=un.length?`<div class="panel tablepanel"><table class="backlog ptable"><tbody>${un.slice(0,spentMore).map((g,i)=>`<tr><td class="t">${/^https:\/\//.test(g.cover||'')?`<img class="thumb" src="${esc(g.cover)}" alt="" loading="lazy" onerror="this.remove()">`:'<span class="thumb"></span>'}<span><b>${esc(g.title)}</b><br><span class="note">${esc(g.platform||'No platform')}${g.purchased?` · bought ${esc(fmtDate(g.purchased))}`:''}</span></span></td><td class="pcell"><label class="pin"><span>£</span><input type="text" inputmode="decimal" data-price="${esc(g.id)}" data-i="${i}" aria-label="Price paid for ${esc(g.title)}" placeholder="0.00"></label></td></tr>`).join('')}</tbody></table>${un.length>spentMore?`<div class="row" style="justify-content:center;padding:12px"><button class="btn" type="button" id="spentMore">Show ${Math.min(40,un.length-spentMore)} more</button></div>`:''}</div>`:empty('Every game has a price.');
+  h+=un.length?`<div class="panel tablepanel"><table class="backlog ptable"><tbody>${un.slice(0,spentMore).map((g,i)=>`<tr><td class="t">${/^https:\/\//.test(g.cover||'')?`<img class="thumb" src="${esc(g.cover)}" alt="" loading="lazy" onerror="this.remove()">`:'<span class="thumb"></span>'}<span><b>${esc(g.title)}</b><br><span class="note">${esc(g.platform||'No platform')}${g.purchased?` · bought ${esc(fmtDate(g.purchased))}`:''}</span></span></td><td class="pcell"><label class="pin"><span>£</span><input type="text" inputmode="decimal" data-price="${esc(g.id)}" data-i="${i}" aria-label="Price paid for ${esc(g.title)}" placeholder="0.00"></label><button class="btn small" type="button" data-free="${esc(g.id)}">Free</button><button class="btn small" type="button" data-humble="${esc(g.id)}">Humble</button></td></tr>`).join('')}</tbody></table>${un.length>spentMore?`<div class="row" style="justify-content:center;padding:12px"><button class="btn" type="button" id="spentMore">Show ${Math.min(40,un.length-spentMore)} more</button></div>`:''}</div>`:empty('Every game has a price.');
   return h;
 }
 function savePrice(inp){ if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
@@ -1390,7 +1433,7 @@ function openEdit(id,preset){
   if(!g) return;
   $('#dlgTitle').textContent=id?'Edit game':'New game';
   form.title.value=g.title||''; form.platform.innerHTML=platOptions(g.platform||''); const np=form.querySelector('.newplat'); if(np) np.remove(); form.score.value=g.score??''; form.ttb.value=g.ttb??'';
-  form.purchased.value=g.purchased||''; form.completed.value=g.completed||''; form.played.value=g.played??''; form.price.value=g.price??'';
+  form.purchased.value=g.purchased||''; form.completed.value=g.completed||''; form.played.value=g.played??''; form.price.value=g.price??''; editPT=g.priceType||null; editBundle=g.bundle||null; $('#pType').textContent=ptLabel(g); $('#pHumble').hidden=!id;
   $('#notDlcBtn').hidden=!id||!g.dlc; $('#nowBtn').hidden=!id||!!g.completed; $('#nowBtn').textContent=id&&nowId===id?'Stop playing':'Set as now playing'; $('#delGame').hidden=!id; $('#queueBtn').hidden=!id||!!g.completed; $('#queueBtn').textContent=id&&queue.includes(id)?'Remove from queue':'Add to queue';
   $('#dlgNote').textContent=id&&g.gaps.length?'Missing: '+g.gaps.join(', '):'';
   dlg.showModal(); form.title.focus();
@@ -1398,12 +1441,15 @@ function openEdit(id,preset){
 form.addEventListener('submit',e=>{
   e.preventDefault();
   const title=form.title.value.trim(); if(!title){form.title.focus();return}
-  const rec={title,platform:platVal(form.platform),score:num(form.score.value),ttb:num(form.ttb.value),purchased:form.purchased.value||null,completed:form.completed.value||null,played:num(form.played.value),price:money(form.price.value)};
+  const rec={title,platform:platVal(form.platform),score:num(form.score.value),ttb:num(form.ttb.value),purchased:form.purchased.value||null,completed:form.completed.value||null,played:num(form.played.value),price:money(form.price.value),priceType:editPT&&money(form.price.value)!=null?editPT:null,bundle:editPT==='bundle'?editBundle:null};
   const id=editId||('u'+Date.now().toString(36));
   const prev=over[id]||{}; const was=editId&&games.find(x=>x.id===editId); justDone=rec.completed&&!(was&&was.completed)?id:null; save(id,{...prev,...rec,deleted:false}); setTimeout(()=>{justDone=null},1500);
   dlg.close(); toast(justDone?'Beaten! '+title+' moved to Finished':editId?'Saved':'Added '+title);
 });
 $('#cancelEdit').onclick=()=>dlg.close();
+$('#pFree').onclick=()=>{form.price.value='0';editPT='free';editBundle=null;$('#pType').textContent='Marked as free'};
+$('#pHumble').onclick=()=>{const id=editId; dlg.close(); openHumble(id)};
+form.price.addEventListener('input',()=>{editPT=null;editBundle=null;$('#pType').textContent=''});
 function setNow(id){ if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
   const g=games.find(x=>x.id===id); nowId=nowId===id?null:id; saveQueue(); toast(nowId?'Now playing: '+(g?g.title:''):'Cleared now playing'); }
 function notDlc(id){ if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
