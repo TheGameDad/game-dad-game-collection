@@ -379,6 +379,8 @@ def apply(updates):
             for k, v in u.items():
                 if k == "scoreSrc" and "score" in u and g.get("score") != u["score"]:
                     continue
+                if k == "dlc" and g.get("notDlc"):
+                    continue   # James confirmed it's a full game
                 if v is None and k in ("appid", "cover", "dlc", "fetch"):
                     g.pop(k, None)   # audit found a wrong Steam match
                     continue

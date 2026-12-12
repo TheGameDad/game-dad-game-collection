@@ -488,7 +488,7 @@ body.ro .beatmini{display:none}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 10:20</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 10:25</span></p>
   </div>
 </aside>
 <div class="content">
@@ -522,6 +522,7 @@ body.ro .beatmini{display:none}
     <button class="btn" type="button" id="finishToday">Finished today</button>
     <button class="btn" type="button" id="queueBtn">Add to queue</button>
     <button class="btn" type="button" id="nowBtn">Now playing</button>
+    <button class="btn" type="button" id="notDlcBtn">Not DLC</button>
     <button class="btn" type="button" id="fetchOne" disabled title="Coming later">Auto-fill from Steam (soon)</button>
     <button class="btn" type="button" id="cancelEdit">Cancel</button>
     <button class="btn" type="button" id="delGame" style="margin-left:auto">Remove</button>
@@ -1047,7 +1048,7 @@ function render(){
           <label><span>Date purchased${hint('purchase date')}</span><input name="purchased" type="date" value="${esc(g.purchased||'')}"></label>
           <label style="grid-column:1/-1"><span>Cover art link${hint('cover art')}</span><input name="cover" type="url" placeholder="https://…" value="${esc(g.cover||'')}"></label>
         </div>
-        <div class="row"><button class="btn primary" type="submit">Save and next</button><button class="btn" type="button" id="attnSkip">Skip</button>${g.dlc?`<button class="btn" type="button" data-edit="${esc(g.id)}">Remove or edit…</button>`:''}</div>
+        <div class="row"><button class="btn primary" type="submit">Save and next</button><button class="btn" type="button" id="attnSkip">Skip</button>${g.dlc?`<button class="btn" type="button" data-notdlc="${esc(g.id)}">It's a full game, not DLC</button><button class="btn" type="button" data-edit="${esc(g.id)}">Remove or edit…</button>`:''}</div>
       </form></div>`;
       const nx=todo.slice(1,25);
       if(nx.length) h+=rowh('Next up',null,`${todo.length-1} more · select one to jump to it`)+rowscroll(nx,{jump:true});
@@ -1323,7 +1324,7 @@ function openEdit(id,preset){
   $('#dlgTitle').textContent=id?'Edit game':'New game';
   form.title.value=g.title||''; form.platform.innerHTML=platOptions(g.platform||''); const np=form.querySelector('.newplat'); if(np) np.remove(); form.score.value=g.score??''; form.ttb.value=g.ttb??'';
   form.purchased.value=g.purchased||''; form.completed.value=g.completed||''; form.played.value=g.played??'';
-  $('#nowBtn').hidden=!id||!!g.completed; $('#nowBtn').textContent=id&&nowId===id?'Stop playing':'Set as now playing'; $('#delGame').hidden=!id; $('#queueBtn').hidden=!id||!!g.completed; $('#queueBtn').textContent=id&&queue.includes(id)?'Remove from queue':'Add to queue';
+  $('#notDlcBtn').hidden=!id||!g.dlc; $('#nowBtn').hidden=!id||!!g.completed; $('#nowBtn').textContent=id&&nowId===id?'Stop playing':'Set as now playing'; $('#delGame').hidden=!id; $('#queueBtn').hidden=!id||!!g.completed; $('#queueBtn').textContent=id&&queue.includes(id)?'Remove from queue':'Add to queue';
   $('#dlgNote').textContent=id&&g.gaps.length?'Missing: '+g.gaps.join(', '):'';
   dlg.showModal(); form.title.focus();
 }
@@ -1338,6 +1339,10 @@ form.addEventListener('submit',e=>{
 $('#cancelEdit').onclick=()=>dlg.close();
 function setNow(id){ if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
   const g=games.find(x=>x.id===id); nowId=nowId===id?null:id; saveQueue(); toast(nowId?'Now playing: '+(g?g.title:''):'Cleared now playing'); }
+function notDlc(id){ if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
+  const g=games.find(x=>x.id===id); save(id,{...(over[id]||{}),dlc:false,notDlc:true}); toast((g?g.title:'Game')+' marked as a full game'); }
+$('#notDlcBtn').onclick=()=>{const id=editId; dlg.close(); notDlc(id);};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-notdlc]'); if(b){e.preventDefault(); notDlc(b.dataset.notdlc);}});
 $('#nowBtn').onclick=()=>{const id=editId; dlg.close(); setNow(id);};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nowset]'); if(b){e.preventDefault(); setNow(b.dataset.nowset);}});
 let hrsId=null;
