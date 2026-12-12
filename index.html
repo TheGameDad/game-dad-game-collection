@@ -362,13 +362,19 @@ a.tile:hover{background:var(--glass)}
 @media(max-width:700px){.attn2{grid-template-columns:minmax(0,1fr)}.attn2 .attn-card{max-width:220px}}
 @media(prefers-reduced-motion:reduce){.fetchrow.busy svg{animation:none}}
 /* spent */
+.countdown{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px 30px;align-items:center;margin:0 0 26px}
+.cdmain{display:flex;flex-direction:column;gap:4px}.cdmain b{font-size:44px;line-height:1.05;letter-spacing:-.02em}
+.cdlist{list-style:none;margin:0;padding:0;display:grid;gap:12px}.cdlist li{color:var(--muted)}.cdlist b{color:var(--ink);margin-right:6px}
+@media(max-width:800px){.countdown{grid-template-columns:minmax(0,1fr)}}
 .spentt{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));margin-bottom:22px}
 .spentt .tile b{font-size:30px}
 .sbars{display:grid;gap:8px}
-.sbar{display:grid;grid-template-columns:minmax(0,110px) minmax(0,1fr) 70px;align-items:center;gap:10px;font-size:14px}
+.sbar{display:grid;grid-template-columns:minmax(0,110px) minmax(0,1fr) auto;align-items:center;gap:10px;font-size:14px}
 .sbar .sy{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sbar .st{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
 .sbar .st i{display:block;height:100%;border-radius:5px;background:var(--good)}
+.st2{display:grid;gap:3px}.st2 i{display:block;height:6px;border-radius:3px;min-width:2px}.st2 .b{background:var(--warn)}.st2 .w{background:var(--good)}
+.sw.bought{background:var(--warn)}.sw.beat{background:var(--good)}
 .sbar .sv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .slist{margin:0;padding:0 0 0 22px;display:grid;gap:8px}
 .slist li{padding-left:4px}.slist li>span{float:right;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:10px}
@@ -524,7 +530,7 @@ body.ro .beatmini{display:none}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 18:20</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 19:00</span></p>
   </div>
 </aside>
 <div class="content">
@@ -945,6 +951,22 @@ function heroCard(g,fromQueue,isNow){
   ${isNow?'':owned?`<p>In your library for ${owned}, since ${esc(fmtDate(g.purchased))}.${fromQueue?' Beat it and a random game from your Backlog list takes its place.':''}</p>`:fromQueue?'<p>Beat it and a random game from your Backlog list takes its place.</p>':''}
   <div class="hbtns"><button class="btn primary" type="button" data-beat="${esc(g.id)}" data-from="${queue.includes(g.id)?'queue':''}">${crown}I've beaten this</button><button class="btn ghost" type="button" data-edit="${esc(g.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-1 4h2v2h-2zm0 4h2v6h-2z"/></svg>Details</button>${isNow?'':`<button class="btn ghost" type="button" data-nowset="${esc(g.id)}">Start playing</button>`}</div></div></article>${isNow?nowBar(g)+'</div>':''}`;
 }
+function countdown(all,fin,back,Y){ // years to clear the backlog at your pace, and the money sitting in it
+  const yrs=[Y-3,Y-2,Y-1], per=yrs.map(y=>fin.filter(g=>g.completed.startsWith(String(y))).length);
+  const pace=per.reduce((a,b)=>a+b,0)/yrs.length; if(!pace||!back.length) return '';
+  const bought=yrs.map(y=>all.filter(g=>(g.purchased||'').startsWith(String(y))).length).reduce((a,b)=>a+b,0)/yrs.length;
+  const left=back.length/pace, done=Y+Math.ceil(left);
+  const hrs=back.reduce((s,g)=>s+(g.ttb&&g.ttb!==g.score?g.ttb:0),0);
+  const hPer=yrs.map(y=>fin.filter(g=>g.completed.startsWith(String(y))).reduce((s,g)=>s+playedH(g),0)).reduce((a,b)=>a+b,0)/yrs.length;
+  const pr=back.filter(g=>g.price!=null), cash=pr.reduce((t,g)=>t+g.price,0), unpr=back.length-pr.length;
+  const net=bought-pace;
+  return `<section class="panel countdown"><div class="cdmain"><span class="note">Backlog countdown</span><b>${fmtN(Math.round(left*10)/10)} years</b><span class="note">to beat all ${back.length.toLocaleString()} games at your pace of ${fmtN(Math.round(pace))} a year (${yrs[0]} to ${yrs[2]}). Done around ${done}, if you stopped buying today.</span></div>
+    <ul class="cdlist">
+      ${hPer&&hrs?`<li><b>${fmtN(Math.round(hrs/hPer*10)/10)} years</b> by hours: about ${Math.round(hrs).toLocaleString()} hours left at ${Math.round(hPer)} hours a year</li>`:''}
+      <li><b>${fmtGBP(cash,0)}</b> sitting in games you haven't beaten${unpr?` (plus ${unpr} without a price)`:''}</li>
+      <li><b>${net>0?'+'+fmtN(Math.round(net)):fmtN(Math.round(net))} a year</b> ${net>0?`the pile grows: you add about ${Math.round(bought)} games a year and beat ${Math.round(pace)}`:`the pile shrinks: you beat more than the ${Math.round(bought)} a year you add`}</li>
+    </ul></section>`;
+}
 function homeView(all,fin,back,gapN){
   const Y=new Date().getFullYear(), ty=yearStats(fin,Y), ly=yearStats(fin,Y-1);
   const recent=[...fin].sort((a,b)=>b.completed.localeCompare(a.completed)).slice(0,14);
@@ -983,6 +1005,7 @@ function homeView(all,fin,back,gapN){
     <a class="tile" href="#attention"><span class="note">Needs attention</span><b>${gapN}</b><span class="note">games missing details</span></a>
     <div class="tile"><span class="note">Robot's next check</span><b id="robotTimer" class="timer">${robotLine()}</b><span class="note">It also runs a few minutes after you add games.</span></div>
   </div>
+  ${countdown(all,fin,back,Y)}
   <div class="hgrid">
     <section class="panel"><h3 class="year">Games beaten per month</h3>
       <div class="legend"><span><i class="sw this"></i>${Y}</span><span><i class="sw last"></i>${Y-1}</span></div>
@@ -1351,6 +1374,16 @@ function spentView(all){
   const byY=years.map(y=>[y,yr(y)]), mx=Math.max(1,...byY.map(x=>x[1]));
   const plats={}; for(const g of priced){const k=g.platform||'No platform'; plats[k]=(plats[k]||0)+g.price}
   const row=(g,extra)=>`<li><button type="button" class="dupt" data-edit="${esc(g.id)}">${esc(g.title)}</button><span>${extra}</span></li>`;
+  const cut=new Date(Date.now()-365*864e5).toISOString().slice(0,10), l12=priced.filter(g=>(g.purchased||'')>=cut).reduce((t,g)=>t+g.price,0);
+  const byM={}; for(const g of priced) if(g.purchased){const k=g.purchased.slice(0,7); byM[k]=(byM[k]||0)+g.price}
+  const bigM=Object.entries(byM).sort((a,b)=>b[1]-a[1])[0];
+  const src=[['Full price',priced.filter(g=>g.price>0&&g.priceType!=='bundle')],['Humble bundles',priced.filter(g=>g.priceType==='bundle')],['Free',priced.filter(g=>g.price===0)]];
+  const srcMx=Math.max(1,...src.map(([,a])=>a.length));
+  const BANDS=[['Free',0,0],['Under £2',0.01,1.99],['£2 to £5',2,4.99],['£5 to £10',5,9.99],['£10 to £20',10,19.99],['£20 to £40',20,39.99],['£40 or more',40,1e9]];
+  const bands=BANDS.map(([l,a,b])=>[l,priced.filter(g=>g.price>=a&&g.price<=b).length]), bMx=Math.max(1,...bands.map(x=>x[1]));
+  const firstW=all.map(g=>(g.completed||'').slice(0,4)).filter(Boolean).sort()[0]||'9999', bbYears=[...new Set(all.map(g=>(g.purchased||'').slice(0,4)).filter(y=>y>=firstW))].sort().reverse().slice(0,8);
+  const bb=bbYears.map(y=>{const b=all.filter(g=>(g.purchased||'').startsWith(y)).length, w=all.filter(g=>(g.completed||'').startsWith(y)).length;return [y,b,w]}), bbMx=Math.max(1,...bb.flatMap(x=>[x[1],x[2]]));
+  const tops=[...new Set(priced.filter(g=>g.priceType==='bundle'&&g.bundle).map(g=>g.bundle))].map(k=>{const a=priced.filter(g=>g.bundle===k);return [k,a.length,a.filter(g=>g.completed).length]}).sort((a,b)=>b[1]-a[1]).slice(0,8);
   const free=priced.filter(g=>g.price===0).length, bund=priced.filter(g=>g.priceType==='bundle'), bundT=bund.reduce((t,g)=>t+g.price,0);
   let h=`<header class="phead"><div><h2 class="view">Spent</h2><p class="intro">What you paid for your games, in pounds. Add a price below, in a game's Details, or with "£24.99" after a title when you add games.</p></div><button class="btn" type="button" data-phopen style="white-space:nowrap">Paste Steam purchase history</button></header>`;
   h+=`<div class="tiles spentt">
@@ -1360,11 +1393,17 @@ function spentView(all){
     <div class="tile"><span class="note">Cost per hour</span><b>${vh?fmtGBP(vp/vh,2):'–'}</b><span class="note">on games you've beaten</span></div>
     <div class="tile"><span class="note">From Humble bundles</span><b>${fmtGBP(bundT,0)}</b><span class="note">${bund.length} game${bund.length===1?'':'s'} · ${free} free game${free===1?'':'s'}</span></div>
     <div class="tile"><span class="note">Still unbeaten</span><b>${fmtGBP(pile,0)}</b><span class="note">paid for games you haven't beaten yet</span></div>
+    <div class="tile"><span class="note">Last 12 months</span><b>${fmtGBP(l12,0)}</b><span class="note">about ${fmtGBP(l12/12,0)} a month</span></div>
+    <div class="tile"><span class="note">Biggest month</span><b>${bigM?fmtGBP(bigM[1],0):'–'}</b><span class="note">${bigM?esc(MN[+bigM[0].slice(5,7)-1]+' '+bigM[0].slice(0,4)):''}</span></div>
   </div>`;
   if(priced.length){
     h+=`<div class="hgrid">
       <div class="panel"><h3 class="year" style="margin-top:0">By year bought</h3><div class="sbars">${byY.map(([y,v])=>`<div class="sbar"><span class="sy">${y}</span><span class="st"><i style="width:${v/mx*100}%"></i></span><span class="sv">${fmtGBP(v,0)}</span></div>`).join('')}</div></div>
       <div class="panel"><h3 class="year" style="margin-top:0">By platform</h3><div class="sbars">${Object.entries(plats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="sbar"><span class="sy">${esc(k)}</span><span class="st"><i style="width:${v/Math.max(...Object.values(plats))*100}%"></i></span><span class="sv">${fmtGBP(v,0)}</span></div>`).join('')}</div></div>
+      <div class="panel"><h3 class="year" style="margin-top:0">Where it came from</h3><div class="sbars">${src.map(([k,a])=>`<div class="sbar"><span class="sy">${k}</span><span class="st"><i style="width:${a.length/srcMx*100}%"></i></span><span class="sv">${a.length} · ${fmtGBP(a.reduce((t,g)=>t+g.price,0),0)}</span></div>`).join('')}</div><p class="note" style="margin:12px 0 0">Number of games, then what you paid in total.</p></div>
+      <div class="panel"><h3 class="year" style="margin-top:0">What you usually pay</h3><div class="sbars">${bands.map(([k,v])=>`<div class="sbar"><span class="sy">${k}</span><span class="st"><i style="width:${v/bMx*100}%"></i></span><span class="sv">${v} game${v===1?'':'s'}</span></div>`).join('')}</div></div>
+      <div class="panel"><h3 class="year" style="margin-top:0">Bought vs beaten</h3><div class="legend"><span><i class="sw bought"></i>Bought</span><span><i class="sw beat"></i>Beaten</span></div><div class="sbars bvb">${bb.map(([y,b,w])=>`<div class="sbar"><span class="sy">${y}</span><span class="st2"><i class="b" style="width:${b/bbMx*100}%"></i><i class="w" style="width:${w/bbMx*100}%"></i></span><span class="sv">${b} / ${w}</span></div>`).join('')}</div></div>
+      <div class="panel"><h3 class="year" style="margin-top:0">Biggest bundles</h3><ol class="slist">${tops.map(([k,n,w])=>`<li>${esc(k.replace(/^Humble /,''))}<span>${w} of ${n} beaten</span></li>`).join('')||'<li class="note">No bundles yet.</li>'}</ol></div>
       <div class="panel"><h3 class="year" style="margin-top:0">Best value</h3><ol class="slist">${val.sort((a,b)=>a.ph-b.ph).slice(0,8).map(x=>row(x.g,`${fmtGBP(x.ph,2)}/hour`)).join('')||'<li class="note">Beat a priced game to see this.</li>'}</ol></div>
       <div class="panel"><h3 class="year" style="margin-top:0">Most expensive</h3><ol class="slist">${[...priced].sort((a,b)=>b.price-a.price).slice(0,8).map(g=>row(g,fmtGBP(g.price,2)+(g.priceType==='bundle'?' <span class="ptag">Humble</span>':''))).join('')}</ol></div>
     </div>`;
