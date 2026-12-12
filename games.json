@@ -857,5 +857,20 @@
 {"title":"The Legend of Zelda: Echoes of Wisdom","platform":"Switch","score":85,"ttb":21,"purchased":"2026-01-28","completed":null,"played":null,"price":30.29,"id":"umxk9w8tb","scoreSrc":"metacritic","cover":"https://howlongtobeat.com/games/152370_The_Legend_of_Zelda_Echoes_of_Wisdom.jpg","lookup":{"date":"2026-12-12","mc":true,"hltb":true}},
 {"title":"The Legend of Zelda: Skyward Sword HD","platform":"Switch","score":81,"ttb":31,"purchased":"2025-09-22","completed":null,"played":null,"price":27.34,"priceType":null,"bundle":null,"id":"umxka82kv","scoreSrc":"metacritic","cover":"https://howlongtobeat.com/games/88748_The_Legend_of_Zelda_Skyward_Sword_HD.jpg","lookup":{"date":"2026-12-12","mc":true,"hltb":true}},
 {"title":"Super Mario Bros. Wonder","purchased":"2025-05-17","score":null,"ttb":null,"platform":"Switch","completed":null,"id":"umxkab2ab705p","scoreSrc":"metacritic","cover":"https://howlongtobeat.com/games/130444_Super_Mario_Bros_Wonder.jpg","lookup":{"date":"2026-12-12","mc":true,"hltb":true},"played":null,"price":29.42,"priceType":null,"bundle":null},
-{"title":"The Legend of Zelda: Tears of the Kingdom","purchased":"2025-04-19","score":96,"ttb":59.5,"platform":"Switch","completed":null,"id":"umxkaenk40omq","played":null,"price":34.74,"priceType":null,"bundle":null,"scoreSrc":"metacritic","cover":"https://howlongtobeat.com/games/72589_The_Legend_of_Zelda_Tears_of_the_Kingdom.png","lookup":{"date":"2026-12-12","mc":true,"hltb":true}}
+{"title":"The Legend of Zelda: Tears of the Kingdom","purchased":"2025-04-19","score":96,"ttb":59.5,"platform":"Switch","completed":null,"id":"umxkaenk40omq","played":null,"price":34.74,"priceType":null,"bundle":null,"scoreSrc":"metacritic","cover":"https://howlongtobeat.com/games/72589_The_Legend_of_Zelda_Tears_of_the_Kingdom.png","lookup":{"date":"2026-12-12","mc":true,"hltb":true}},
+{"title":"Stardew Valley","purchased":"2017-10-11","score":null,"ttb":null,"platform":"Switch","completed":null,"id":"u269fc4aacxcr2","price":10.99},
+{"title":"Snake Pass","purchased":"2017-11-01","score":null,"ttb":null,"platform":"Switch","completed":null,"id":"u269fc4aacggbj","price":7.99},
+{"title":"SteamWorld Dig","purchased":"2018-04-01","score":null,"ttb":null,"platform":"Switch","completed":null,"id":"u269fc4aacyayq","price":4.49},
+{"title":"SteamWorld Dig 2","purchased":"2018-04-01","score":null,"ttb":null,"platform":"Switch","completed":null,"id":"u269fc4aacpg5i","price":11.24},
+{"title":"Mega Man Legacy Collection","purchased":"2018-07-31","score":null,"ttb":null,"platform":"Switch","completed":null,"id":"u269fc4aackt3y","price":8.99},
+{"title":"Dead Cells","purchased":"2018-10-22","score":null,"ttb":null,"platform":"Switch","completed":null,"id":"u269fc4aacm3ze","price":20.68},
+{"title":"Hollow Knight","purchased":"2018-11-24","score":null,"ttb":null,"platform":"Switch","completed":null,"id":"u269fc4aacyjgs","price":9.95},
+{"title":"Celeste","purchased":"2019-05-12","score":null,"ttb":null,"platform":"Switch","completed":null,"id":"u269fc4aacivtp","price":11.55},
+{"title":"Shovel Knight: Treasure Trove","purchased":"2019-05-16","score":null,"ttb":null,"platform":"Switch","completed":null,"id":"u269fc4aacqu4g","price":11.24},
+{"title":"Golf Story","purchased":"2019-09-28","score":null,"ttb":null,"platform":"Switch","completed":null,"id":"u269fc4aac8a4m","price":8.9},
+{"title":"Castlevania Anniversary Collection","purchased":"2023-11-20","score":null,"ttb":null,"platform":"Switch","completed":null,"id":"u269fc4aacypej","price":1.59},
+{"title":"Yooka-Laylee","purchased":"2025-04-17","score":null,"ttb":null,"platform":"Switch","completed":null,"id":"u269fc4aac5epc","price":3.59},
+{"title":"LEGO City Undercover","purchased":"2025-04-17","score":null,"ttb":null,"platform":"Switch","completed":null,"id":"u269fc4aac3cw5","price":3.99},
+{"title":"Dark Souls: Remastered","purchased":"2025-04-17","score":null,"ttb":null,"platform":"Switch","completed":null,"id":"u269fc4aac308g","price":17.49},
+{"title":"Burnout Paradise Remastered","purchased":"2025-07-21","score":null,"ttb":null,"platform":"Switch","completed":null,"id":"u269fc4aac7clw","price":3.99}
 ]
