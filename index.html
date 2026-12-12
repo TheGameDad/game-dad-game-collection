@@ -513,7 +513,7 @@ body.ro .beatmini{display:none}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 12:35</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 11:45</span></p>
   </div>
 </aside>
 <div class="content">
@@ -818,13 +818,14 @@ function table(rows,cols,defKey,defDir,sortable=true){
 let platF='', stF='', attnSkip=new Set(), attnGap='', attnFocus=null, showDups=false;
 function filtered(list){
   const q=$('#q').value.trim().toLowerCase(), p=platF, st=view==='all'?stF:'';
-  return list.filter(g=>(!q||g.title.toLowerCase().includes(q))&&(!p||(p==='-'?!g.platform:g.platform===p))&&(!st||(st==='beaten')===!!g.completed));
+  const tw=p==='2x'?twiceIds():null;
+  return list.filter(g=>(!q||g.title.toLowerCase().includes(q))&&(!p||(p==='-'?!g.platform:p==='2x'?tw.has(g.id):g.platform===p))&&(!st||(st==='beaten')===!!g.completed));
 }
 const isFiltered=()=>!!($('#q').value.trim()||platF||(view==='all'&&stF));
 function syncPills(){
   const used=new Set(games.map(g=>g.platform).filter(Boolean));
   const list=platforms().filter(p=>used.has(p));
-  $('#pills').innerHTML=`<button class="pill" type="button" data-pf="">All platforms</button>${list.map(p=>`<button class="pill" type="button" data-pf="${esc(p)}">${esc(p)}</button>`).join('')}<button class="pill" type="button" data-pf="-">No platform</button>
+  $('#pills').innerHTML=`<button class="pill" type="button" data-pf="">All platforms</button>${list.map(p=>`<button class="pill" type="button" data-pf="${esc(p)}">${esc(p)}</button>`).join('')}<button class="pill" type="button" data-pf="-">No platform</button><button class="pill" type="button" data-pf="2x" title="Games you own on more than one platform">Owned twice</button>
     <span class="sep st" aria-hidden="true"></span><button class="pill st" type="button" data-st="">Any status</button><button class="pill st" type="button" data-st="unbeaten">Unbeaten</button><button class="pill st" type="button" data-st="beaten">Beaten</button>`;
   for(const b of document.querySelectorAll('[data-pf]')) b.setAttribute('aria-pressed',b.dataset.pf===platF);
   for(const b of document.querySelectorAll('[data-st]')) b.setAttribute('aria-pressed',b.dataset.st===stF);
@@ -1387,11 +1388,19 @@ let dupOk=new Set(); try{dupOk=new Set(JSON.parse(localStorage.getItem('gp.notdu
 const EDITION=/\b(goty|game of the year|definitive|remastered|remaster|enhanced|complete|deluxe|ultimate|gold|special|anniversary|directors cut|director s cut|hd|edition|collection|the|a|an|and|of)\b/g;
 const dupKey=t=>norm(t).replace(EDITION,' ').replace(/\s+/g,' ').trim();
 function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+let twMemo=null, twFor=null;
+function twiceIds(){ // games owned on more than one platform (same title, ignoring edition words)
+  if(twFor===games) return twMemo;
+  const by=new Map(); for(const g of games){if(g.dlc||!g.platform) continue; const k=dupKey(g.title); if(k.length<3) continue; if(!by.has(k)) by.set(k,[]); by.get(k).push(g)}
+  const out=new Set(); for(const a of by.values()) if(new Set(a.map(g=>g.platform)).size>1) for(const g of a) out.add(g.id);
+  twFor=games; return twMemo=out;
+}
 function dupGroups(){
   const list=games.filter(g=>!g.dlc), keyed=list.map(g=>({g,k:dupKey(g.title)})).filter(x=>x.k.length>=3);
   const parent=new Map(keyed.map(x=>[x.g.id,x.g.id])), find=a=>{while(parent.get(a)!==a)a=parent.get(a);return a}, join=(a,b)=>parent.set(find(a),find(b));
-  const ok=(a,b)=>!dupOk.has([a,b].sort().join('|'));
-  const byK=new Map(); for(const x of keyed){const o=byK.get(x.k); if(o&&ok(o.g.id,x.g.id)) join(x.g.id,o.g.id); else if(!o) byK.set(x.k,x)}
+  const pl=new Map(keyed.map(x=>[x.g.id,x.g.platform||'']));
+  const ok=(a,b)=>!dupOk.has([a,b].sort().join('|'))&&!(pl.get(a)&&pl.get(b)&&pl.get(a)!==pl.get(b)); // Switch + Steam copies = owned twice, not a duplicate
+  const byK=new Map(), all=new Map(); for(const x of keyed){const os=all.get(x.k)||[]; for(const o of os) if(ok(o.g.id,x.g.id)) join(x.g.id,o.g.id); os.push(x); all.set(x.k,os); if(!byK.has(x.k)) byK.set(x.k,x)}
   const ks=[...byK.values()].sort((a,b)=>a.k.localeCompare(b.k));
   for(let i=0;i<ks.length;i++) for(let j=i+1;j<ks.length;j++){const a=ks[i].k,b=ks[j].k; if(b[0]!==a[0]) break; if(Math.abs(a.length-b.length)>2||a.length<8) continue;
     const nums=t=>(t.match(/\b(\d+|[ivx]+)\b/g)||[]).join(' '); if(nums(a)!==nums(b)) continue;
