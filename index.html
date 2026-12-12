@@ -367,6 +367,7 @@ a.tile:hover{background:var(--glass)}
 .ptable .pcell{width:330px;white-space:nowrap}.ptable .pcell .btn{margin-left:6px}
 .pquick{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
 .hbgrid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end}
+#phText{width:100%;font:inherit;font-size:13px}#phOut{max-height:46vh;overflow:auto;margin-top:10px}.phtab{width:100%;border-collapse:collapse;font-size:13px}.phtab td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}.phtab td.pv{text-align:right;white-space:nowrap}.phtab tr.off td{opacity:.5}
 .hbper{display:grid;gap:2px;padding-bottom:6px}.hbper b{font-size:24px}
 .hbl{display:grid;gap:6px;max-height:220px;overflow:auto;padding:4px 2px}
 .chk{display:flex!important;flex-direction:row!important;align-items:center;gap:8px}
@@ -512,7 +513,7 @@ body.ro .beatmini{display:none}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 11:05</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 12 Dec, 12:10</span></p>
   </div>
 </aside>
 <div class="content">
@@ -566,6 +567,13 @@ body.ro .beatmini{display:none}
   <div class="row"><button class="btn primary" type="button" id="swAdd">Add to Switch</button><span class="note" id="swNote" role="status"></span></div>
 </dialog>
 <dialog id="hrsDlg" aria-labelledby="hrsT"><h2 id="hrsT">Hours played</h2><p class="note" id="hrsG"></p><form id="hrsForm" method="dialog"><label>Total hours so far<input name="h" type="number" min="0" step="0.5" inputmode="decimal"></label><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="hrsCancel">Cancel</button></form></dialog>
+<dialog id="phDlg" class="wide" aria-labelledby="phT"><div class="dhead"><h2 id="phT">Steam purchase history</h2><button class="x" type="button" id="phClose" aria-label="Close">✕</button></div>
+  <p class="note">On Steam, open Account details &gt; View purchase history, scroll to the bottom so every row loads, select the whole page and paste it here. Hardware, wallet top-ups, market and in-game items are skipped. A basket with several games is split evenly between them.</p>
+  <textarea id="phText" rows="8" placeholder="Paste your purchase history here"></textarea>
+  <div class="row"><button class="btn" type="button" id="phPreview">Preview</button><label class="chk"><input type="checkbox" id="phOver"> Replace prices I've already set</label></div>
+  <div id="phOut"></div>
+  <div class="row"><button class="btn primary" type="button" id="phApply" disabled>Save prices</button><button class="btn" type="button" id="phCancel">Cancel</button></div>
+</dialog>
 <dialog id="hbDlg" class="wide" aria-labelledby="hbT"><div class="dhead"><h2 id="hbT">Humble Choice</h2><button class="x" type="button" id="hbClose" aria-label="Close">✕</button></div>
   <p class="note" id="hbIntro"></p>
   <div class="grid hbgrid">
@@ -1237,6 +1245,60 @@ const BEAT_HTML=`<div class="panel"><p class="intro">Paste the list from your no
 let beatRows=[], openBeat=false;
 // ---------- spent: what James paid ----------
 let spentMore=40, editPT=null, editBundle=null, hbIds=[];
+// ---------- Steam purchase history paste (Spent page) ----------
+const PH_MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+const HW_RE=/^(steam (deck|frame|machine|controller|link)|valve index|docking station)|view shipment details|wallet credit|steam community market|gift card/i;
+function parseSteamHistory(text){
+  const L=String(text).replace(/\r/g,'').split('\n'), out=[]; let cur=null;
+  const DATE=/^(\d{1,2}) ([A-Za-z]{3}),? (\d{4})\t?(.*)$/, TYPE=/^(Purchase|In-Game Purchase|Gift Purchase|Refund|Market Transaction|\d+ Market Transactions|Complete)$/i;
+  for(const raw of L){
+    const line=raw.replace(/\s+$/,''), dm=line.match(DATE);
+    if(dm&&PH_MON[dm[2].toLowerCase()]){ if(cur) out.push(cur);
+      cur={date:`${dm[3]}-${String(PH_MON[dm[2].toLowerCase()]).padStart(2,'0')}-${dm[1].padStart(2,'0')}`,items:[],type:null,orig:null,paid:null};
+      const rest=dm[4].trim(); if(rest) cur.items.push(rest); continue; }
+    if(!cur) continue;
+    if(!cur.type){ const t=line.trim(); if(TYPE.test(t)){cur.type=t;continue} if(t) cur.items.push(t.replace(/View Shipment Details$/,'').trim()); continue; }
+    if(cur.paid!=null) continue;
+    let m=line.trim().match(/^£\s*([\d,]+\.\d\d)\s+£\s*([\d,]+\.\d\d)$/);
+    if(m){cur.orig=+m[1].replace(/,/g,'');cur.paid=+m[2].replace(/,/g,'');continue}
+    m=line.match(/^£\s*([\d,]+\.\d\d)\t/); if(m){cur.paid=cur.orig=+m[1].replace(/,/g,'');continue}
+  }
+  if(cur) out.push(cur);
+  return out.map(p=>{
+    const hw=p.items.filter(i=>HW_RE.test(i)), games=p.items.filter(i=>!HW_RE.test(i));
+    const skip=!/^(Purchase|Gift Purchase)$/i.test(p.type||'')?(p.type||'unknown'):(!games.length?'hardware / wallet':null);
+    return {...p,games,hw,skip};
+  });
+}
+function cleanSteamTitle(t){return String(t).replace(/&trade;|™|®|©/g,'').replace(/\((ROW|RoW|WR|EU|UK)\)|\b(ROW)\b/g,'').replace(/\s+-\s+(Standard Edition)$/i,'').replace(/\s+Standard Edition$/i,'').replace(/\s+/g,' ').trim()}
+const PH_ROM={ii:2,iii:3,iv:4,v:5,vi:6,vii:7,viii:8,ix:9,x:10};
+const phKey=t=>norm(cleanSteamTitle(t).replace(/tom clancy'?s/i,'')).split(' ').map(w=>PH_ROM[w]||w).join(' ').replace(/\b(the|edition|game of the year|goty|definitive|remastered|complete|enhanced|standard|ultimate|deluxe|premium|anniversary|legacy|special|gold|slightly better|farewell|single player)\b/g,'').replace(/\s+/g,'');
+const phNum=k=>(k.match(/\d+/g)||[]).join(',');
+function phMatch(item){ if(/\b(upgrade|soundtrack|dlc|season pass)\b/i.test(item)) return null; const k=phKey(item); if(!k) return null;
+  const keys=games.map(g=>[g,phKey(g.title)]); const ex=keys.find(x=>x[1]===k); if(ex) return ex[0];
+  const has=(a,b)=>a.startsWith(b)||a.endsWith(b);
+  const cont=keys.filter(([g,gk])=>gk.length>=6&&k.length>=6&&phNum(gk)===phNum(k)&&(has(k,gk)||has(gk,k)));
+  if(cont.length===1){ const [g,gk]=cont[0], sh=gk.length<k.length?gk:k; if(keys.filter(x=>x[1].includes(sh)).length===1||sh===k) return g; return null }
+  if(cont.length>1) return null;
+  let best=null,bs=0; for(const [g,gk] of keys){ if(phNum(gk)!==phNum(k)) continue; const r=lr(k,gk); if(r>bs){bs=r;best=g} }
+  return bs>=0.88?best:null; }
+let phPlan=[];
+function phPreview(){ const rows=parseSteamHistory($('#phText').value), over_=$('#phOver').checked; phPlan=[]; let h='', skipped=[];
+  for(const p of rows){ if(p.skip||!p.games.length||p.paid==null){ if(p.skip&&p.skip!=='hardware / wallet'&&!/market/i.test(p.skip)) skipped.push(`${p.items.join(', ')} (${p.skip})`); continue }
+    if(p.hw.length){ skipped.push(`${p.games.join(', ')} (bought with ${p.hw.join(', ')}, set this one by hand)`); continue }
+    const each=Math.round(p.paid/p.games.length*100)/100;
+    for(const it of p.games){ const g=phMatch(it), ok=g&&(over_||g.price==null);
+      if(ok) phPlan.push({id:g.id,price:each});
+      h+=`<tr class="${ok?'':'off'}"><td>${esc(fmtDate(p.date))}</td><td>${esc(cleanSteamTitle(it))}${p.games.length>1?` <span class="note">(1 of ${p.games.length})</span>`:''}</td><td>${g?esc(g.title)+(g.price!=null&&!over_?` <span class="note">already ${fmtGBP(g.price,2)}</span>`:''):'<span class="note">Not in your library</span>'}</td><td class="pv">${fmtGBP(each,2)}</td></tr>`; } }
+  $('#phOut').innerHTML=rows.length?`<p class="note"><b>${phPlan.length}</b> game${phPlan.length===1?'':'s'} will be priced.${skipped.length?' Skipped: '+esc(skipped.join('; '))+'.':''}</p><table class="phtab"><tbody>${h}</tbody></table>`:'<p class="note">No purchases found. Paste the whole page, including the dates.</p>';
+  $('#phApply').disabled=!phPlan.length; }
+function openPH(){ if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return} $('#phOut').innerHTML=''; $('#phApply').disabled=true; $('#phDlg').showModal(); }
+$('#phClose').onclick=$('#phCancel').onclick=()=>$('#phDlg').close();
+$('#phPreview').onclick=phPreview; $('#phOver').onchange=()=>{if($('#phOut').innerHTML)phPreview()};
+$('#phApply').onclick=()=>{ if(!phPlan.length) return; for(const {id,price} of phPlan) over[id]={...(over[id]||{}),price,priceType:null,bundle:null};
+  try{localStorage.setItem(PEND_LS,JSON.stringify(over))}catch(e){} rebuild(); schedulePush(); $('#phDlg').close(); toast(`${phPlan.length} game${phPlan.length===1?'':'s'} priced from your Steam history`); phPlan=[]; };
+document.addEventListener('click',e=>{ if(e.target.closest('[data-phopen]')) openPH(); });
+
 const ptLabel=g=>g.priceType==='free'?'Marked as free':g.priceType==='bundle'?`Share of ${g.bundle||'a Humble Choice bundle'}`:'';
 // Humble Choice UK price by month (a best guess; James can change it in the window)
 function hcGuess(ym){ if(ym>='2025-07') return [11.49,'£11.49 a month from July 2025']; if(ym>='2022-02') return [8.99,'£8.99 a month from Feb 2022 to June 2025']; return [14.99,'Humble Choice had a different plan before Feb 2022, so check this price']; }
@@ -1274,7 +1336,7 @@ function spentView(all){
   const plats={}; for(const g of priced){const k=g.platform||'No platform'; plats[k]=(plats[k]||0)+g.price}
   const row=(g,extra)=>`<li><button type="button" class="dupt" data-edit="${esc(g.id)}">${esc(g.title)}</button><span>${extra}</span></li>`;
   const free=priced.filter(g=>g.price===0).length, bund=priced.filter(g=>g.priceType==='bundle'), bundT=bund.reduce((t,g)=>t+g.price,0);
-  let h=`<header class="phead"><div><h2 class="view">Spent</h2><p class="intro">What you paid for your games, in pounds. Add a price below, in a game's Details, or with "£24.99" after a title when you add games.</p></div></header>`;
+  let h=`<header class="phead"><div><h2 class="view">Spent</h2><p class="intro">What you paid for your games, in pounds. Add a price below, in a game's Details, or with "£24.99" after a title when you add games.</p></div><button class="btn" type="button" data-phopen style="white-space:nowrap">Paste Steam purchase history</button></header>`;
   h+=`<div class="tiles spentt">
     <div class="tile"><span class="note">Total spent</span><b>${fmtGBP(tot,0)}</b><span class="note">${priced.length} of ${all.length} games priced</span></div>
     <div class="tile"><span class="note">Average per game</span><b>${priced.length?fmtGBP(tot/priced.length,2):'–'}</b><span class="note">across priced games</span></div>
