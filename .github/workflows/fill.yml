@@ -16,6 +16,12 @@ on:
 permissions:
   contents: write
 
+# One run at a time. A burst of saves from the site queues a single follow-up run
+# (GitHub drops the older waiting ones) instead of starting a run per save.
+concurrency:
+  group: fill
+  cancel-in-progress: false
+
 jobs:
   fill:
     runs-on: ubuntu-latest

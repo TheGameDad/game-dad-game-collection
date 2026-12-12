@@ -510,7 +510,7 @@ def main():
     if not updates:
         return
     filled = sum(1 for u in updates.values() if "score" in u or "ttb" in u or "cover" in u or "appid" in u)
-    for attempt in range(4):
+    for attempt in range(8):
         apply(updates)
         git("add", GAMES)
         if git("diff", "--cached", "--quiet").returncode == 0:
@@ -524,8 +524,10 @@ def main():
         print("push raced with an edit, retrying")
         git("fetch", "origin", "main")
         git("reset", "--hard", "origin/main")
-        time.sleep(5)
-    sys.exit("could not push after retries")
+        time.sleep(min(30, 5 * 2 ** attempt))
+    # The site was saving lots of edits at once. Not an error: the next run (every push, or the
+    # 6-hourly schedule) looks these games up again, so finish quietly instead of emailing a failure.
+    print("could not push after retries; the next run will pick these up")
 
 
 if __name__ == "__main__":
