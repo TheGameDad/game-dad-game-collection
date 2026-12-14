@@ -369,6 +369,8 @@ def lookup(g):
         if h:
             upd["ttb"] = h
     upd["lookup"] = {**(g.get("lookup") or {}), "date": TODAY, "steam": bool(appid), "hltb": "ttb" in upd}
+    if "appid" in upd:
+        upd["lookup"].pop("chk", None)   # a new match gets the audit too (an old check was for a different id)
     return upd
 
 
