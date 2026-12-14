@@ -1,6 +1,7 @@
 {
  "scope": "unbeaten",
  "ids": [
+  "u26a8b83d1dx2e",
   "1",
   "2",
   "3",
@@ -93,7 +94,6 @@
   "umxj4b36r82tw",
   "umxj4b36rnhr9",
   "u269fc4aacivtp",
-  "umxkab2ab705p",
   "103",
   "104",
   "108",
@@ -183,6 +183,7 @@
   "108": "Descenders",
   "109": "Disco Elysium",
   "111": "This War of Mine",
+  "u26a8b83d1dx2e": "Super Mario Galaxy 2",
   "umxj41emj5627": "Half-Life: Alyx",
   "umxkaenk40omq": "The Legend of Zelda: Tears of the Kingdom",
   "umxj41emj1zar": "Chants of Sennaar",
@@ -200,12 +201,32 @@
   "umxj4b36r82tw": "Like a Dragon Gaiden: The Man Who Erased His Name",
   "umxj4b36rnhr9": "Against the Storm",
   "u269fc4aacivtp": "Celeste",
-  "umxkab2ab705p": "Super Mario Bros. Wonder",
   "umxj4b36rjpvg": "Shogun Showdown",
   "umxj4b36r5fo1": "1000xRESIST"
  },
- "updated": "2026-12-12T11:24:40.242Z",
+ "updated": "2026-12-14T08:09:23.391Z",
  "log": [
+  {
+   "kind": "in",
+   "id": "u26a8b83d1dx2e",
+   "title": "Super Mario Galaxy 2",
+   "date": "2026-12-14",
+   "at": "2026-12-14T08:09:23.391Z",
+   "nowRank": 1,
+   "wasRank": null
+  },
+  {
+   "kind": "beaten",
+   "id": "umxkab2ab705p",
+   "title": "Super Mario Bros. Wonder",
+   "date": "2026-12-14",
+   "at": "2026-12-14T08:09:23.391Z",
+   "wasRank": 93,
+   "nowRank": null,
+   "by": [
+    "Super Mario Galaxy 2"
+   ]
+  },
   {
    "kind": "in",
    "id": "umxkab2ab705p",
