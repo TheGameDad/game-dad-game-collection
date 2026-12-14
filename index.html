@@ -497,6 +497,36 @@ body.ro .beatmini{display:none}
 @media(hover:none){.beatmini{opacity:1}}
 @media(prefers-reduced-motion:reduce){.backlog tbody tr,.beatmini{transition:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+/* history */
+.hfiles{display:flex;gap:6px}
+.hcs{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.hc{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+.hc.stale{border-color:var(--warn)}
+.hc summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 16px;cursor:pointer;list-style:none}
+.hc summary::-webkit-details-marker{display:none}
+.hc summary::before{content:'›';color:var(--muted);font-size:18px;line-height:1;transition:transform .15s}
+.hc[open] summary::before{transform:rotate(90deg)}
+.hwho{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.w-robot{color:var(--accent);border-color:currentColor}.w-site{color:var(--ok);border-color:currentColor}.w-claude{color:var(--gold);border-color:currentColor}.w-undo{color:var(--warn);border-color:currentColor}
+.hwho{min-width:6.5em;text-align:center;box-sizing:border-box}
+.hwhen{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:10.5em}
+.phead .row{margin-top:0;flex-wrap:nowrap}
+.hsum{flex:1;min-width:200px}
+.hwarn{font-size:12px;font-weight:600;color:var(--warn);border:1px solid currentColor;border-radius:99px;padding:2px 9px}
+.hwarnp{margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);font-size:14px}
+.hbody{padding:0 16px 14px}
+.hlist,.hq{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.hq{list-style:disc;padding-left:20px;gap:4px}
+.hlist li{border-top:1px solid var(--line);padding-top:8px}
+.hgame{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.hgame .linkbtn{margin-left:auto;font-size:13px}
+.hkind{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.k-added{color:var(--ok)}.k-removed{color:var(--warn)}
+.hlist dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:6px 0 0;font-size:14px}
+.hlist dt{color:var(--muted)}.hlist dd{margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}
+.hthumb{width:30px;height:45px;object-fit:cover;border-radius:3px;vertical-align:middle}
+.hacts{margin-top:12px;align-items:center}
+#hDlgB{max-height:60vh;overflow:auto}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent.replace(/[▲▼]/g,'').trim()||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -517,6 +547,7 @@ body.ro .beatmini{display:none}
     <p class="navh">Manage</p>
     <a href="#attention"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4zM12 10v4.5M12 17.2v.1"/></svg>Needs attention <span class="badge" id="gapBadge" hidden>0</span></a>
     <a href="#spent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 6.5A4.5 4.5 0 0 0 8 8.5V12m0 0v3.5c0 1.5-.8 2.8-2 3.5h12M5.5 12H14"/></svg>Spent</a>
+    <a href="#history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.8 12.5A8.5 8.5 0 1 0 6.2 6M3.5 3.5V8H8M12 7.5V12l3.2 2"/></svg>History</a>
     <a href="#add"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg>Add games</a>
     <a href="#finished" id="logBeatLink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8l4.3 3.8L12 5.5l4.2 6.3 4.3-3.8-1.7 10H5.2zM5.2 20.5h13.6"/></svg>Log beaten games</a>
   </nav>
@@ -530,7 +561,7 @@ body.ro .beatmini{display:none}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 14 Dec, 11:00</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 14 Dec, 12:00</span></p>
   </div>
 </aside>
 <div class="content">
@@ -584,6 +615,7 @@ body.ro .beatmini{display:none}
   <textarea id="swList" style="min-height:160px;margin-top:8px" placeholder="Mario Kart 8 Deluxe £49.99&#10;Metroid Dread&#10;Pikmin 4"></textarea>
   <div class="row"><button class="btn primary" type="button" id="swAdd">Add to Switch</button><span class="note" id="swNote" role="status"></span></div>
 </dialog>
+<dialog id="hDlg" class="wide" aria-labelledby="hDlgT"><div class="dhead"><h2 id="hDlgT">Undo</h2><button class="x" type="button" id="hCancel" aria-label="Close">✕</button></div><div id="hDlgB"></div><div class="row"><button class="btn primary" type="button" id="hGo">Undo it</button><button class="btn" type="button" id="hCancel2" data-hcancel>Cancel</button></div></dialog>
 <dialog id="hrsDlg" aria-labelledby="hrsT"><h2 id="hrsT">Hours played</h2><p class="note" id="hrsG"></p><form id="hrsForm" method="dialog"><label>Total hours so far<input name="h" type="number" min="0" step="0.5" inputmode="decimal"></label><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="hrsCancel">Cancel</button></form></dialog>
 <dialog id="phDlg" class="wide" aria-labelledby="phT"><div class="dhead"><h2 id="phT">Steam purchase history</h2><button class="x" type="button" id="phClose" aria-label="Close">✕</button></div>
   <p class="note">On Steam, open Account details &gt; View purchase history, scroll to the bottom so every row loads, select the whole page and paste it here. Hardware, wallet top-ups, market and in-game items are skipped. A basket with several games is split evenly between them.</p>
@@ -701,7 +733,9 @@ async function push(){
   if(pushing){again=true;return} pushing=true;
   const sent=JSON.stringify(over);
   try{
-    gamesSha=await ghPut('games.json',gamesText(games),gamesSha,'Update games ('+todayISO()+')');
+    const msg=pushMsg||'Update games ('+todayISO()+')';
+    gamesSha=await ghPut('games.json',gamesText(games),gamesSha,msg);
+    if(pushMsg===msg) pushMsg=null;
     base=games.map(({gaps,...g})=>g);
     if(JSON.stringify(over)===sent) over={};
     try{localStorage.setItem(PEND_LS,JSON.stringify(over))}catch(e){}
@@ -799,8 +833,204 @@ async function load(){
   route(); rebuild(); if(Object.keys(over).length) schedulePush(); if(qPending&&canEdit()) saveQueue();
 }
 
+// ---------- history: every save to games.json / queue.json is a git commit, so it can be undone ----------
+const H_FILES={'games.json':'Games','queue.json':'Queue'};
+const H_HIDE=new Set(['lookup','fetch','gaps','deleted']); // robot bookkeeping: still undone, just not listed
+const H_LABEL={title:'Title',platform:'Platform',score:'Score',scoreSrc:'Score from',ttb:'Time to beat',purchased:'Bought',completed:'Beaten',played:'Hours played',price:'Price',priceType:'Price type',bundle:'Bundle',cover:'Cover art',art:'Hero art',app:'Steam app',dlc:'Marked as DLC',notDlc:'Not DLC'};
+let hFile='games.json', pushMsg=null, hPlan=null; const hState={}, hVers=new Map(), hOpen=new Set();
+const repoApi=p=>`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/${p}`;
+const hHdr=()=>cfg.token?hdr():{'Accept':'application/vnd.github+json'};
+const hN=v=>v==null||v===''?null:v, hS=v=>JSON.stringify(hN(v));
+function hVersion(sha,path){ // the file as it was at a commit (null if it didn't exist yet); cached, commits never change
+  const k=sha+':'+path; if(hVers.has(k)) return hVers.get(k);
+  const p=(async()=>{
+    const r=await fetch(`https://raw.githubusercontent.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/${sha}/${path}`).catch(()=>null);
+    if(r&&r.ok) return r.json();
+    if(r&&r.status===404&&!cfg.token) return null;
+    const a=await fetch(api(path)+'?ref='+sha,{headers:hHdr()});
+    if(a.status===404) return null;
+    if(!a.ok) throw new Error('GitHub error '+a.status);
+    return JSON.parse(b64d((await a.json()).content));
+  })();
+  hVers.set(k,p); p.catch(()=>hVers.delete(k)); return p;
+}
+function hWho(c){
+  const n=(c.commit.author&&c.commit.author.name)||'', l=(c.author&&c.author.login)||'', m=c.commit.message||'';
+  if(/\bbot\b|\[bot\]|-bot$/i.test(n+' '+l)) return ['robot','Robot'];
+  if(/^claude/i.test(n)) return ['claude','Claude'];
+  if(/^Merge pull request/.test(m)) return ['pr','Merged change'];
+  if(/^Undo/.test(m)) return ['undo','Undo'];
+  if(/^Update (games|queue|top 100)/.test(m)) return ['site','This site'];
+  if((l||n).toLowerCase()===String(cfg.owner).toLowerCase()) return ['site','You'];
+  return ['other',n||l||'Someone'];
+}
+async function hLoad(fresh){
+  const file=hFile; if(fresh) delete hState[file];
+  const st=hState[file]||(hState[file]={list:[],page:0,more:true,err:'',busy:false});
+  if(st.busy) return; st.busy=true; st.err='';
+  try{
+    const r=await fetch(repoApi(`commits?path=${file}&sha=${encodeURIComponent(cfg.branch)}&per_page=20&page=${st.page+1}`),{headers:hHdr(),cache:'no-store'});
+    if(!r.ok) throw new Error(r.status===403||r.status===429?'GitHub is limiting requests for a while. Connect GitHub to raise the limit, or try again in a few minutes':'GitHub error '+r.status);
+    const js=await r.json(); st.page++; st.more=js.length===20;
+    for(const c of js) if(!st.list.some(x=>x.sha===c.sha)) st.list.push({sha:c.sha,parent:c.parents[0]&&c.parents[0].sha,when:c.commit.committer.date,msg:c.commit.message.split('\n')[0],who:hWho(c),url:c.html_url,diff:null});
+  }catch(e){st.err=e.message}
+  st.busy=false; hPaint(); hDiffAll(file);
+}
+function hPaint(){ if(view==='history'){const v=$('#view'); if(v) v.innerHTML=histView();} }
+async function hDiffAll(file){
+  const st=hState[file]; if(!st||st.diffing) return; st.diffing=true;
+  for(const c of st.list){ if(c.diff) continue;
+    try{ const [b,a]=await Promise.all([hVersion(c.sha,file),c.parent?hVersion(c.parent,file):null]); c.diff=file==='games.json'?gDiff(a,b):qDiff(a,b); }
+    catch(e){ c.diff={err:e.message} }
+    if(hState[file]!==st) break; if(hFile===file){hStale(st);hPaint()}
+  }
+  st.diffing=false; if(hState[file]===st&&st.list.some(c=>!c.diff)) hDiffAll(file);
+}
+function gDiff(a,b){
+  const A=new Map((a||[]).map(g=>[String(g.id),g])), B=new Map((b||[]).map(g=>[String(g.id),g])), out=[];
+  for(const [id,g] of B){ const o=A.get(id);
+    if(!o){out.push({id,kind:'added',title:g.title,rec:g});continue}
+    const f=[]; for(const k of new Set([...Object.keys(o),...Object.keys(g)])) if(k!=='id'&&hS(o[k])!==hS(g[k])) f.push({k,a:hN(o[k]),b:hN(g[k])});
+    if(f.length) out.push({id,kind:'changed',title:g.title,f});
+  }
+  for(const [id,o] of A) if(!B.has(id)) out.push({id,kind:'removed',title:o.title,rec:o});
+  return {games:out};
+}
+function qDiff(a,b){
+  a=a||{}; b=b||{}; const t=id=>{const g=games.find(x=>x.id===String(id));return g?g.title:'a game ('+id+')'}, out=[]; const ts=l=>l.slice(0,6).map(t).join(', ')+(l.length>6?` and ${l.length-6} more`:'');
+  if(hS(a.now)!==hS(b.now)) out.push(b.now?'Now playing set to '+t(b.now):'Stopped playing '+t(a.now));
+  for(const [k,l] of [['ids','Play next'],['backlog','Backlog']]){
+    const x=(a[k]||[]).map(String), y=(b[k]||[]).map(String), ad=y.filter(i=>!x.includes(i)), rm=x.filter(i=>!y.includes(i));
+    if(ad.length) out.push(`Added to ${l}: ${ts(ad)}`);
+    if(rm.length) out.push(`Taken off ${l}: ${ts(rm)}`);
+    if(!ad.length&&!rm.length&&x.join()!==y.join()) out.push(l+' reordered');
+  }
+  return {lines:out,before:a};
+}
+// A save that puts back values an earlier save had changed is what an out-of-date browser tab does.
+function hStale(st){
+  if(hFile!=='games.json') return;
+  st.list.forEach((c,i)=>{
+    if(!c.diff||!c.diff.games||c.who[0]!=='site') return; const hits=[];
+    for(const e of c.diff.games) if(e.kind==='changed') for(const f of e.f){ if(H_HIDE.has(f.k)) continue;
+      for(let j=i+1;j<Math.min(st.list.length,i+30);j++){ const d=st.list[j].diff; if(!d||!d.games) continue;
+        const o=d.games.find(x=>x.id===e.id&&x.kind==='changed'), of=o&&o.f.find(x=>x.k===f.k);
+        if(of){ if(hS(of.b)===hS(f.a)&&hS(of.a)===hS(f.b)) hits.push({title:e.title,k:f.k,c:st.list[j]}); break; }
+      }
+    }
+    c.stale=hits;
+  });
+}
+const hShown=d=>(d&&d.games||[]).filter(e=>e.kind!=='changed'||e.f.some(f=>!H_HIDE.has(f.k)));
+function hWhen(iso){
+  const d=new Date(iso), t=pad(d.getHours())+':'+pad(d.getMinutes()), day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();
+  const diff=Math.round((day(new Date())-day(d))/864e5);
+  return (diff===0?'Today':diff===1?'Yesterday':['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+' '+d.getDate()+' '+MN[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():''))+', '+t;
+}
+function hVal(k,v){
+  if(v==null) return '<i>empty</i>';
+  if((k==='cover'||k==='art')&&/^https:\/\//.test(v)) return `<img class="hthumb" src="${esc(v)}" alt="" loading="lazy">`;
+  if(k==='price') return esc(fmtGBP(+v,2));
+  if((k==='purchased'||k==='completed')&&/^\d{4}-\d\d-\d\d$/.test(v)) return esc(fmtDate(v));
+  if(typeof v==='boolean') return v?'yes':'no';
+  const s=typeof v==='object'?JSON.stringify(v):String(v); return esc(s.length>70?s.slice(0,68)+'…':s);
+}
+function hSummary(c){
+  const d=c.diff; if(!d) return '<span class="note">Working out what changed…</span>'; if(d.err) return `<span class="note">Couldn't load this one (${esc(d.err)})</span>`;
+  if(d.lines) return d.lines.length?esc(d.lines[0])+(d.lines.length>1?` <span class="note">+${d.lines.length-1} more</span>`:''):'<span class="note">No visible change</span>';
+  const s=hShown(d); if(!s.length) return d.games.length?`<span class="note">Robot bookkeeping only (${d.games.length} lookup date${d.games.length===1?'':'s'})</span>`:'<span class="note">No change to games</span>';
+  const n={added:0,removed:0,changed:0}; for(const e of s) n[e.kind]++;
+  const parts=[n.changed&&`${n.changed} changed`,n.added&&`${n.added} added`,n.removed&&`${n.removed} removed`].filter(Boolean).join(' · ');
+  return `<b>${parts}</b> <span class="note">${esc(s.slice(0,3).map(e=>e.title).join(', '))}${s.length>3?` +${s.length-3} more`:''}</span>`;
+}
+function hBody(c){
+  const d=c.diff; if(!d||d.err) return '';
+  const acts=`<div class="row hacts">${d.games&&hShown(d).length||d.lines&&d.lines.length?`<button class="btn" type="button" data-hundo="${c.sha}">Undo this save</button>`:''}<button class="btn" type="button" data-hback="${c.sha}">Go back to before this save</button><a class="note" href="${esc(c.url)}" target="_blank" rel="noopener">View on GitHub</a></div>`;
+  if(d.lines) return `<ul class="hq">${d.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`+acts;
+  const warn=c.stale&&c.stale.length?`<p class="hwarnp">This save put back ${c.stale.length} value${c.stale.length===1?'':'s'} that an earlier save had changed (${esc([...new Set(c.stale.map(s=>s.title))].slice(0,4).join(', '))}). That's usually an old browser tab saving its out-of-date copy. If the earlier change was right, press <b>Undo this save</b>.</p>`:'';
+  const rows=hShown(d).slice(0,200).map(e=>`<li><div class="hgame"><b>${esc(e.title)}</b> <span class="hkind k-${e.kind}">${e.kind}</span><button class="linkbtn" type="button" data-hundo="${c.sha}" data-hid="${esc(e.id)}">Undo for this game</button></div>`+
+    (e.kind==='changed'?`<dl>${e.f.filter(f=>!H_HIDE.has(f.k)).map(f=>`<dt>${esc(H_LABEL[f.k]||f.k)}</dt><dd>${hVal(f.k,f.a)} <span aria-label="became">→</span> ${hVal(f.k,f.b)}</dd>`).join('')}</dl>`:'')+`</li>`).join('');
+  return warn+`<ul class="hlist">${rows}</ul>`+(hShown(d).length>200?`<p class="note">Showing the first 200 of ${hShown(d).length}.</p>`:'')+acts;
+}
+function histView(){
+  const st=hState[hFile]; if(!st) setTimeout(()=>hLoad(),0);
+  const head=`<header class="phead"><div><h2 class="view">History</h2><p class="intro">Every save to your library is kept on GitHub, whether it came from this site, the robot or Claude. Open one to see what changed, and undo it if it was a mistake.</p></div>
+    <div class="row"><span class="hfiles">${Object.entries(H_FILES).map(([f,l])=>`<button class="pill" type="button" data-hfile="${f}" aria-pressed="${f===hFile}">${l}</button>`).join('')}</span><button class="btn" type="button" id="hRefresh">Refresh</button></div></header>`;
+  if(!st||!st.list.length&&st.busy) return head+empty('Loading history from GitHub…');
+  if(!st.list.length) return head+empty(st.err?'Could not load the history: '+st.err:'No saves yet.');
+  return head+(canEdit()?'':`<p class="note">Read only. Connect GitHub to undo.</p>`)+`<div class="hcs">${st.list.map(c=>`<details class="hc${c.stale&&c.stale.length?' stale':''}" data-hsha="${c.sha}"${hOpen.has(c.sha)?' open':''}><summary><span class="hwho w-${c.who[0]}">${esc(c.who[1])}</span><span class="hwhen">${esc(hWhen(c.when))}</span><span class="hsum">${hSummary(c)}</span>${c.stale&&c.stale.length?`<span class="hwarn" title="Looks like an old tab saved over newer changes">Put back ${c.stale.length} older value${c.stale.length===1?'':'s'}</span>`:''}</summary><div class="hbody">${hOpen.has(c.sha)?hBody(c):''}</div></details>`).join('')}</div>`+
+    (st.err?`<p class="note" style="color:var(--warn)">${esc(st.err)}</p>`:'')+(st.more?`<div class="row"><button class="btn" type="button" id="hMore"${st.busy?' disabled':''}>${st.busy?'Loading…':'Show older saves'}</button></div>`:'');
+}
+// Plans: undo one save (only where nothing has changed it since), or put everything back to before a save.
+function hFind(sha){return (hState[hFile]&&hState[hFile].list||[]).find(c=>c.sha===sha)}
+function hUndoPlan(entries){
+  const plan=[], skipped=[];
+  for(const e of entries){ const cur=games.find(g=>g.id===e.id);
+    if(e.kind==='added'){ if(cur) plan.push({id:e.id,del:true,title:e.title,what:'remove it'}); }
+    else if(e.kind==='removed'){ if(!cur) plan.push({id:e.id,rec:e.rec,title:e.title,what:'bring it back'}); }
+    else{ if(!cur){skipped.push(e.title+' (removed since)');continue}
+      const set={}, said=[]; for(const f of e.f){ if(hS(cur[f.k])===hS(f.b)){set[f.k]=f.a; if(!H_HIDE.has(f.k)) said.push(H_LABEL[f.k]||f.k)} else if(!H_HIDE.has(f.k)) skipped.push(`${e.title}: ${H_LABEL[f.k]||f.k} (changed again since)`) }
+      if(said.length) plan.push({id:e.id,set,title:e.title,what:said.join(', ').toLowerCase()+' back'}); }
+  }
+  return {plan,skipped};
+}
+async function hBackPlan(c){
+  const before=await hVersion(c.parent,'games.json'); if(!Array.isArray(before)) throw new Error('there is no earlier copy');
+  const d=gDiff(games.map(({gaps,...g})=>g),before).games, plan=[];
+  for(const e of d){
+    if(e.kind==='added') plan.push({id:e.id,rec:e.rec,title:e.title,what:'bring it back'});
+    else if(e.kind==='removed') plan.push({id:e.id,del:true,title:e.title,what:'remove it'});
+    else{ const set={}; for(const f of e.f) set[f.k]=f.b; const said=e.f.filter(f=>!H_HIDE.has(f.k)).map(f=>H_LABEL[f.k]||f.k); plan.push({id:e.id,set,title:e.title,what:said.length?said.join(', ').toLowerCase()+' back':'robot lookup date',quiet:!said.length}); }
+  }
+  return {plan,skipped:[]};
+}
+function hConfirm(title,intro,p,msg,run){
+  if(!canEdit()){openGh('Paste your token to undo. It is saved in this browser only.');return}
+  const shown=p.plan.filter(x=>!x.quiet);
+  hPlan={plan:p.plan,msg,run}; p.run=run;
+  $('#hDlgT').textContent=title;
+  $('#hDlgB').innerHTML=`<p class="intro">${intro}</p>`+(p.run?'':shown.length?`<ul class="hq">${shown.slice(0,60).map(x=>`<li><b>${esc(x.title)}</b>: ${esc(x.what)}</li>`).join('')}${shown.length>60?`<li class="note">and ${shown.length-60} more</li>`:''}</ul>`:p.plan.length?'<p class="note">Only robot bookkeeping changes.</p>':'<p>Nothing to undo: it already matches.</p>')+
+    (p.skipped.length?`<p class="note">Left alone because they were changed again later: ${esc(p.skipped.slice(0,12).join('; '))}${p.skipped.length>12?' and more':''}.</p>`:'');
+  $('#hGo').disabled=!p.plan.length&&!run; $('#hDlg').showModal();
+}
+function hApply(){
+  const h=hPlan; hPlan=null; $('#hDlg').close(); if(!h) return;
+  if(h.run){h.run();return}
+  for(const p of h.plan){
+    if(p.del) over[p.id]={...(over[p.id]||{}),deleted:true};
+    else if(p.rec){ const {gaps,deleted,...r}=p.rec; over[p.id]={...r,id:p.id,deleted:false}; }
+    else over[p.id]={...(over[p.id]||{}),...p.set,deleted:false};
+  }
+  try{localStorage.setItem(PEND_LS,JSON.stringify(over))}catch(e){}
+  pushMsg=h.msg; rebuild(); schedulePush(); toast('Undone. Saving to GitHub…');
+  setTimeout(()=>{if(view==='history') hLoad(true)},9000);
+}
+document.addEventListener('toggle',e=>{const d=e.target; if(!d.matches||!d.matches('details.hc')) return; const s=d.dataset.hsha;
+  if(d.open){hOpen.add(s); const c=hFind(s); d.querySelector('.hbody').innerHTML=c?hBody(c):''} else hOpen.delete(s);},true);
+document.addEventListener('click',async e=>{
+  const f=e.target.closest('[data-hfile]'); if(f){hFile=f.dataset.hfile; render(); return}
+  if(e.target.closest('#hRefresh')){hLoad(true);return}
+  if(e.target.closest('#hMore')){hLoad();return}
+  if(e.target.closest('#hCancel,#hCancel2')){hPlan=null;$('#hDlg').close();return}
+  if(e.target.closest('#hGo')){hApply();return}
+  const u=e.target.closest('[data-hundo]'), b=e.target.closest('[data-hback]'); if(!u&&!b) return;
+  e.preventDefault(); const c=hFind((u||b).dataset.hundo||(u||b).dataset.hback); if(!c||!c.diff) return;
+  const label=`“${c.msg}” (${hWhen(c.when)})`;
+  if(hFile==='queue.json'){
+    const q=c.diff.before||{};
+    hConfirm(u?'Undo this queue save':'Put the queue back',`Your Play next, Backlog and Now playing go back to how they were just before ${esc(label)}.`,{plan:[],skipped:[]},null,()=>{queue=(q.ids||[]).map(String);backlogL=(q.backlog||[]).map(String);nowId=q.now?String(q.now):null;saveQueue();toast('Queue put back. Saving to GitHub…');setTimeout(()=>{if(view==='history') hLoad(true)},6000)});
+    return;
+  }
+  if(u){ const id=u.dataset.hid, ents=c.diff.games.filter(x=>!id||x.id===id);
+    hConfirm(id?'Undo this change':'Undo this save',`This reverses ${id?'this game\'s part of':'what changed in'} ${esc(label)} and leaves every later change alone.`,hUndoPlan(ents),`Undo ${c.sha.slice(0,7)}: ${c.msg}`.slice(0,120));
+  }else{
+    try{ hConfirm('Go back to before this save',`Every game goes back to how it was just before ${esc(label)}. This also reverses <b>every save made after it</b>, including the robot's.`,await hBackPlan(c),`Undo back to before ${c.sha.slice(0,7)}`); }
+    catch(x){toast('Could not do that: '+x.message)}
+  }
+});
+
 // ---------- views ----------
-const VIEWS=['home','unbeaten','all','queue','finished','switch','attention','spent','add'];
+const VIEWS=['home','unbeaten','all','queue','finished','switch','attention','spent','add','history'];
 let view='unbeaten'; const sortState={};
 const COLS={
   rank:{h:'#',n:1},title:{h:'Title'},score:{h:'Steam score',n:1},ttb:{h:'Hours to beat',n:1},
@@ -850,7 +1080,7 @@ function syncPills(){
   for(const b of document.querySelectorAll('[data-pf]')) b.setAttribute('aria-pressed',b.dataset.pf===platF);
   for(const b of document.querySelectorAll('[data-st]')) b.setAttribute('aria-pressed',b.dataset.st===stF);
   for(const b of document.querySelectorAll('#pills .st')) b.hidden=view!=='all';
-  $('#pills').hidden=view==='add'||view==='queue'||view==='home';
+  $('#pills').hidden=view==='add'||view==='queue'||view==='home'||view==='history';
 }
 const BASE_PLATS=['SteamOS','Steam Frame','Epic Games','Switch','PS5','Xbox'];
 const OLD_PLAT={'PC':'SteamOS','Steam Deck':'SteamOS','Steam Machine':'SteamOS'};
@@ -1042,7 +1272,7 @@ function render(){
   $('#stats').innerHTML=`<span><b>${all.length}</b> games</span><span><b>${fin.length}</b> finished</span><span><b>${back.length}</b> to play</span><span>about <b>${Math.round(hrs).toLocaleString()}</b> hours of backlog</span>`;
   const b=$('#gapBadge'); b.textContent=gapN; b.hidden=!gapN;
   for(const a of document.querySelectorAll('#tabs a')) { if(a.id!=='logBeatLink'&&a.getAttribute('href')==='#'+view) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); }
-  $('#toolbar').hidden=view==='add'||view==='home'||view==='queue'||view==='spent'; $('#sort').hidden=view==='unbeaten'||view==='queue'; syncPills();
+  $('#toolbar').hidden=view==='add'||view==='home'||view==='queue'||view==='spent'||view==='history'; $('#sort').hidden=view==='unbeaten'||view==='queue'; syncPills();
   const v=$('#view'); let h=''; const keepQ=$('#qPaste')?$('#qPaste').value:null, keepN=$('#qNote')?$('#qNote').textContent:'';
   const S=sortSel();
   {const hg=heroGame().hero, amb=$('#ambient'); if(amb) amb.style.setProperty('--amb',hg&&/^https:\/\//.test(hg.cover||'')?`url("${hg.cover.replace(/["\\]/g,'')}")`:'none');}
@@ -1143,6 +1373,8 @@ function render(){
     }
   }else if(view==='spent'){
     h=spentView(filtered(all));
+  }else if(view==='history'){
+    h=histView();
   }else if(view==='add'){
     if(v.querySelector('#paste')) return; // keep the add form intact while data refreshes
     h=`<h2 class="view">Add games</h2>
