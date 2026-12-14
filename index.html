@@ -358,6 +358,12 @@ a.tile:hover{background:var(--glass)}
 .duprow .thumb{width:38px;height:54px;border-radius:6px;object-fit:cover;background:var(--line);flex:none}
 .dupinfo{display:grid;flex:1;min-width:0}
 .dupt{all:unset;cursor:pointer;font-weight:700}.dupt:hover{text-decoration:underline}
+.prerow{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.prerow .thumb{width:38px;height:54px;border-radius:6px;object-fit:cover;background:var(--line);flex:none}
+.prerow.answered .dupinfo{opacity:.75}
+.preact{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
+.preact select{min-height:32px}
+#preBtn small{font-weight:600;opacity:.7;margin-left:4px}
 .dupact{padding-left:50px;font-size:13px;color:var(--muted)}
 @media(max-width:700px){.attn2{grid-template-columns:minmax(0,1fr)}.attn2 .attn-card{max-width:220px}}
 @media(prefers-reduced-motion:reduce){.fetchrow.busy svg{animation:none}}
@@ -836,7 +842,7 @@ async function load(){
 // ---------- history: every save to games.json / queue.json is a git commit, so it can be undone ----------
 const H_FILES={'games.json':'Games','queue.json':'Queue'};
 const H_HIDE=new Set(['lookup','fetch','gaps','deleted']); // robot bookkeeping: still undone, just not listed
-const H_LABEL={title:'Title',platform:'Platform',score:'Score',scoreSrc:'Score from',ttb:'Time to beat',purchased:'Bought',completed:'Beaten',played:'Hours played',price:'Price',priceType:'Price type',bundle:'Bundle',cover:'Cover art',art:'Hero art',app:'Steam app',dlc:'Marked as DLC',notDlc:'Not DLC'};
+const H_LABEL={title:'Title',platform:'Platform',score:'Score',scoreSrc:'Score from',ttb:'Time to beat',purchased:'Bought',completed:'Beaten',played:'Hours played',price:'Price',priceType:'Price type',bundle:'Bundle',cover:'Cover art',art:'Hero art',app:'Steam app',dlc:'Marked as DLC',notDlc:'Not DLC',pre:'Beaten before 2023',dateEst:'Beaten date is a guess',sp:'Steam play'};
 let hFile='games.json', pushMsg=null, hPlan=null; const hState={}, hVers=new Map(), hOpen=new Set();
 const repoApi=p=>`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/${p}`;
 const hHdr=()=>cfg.token?hdr():{'Accept':'application/vnd.github+json'};
@@ -1065,7 +1071,7 @@ function table(rows,cols,defKey,defDir,sortable=true){
     return `<th class="${C.n?'n':''}"${aria}>${so?`<button type="button" data-sort="${c}">${C.h}</button>`:C.h}</th>`}).join('');
   return `<div class="scroll"><table class="stack"><thead><tr>${head}</tr></thead><tbody>${data.map((g,i)=>`<tr>${cols.map(c=>cell(g,c,i)).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
-let platF='', stF='', attnSkip=new Set(), attnGap='', attnFocus=null, showDups=false;
+let platF='', stF='', attnSkip=new Set(), attnGap='', attnFocus=null, showDups=false, showPre=false, preAll=false;
 function filtered(list){
   const q=$('#q').value.trim().toLowerCase(), p=platF, st=view==='all'?stF:'';
   const tw=p==='2x'?twiceIds():null;
@@ -1103,7 +1109,7 @@ function tookStr(a,b){const d=(new Date(b)-new Date(a))/864e5; if(!(d>=0)) retur
   const y=d/365.25; return y<1?Math.round(d/30.44)+' mo':(Math.round(y*10)/10)+(Math.round(y*10)===10?' yr':' yrs');}
 function card(g,o){
   const r=(o.rank&&o.rank.get(g.id))||(o.queue&&o.pos&&o.pos.get(g.id)), done=!!g.completed;
-  const when=done?MN[+g.completed.slice(5,7)-1]+' '+g.completed.slice(0,4):'';
+  const when=done?(g.dateEst==='year'?g.completed.slice(0,4):(g.dateEst?'~':'')+MN[+g.completed.slice(5,7)-1]+' '+g.completed.slice(0,4)):'';
   const took=done&&view==='finished'&&g.purchased?tookStr(g.purchased,g.completed):'';
   const meta=[g.score!=null?`<span title="Steam score">★ ${g.score.toFixed(1)}</span>`:'',g.ttb?`<span title="Time to beat">${esc(fmtN(g.ttb))} h</span>`:''].join('');
   const qn=showQ&&view==='unbeaten'&&!done?queue.indexOf(g.id)+1:0, bn=showQ&&view==='unbeaten'&&!done&&!qn&&backlogL.includes(g.id);
@@ -1343,9 +1349,9 @@ function render(){
     const g=todo[0], dups=showDups?dupGroups():null;
     const GAP_ORDER=['platform','purchase date','time to beat','time to beat looks wrong','Steam score','Metacritic score','cover art','price','looks like DLC, not a game'];
     h=`<header class="phead"><div><h2 class="view">Needs attention</h2><p class="intro">${all_.length} game${all_.length===1?'':'s'} missing details. Work through them one at a time, or press Fetch and the robot looks them up.</p></div>
-      <div class="pactions"><button class="btn${showDups?' primary':''}" type="button" id="dupBtn" aria-pressed="${showDups}">${showDups?'Hide duplicates':'Check for duplicates'}</button></div></header>
+      <div class="pactions"><button class="btn${showPre?' primary':''}" type="button" id="preBtn" aria-pressed="${showPre}">${showPre?'Hide old completions':`Beaten before 2023?${preTodo().length?` <small>${preTodo().length}</small>`:''}`}</button><button class="btn${showDups?' primary':''}" type="button" id="dupBtn" aria-pressed="${showDups}">${showDups?'Hide duplicates':'Check for duplicates'}</button></div></header>
       <div class="gapchips" role="group" aria-label="Show games missing">${[['','All',all_.length],...GAP_ORDER.filter(k=>counts[k]).map(k=>[k,k[0].toUpperCase()+k.slice(1),counts[k]])].map(([k,l,n])=>`<button type="button" class="gchip${attnGap===k?' on':''}" data-gap="${esc(k)}" aria-pressed="${attnGap===k}">${esc(l)}<small>${n}</small></button>`).join('')}</div>`+
-      (dups?dupPanel(dups):'');
+      (showPre?prePanel():'')+(dups?dupPanel(dups):'');
     if(!g) h+=empty(isFiltered()||attnGap?'No games match.':rows.length?`You have skipped the rest. <button class="btn small" type="button" id="attnReset">Bring skipped back</button>`:'Every game is complete.');
     else{
       const miss=new Set(g.gaps), hint=x=>miss.has(x)?' <span class="mtag">missing</span>':'';
@@ -1699,6 +1705,49 @@ function dupGroups(){
   const groups=new Map(); for(const x of keyed){const r=find(x.g.id); if(!groups.has(r)) groups.set(r,[]); groups.get(r).push(x.g)}
   return [...groups.values()].filter(a=>a.length>1).sort((a,b)=>a[0].title.localeCompare(b[0].title));
 }
+// ---------- beaten before 2023: Steam play (g.sp) checklist ----------
+// g.sp = {h: hours played, a: achievements unlocked, of: achievements in game, f/l: first/last unlock date, lp: last played}
+// g.pre = 'beat' (James says he beat it; date still to fill), 'no' (didn't beat it). Beaten-date guesses from achievements set g.dateEst.
+const preCands=()=>games.filter(g=>g.sp&&!g.dlc&&((g.sp.h||0)>=0.5||(g.sp.a||0)>0)&&(!g.completed||g.pre)&&(g.pre||[g.sp.f,g.sp.lp,g.purchased].some(x=>x&&x<'2023')));
+const preTodo=()=>preCands().filter(g=>!g.pre);
+function spLine(sp){const b=[];
+  if(sp.h) b.push(fmtN(sp.h)+' h played');
+  if(sp.of) b.push(`${sp.a||0} of ${sp.of} achievements`);
+  const d=sp.lp||sp.l; if(d) b.push((sp.lp?'last played ':'last achievement ')+d.slice(0,4));
+  return b.join(' · ');}
+function prePanel(){
+  const all=preCands().sort((a,b)=>(b.sp.h||0)-(a.sp.h||0)||((b.sp.a||0)/(b.sp.of||1))-((a.sp.a||0)/(a.sp.of||1))||a.title.localeCompare(b.title));
+  const todo=all.filter(g=>!g.pre), beat=all.filter(g=>g.pre==='beat'), no=all.filter(g=>g.pre==='no');
+  const list=preAll?all:todo;
+  const yrs=[];for(let y=2022;y>=2004;y--)yrs.push(y);
+  const row=g=>{const st=g.pre==='beat'&&g.completed?(g.dateEst==='year'?'Beaten in '+g.completed.slice(0,4):'Beaten '+(g.dateEst?'about ':'')+fmtDate(g.completed)):g.pre==='beat'?'Beaten, date to come':g.pre==='no'?'Not beaten':'';
+    return `<div class="prerow${g.pre?' answered':''}">${/^https:\/\//.test(g.cover||'')?`<img class="thumb" src="${esc(g.cover)}" alt="" loading="lazy" onerror="this.remove()">`:'<span class="thumb"></span>'}
+    <div class="dupinfo"><button type="button" class="dupt" data-edit="${esc(g.id)}">${esc(g.title)}</button><span class="note">${esc(spLine(g.sp))}${g.purchased?` · bought ${esc(g.purchased.slice(0,4))}`:''}${st?` · <b>${esc(st)}</b>`:''}</span></div>
+    <div class="preact">${g.pre==='beat'?`<select data-preyear="${esc(g.id)}" aria-label="Year you beat ${esc(g.title)}"><option value="">Year (optional)</option>${yrs.map(y=>`<option${g.dateEst==='year'&&+g.completed.slice(0,4)===y?' selected':''}>${y}</option>`).join('')}</select>`:''}
+      <button class="btn small${g.pre==='beat'?' primary':''}" type="button" data-pre="beat" data-id="${esc(g.id)}" aria-pressed="${g.pre==='beat'}">👑 I beat it</button><button class="btn small${g.pre==='no'?' primary':''}" type="button" data-pre="no" data-id="${esc(g.id)}" aria-pressed="${g.pre==='no'}">Didn't</button>${g.pre?`<button class="linkbtn" type="button" data-pre="" data-id="${esc(g.id)}">undo</button>`:''}</div></div>`};
+  if(!all.length) return `<div class="panel duppanel"><p class="intro" style="margin:0">No Steam play time loaded yet. Once your Steam hours and achievements are added, games you played before 2023 show here to tick off.</p></div>`;
+  return `<div class="panel duppanel prepanel"><p class="intro" style="margin:0 0 6px">Steam games with play time that you owned before 2023 and aren't marked beaten, most played first. Tick the ones you finished. A rough beaten date is then worked out from your Steam achievements (the story-ending one if there is one, otherwise the last one you unlocked). If a game has no achievements, pick the year.</p>
+    <p class="note" style="margin:0 0 12px">${todo.length} to go · ${beat.length} beaten · ${no.length} not beaten · <button class="linkbtn" type="button" id="preAllBtn">${preAll?'Hide answered':'Show answered'}</button></p>
+    ${list.length?list.map(row).join(''):'<p class="intro" style="margin:12px 0 0">All done. Thanks!</p>'}</div>`;
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#preBtn')){showPre=!showPre;render();return}
+  if(e.target.closest('#preAllBtn')){preAll=!preAll;render();return}
+  const b=e.target.closest('[data-pre]'); if(!b) return;
+  if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
+  const id=b.dataset.id, g=games.find(x=>x.id===id); if(!g) return;
+  const v=b.dataset.pre||null, patch={...(over[id]||{}),pre:v};
+  if(v!=='beat'&&g.dateEst){patch.completed=null;patch.dateEst=null} // undoing clears a guessed date, never one you logged yourself
+  save(id,patch); toast(v==='beat'?'Marked '+g.title+' as beaten':v==='no'?g.title+': not beaten':'Undone');
+});
+document.addEventListener('change',e=>{
+  const s=e.target.closest('[data-preyear]'); if(!s) return;
+  if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
+  const id=s.dataset.preyear, g=games.find(x=>x.id===id); if(!g) return;
+  const y=s.value, patch={...(over[id]||{})};
+  if(y){patch.completed=y+'-07-01';patch.dateEst='year'} else if(g.dateEst==='year'){patch.completed=null;patch.dateEst=null}
+  save(id,patch); toast(y?g.title+': beaten in '+y:'Year cleared');
+});
 function dupPanel(gs){
   if(!gs.length) return `<div class="panel duppanel"><p class="intro" style="margin:0">No duplicates found. Titles are compared without edition words like "Definitive" or "GOTY", and close spellings are caught too.</p></div>`;
   return `<div class="panel duppanel"><p class="intro" style="margin:0 0 14px">${gs.length} possible duplicate${gs.length===1?'':'s'}. Remove the copy you don't want, or mark them as different games.</p>${gs.map(grp=>`<div class="dupgrp">${grp.map(g=>`<div class="duprow">${/^https:\/\//.test(g.cover||'')?`<img class="thumb" src="${esc(g.cover)}" alt="" loading="lazy" onerror="this.remove()">`:'<span class="thumb"></span>'}<div class="dupinfo"><button type="button" class="dupt" data-edit="${esc(g.id)}">${esc(g.title)}</button><span class="note">${esc(g.platform||'No platform')}${g.purchased?` · bought ${esc(fmtDate(g.purchased))}`:''}${g.completed?' · beaten':''}${g.score!=null?` · ★ ${esc(fmtN(g.score))}`:''}</span></div><button class="btn small" type="button" data-duprm="${esc(g.id)}">Remove</button></div>`).join('')}<div class="dupact"><button class="linkbtn" type="button" data-notdup="${esc(grp.map(g=>g.id).join(','))}">Not duplicates</button></div></div>`).join('')}</div>`;
@@ -1809,7 +1858,7 @@ form.addEventListener('submit',e=>{
   const title=form.title.value.trim(); if(!title){form.title.focus();return}
   const rec={title,platform:platVal(form.platform),score:num(form.score.value),ttb:num(form.ttb.value),purchased:form.purchased.value||null,completed:form.completed.value||null,played:num(form.played.value),price:money(form.price.value),priceType:form.bundle.value.trim()?'bundle':editPT==='free'&&money(form.price.value)!=null?'free':null,bundle:form.bundle.value.trim()||null};
   const id=editId||('u'+Date.now().toString(36));
-  const prev=over[id]||{}; const was=editId&&games.find(x=>x.id===editId); justDone=rec.completed&&!(was&&was.completed)?id:null; save(id,{...prev,...rec,deleted:false}); setTimeout(()=>{justDone=null},1500);
+  const prev=over[id]||{}; const was=editId&&games.find(x=>x.id===editId); justDone=rec.completed&&!(was&&was.completed)?id:null; if(was&&was.dateEst&&rec.completed!==was.completed) rec.dateEst=null; save(id,{...prev,...rec,deleted:false}); setTimeout(()=>{justDone=null},1500);
   dlg.close(); toast(justDone?'Beaten! '+title+' moved to Finished':editId?'Saved':'Added '+title);
 });
 $('#cancelEdit').onclick=()=>dlg.close();
