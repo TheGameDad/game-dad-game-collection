@@ -1708,7 +1708,7 @@ function dupGroups(){
 // ---------- beaten before 2023: Steam play (g.sp) checklist ----------
 // g.sp = {h: hours played, a: achievements unlocked, of: achievements in game, f/l: first/last unlock date, lp: last played}
 // g.pre = 'beat' (James says he beat it; date still to fill), 'no' (didn't beat it). Beaten-date guesses from achievements set g.dateEst.
-const preCands=()=>games.filter(g=>g.sp&&!g.dlc&&((g.sp.h||0)>=0.5||(g.sp.a||0)>0)&&(!g.completed||g.pre)&&(g.pre||(g.sp.f||g.sp.lp||g.purchased||'0')<'2023'));
+const preCands=()=>games.filter(g=>g.sp&&!g.dlc&&((g.sp.h||0)>=0.5||(g.sp.a||0)>0)&&(!g.completed||g.pre)&&(g.pre||[g.sp.f,g.sp.lp,g.purchased].some(x=>x&&x<'2023')));
 const preTodo=()=>preCands().filter(g=>!g.pre);
 function spLine(sp){const b=[];
   if(sp.h) b.push(fmtN(sp.h)+' h played');
@@ -1726,7 +1726,7 @@ function prePanel(){
     <div class="preact">${g.pre==='beat'?`<select data-preyear="${esc(g.id)}" aria-label="Year you beat ${esc(g.title)}"><option value="">Year (optional)</option>${yrs.map(y=>`<option${g.dateEst==='year'&&+g.completed.slice(0,4)===y?' selected':''}>${y}</option>`).join('')}</select>`:''}
       <button class="btn small${g.pre==='beat'?' primary':''}" type="button" data-pre="beat" data-id="${esc(g.id)}" aria-pressed="${g.pre==='beat'}">👑 I beat it</button><button class="btn small${g.pre==='no'?' primary':''}" type="button" data-pre="no" data-id="${esc(g.id)}" aria-pressed="${g.pre==='no'}">Didn't</button>${g.pre?`<button class="linkbtn" type="button" data-pre="" data-id="${esc(g.id)}">undo</button>`:''}</div></div>`};
   if(!all.length) return `<div class="panel duppanel"><p class="intro" style="margin:0">No Steam play time loaded yet. Once your Steam hours and achievements are added, games you played before 2023 show here to tick off.</p></div>`;
-  return `<div class="panel duppanel prepanel"><p class="intro" style="margin:0 0 6px">Games you played on Steam before 2023 that aren't marked beaten. Tick the ones you finished. A rough beaten date is then worked out from your Steam achievements (the story-ending one if there is one, otherwise the last one you unlocked). If a game has no achievements, pick the year.</p>
+  return `<div class="panel duppanel prepanel"><p class="intro" style="margin:0 0 6px">Steam games with play time that you owned before 2023 and aren't marked beaten, most played first. Tick the ones you finished. A rough beaten date is then worked out from your Steam achievements (the story-ending one if there is one, otherwise the last one you unlocked). If a game has no achievements, pick the year.</p>
     <p class="note" style="margin:0 0 12px">${todo.length} to go · ${beat.length} beaten · ${no.length} not beaten · <button class="linkbtn" type="button" id="preAllBtn">${preAll?'Hide answered':'Show answered'}</button></p>
     ${list.length?list.map(row).join(''):'<p class="intro" style="margin:12px 0 0">All done. Thanks!</p>'}</div>`;
 }
