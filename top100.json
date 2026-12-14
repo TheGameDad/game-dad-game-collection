@@ -89,6 +89,7 @@
   "100",
   "101",
   "umxj4b36r3gsa",
+  "104",
   "102",
   "umxj4b36r82tw",
   "umxj4b36rnhr9",
@@ -99,8 +100,7 @@
   "umxj4b36rjpvg",
   "umxj4b36r5fo1",
   "111",
-  "umxj7q3bxafg7",
-  "umxj41emjhmra"
+  "umxj7q3bxafg7"
  ],
  "titles": {
   "1": "Stardew Valley",
@@ -178,6 +178,7 @@
   "101": "Symphony of War: The Nephilim Saga",
   "102": "The Stanley Parable: Ultra Deluxe",
   "103": "In Sound Mind",
+  "104": "Fallout",
   "108": "Descenders",
   "109": "Disco Elysium",
   "111": "This War of Mine",
@@ -201,11 +202,31 @@
   "u269fc4aacivtp": "Celeste",
   "umxj4b36rjpvg": "Shogun Showdown",
   "umxj4b36r5fo1": "1000xRESIST",
-  "umxj7q3bxafg7": "Mass Effect 2",
-  "umxj41emjhmra": "The Procession to Calvary"
+  "umxj7q3bxafg7": "Mass Effect 2"
  },
- "updated": "2026-12-14T10:56:14.328Z",
+ "updated": "2026-12-14T11:16:13.577Z",
  "log": [
+  {
+   "kind": "in",
+   "id": "104",
+   "title": "Fallout",
+   "date": "2026-12-14",
+   "at": "2026-12-14T11:16:13.577Z",
+   "nowRank": 89,
+   "wasRank": null
+  },
+  {
+   "kind": "out",
+   "id": "umxj41emjhmra",
+   "title": "The Procession to Calvary",
+   "date": "2026-12-14",
+   "at": "2026-12-14T11:16:13.577Z",
+   "wasRank": 100,
+   "nowRank": 101,
+   "by": [
+    "Fallout"
+   ]
+  },
   {
    "kind": "in",
    "id": "25",
