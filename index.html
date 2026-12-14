@@ -284,6 +284,8 @@ h2.view{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:10px 0 6px}
 /* the numbers sit lower and lighter */
 .statsec{margin-top:46px;padding-top:6px;border-top:1px solid var(--line)}
 .tiles{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+@media(min-width:1280px){.tiles.home6{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:801px) and (max-width:1279px){.tiles.home6{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .tile{background:transparent;border:1px solid var(--line);padding:14px 16px;gap:2px}
 .tile b{font-size:26px;font-weight:800;letter-spacing:-.02em}.tile b.timer{font-size:19px}
 a.tile:hover{background:var(--glass)}
@@ -569,7 +571,7 @@ body.ro .beatmini{display:none}
       <a href="https://github.com/TheGameDad/game-dad-game-collection" target="_blank" rel="noopener">View on GitHub</a>
     </nav>
     <p class="note" id="storeNote">Loading…</p>
-    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 14 Dec, 12:00</span></p>
+    <p class="note copy">© 2026 Game Dad<br><span id="buildTag">Version: 14 Dec, 18:00</span><br><span id="scanTag"></span></p>
   </div>
 </aside>
 <div class="content">
@@ -832,6 +834,7 @@ async function load(){
       try{topFile=await (await fetch('top100.json',{cache:'no-store'})).json()}catch(e){topFile=null}
       try{const qf=await (await fetch('queue.json',{cache:'no-store'})).json(); if(!qPending){queue=qf.ids||[];backlogL=qf.backlog||[];nowId=qf.now||null}}catch(e){}
     }
+    loadScan();
   }catch(e){
     setStatus('Could not reach GitHub ('+e.message+'). Showing the published copy.',true);
     try{base=await (await fetch('games.json',{cache:'no-store'})).json()}catch(x){$('#view').innerHTML=empty('Could not load the game list. Reload the page to try again.');return}
@@ -1121,6 +1124,31 @@ function card(g,o){
 }
 const grid=(rows,o={})=>`<div class="cards">${rows.map(g=>card(g,o)).join('')}</div>`;
 const empty=msg=>`<div class="empty">${msg}</div>`;
+// ---------- monthly email scan (scan.json, written by the scheduled receipt scan) ----------
+let scanInfo=null;
+async function loadScan(){ // newest "Email scan" pull request (open or merged), else the copy on main
+  const api=`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`;
+  try{
+    const prs=await (await fetch(api+'/pulls?state=all&sort=created&direction=desc&per_page=50')).json();
+    for(const pr of Array.isArray(prs)?prs:[]){
+      const m=/<!--\s*scan\s*(\{.*?\})\s*-->/.exec(pr.body||''); if(!m||!/^Email scan/i.test(pr.title)) continue;
+      scanInfo={...JSON.parse(m[1]),pr:pr.html_url,open:pr.state==='open',merged:!!pr.merged_at}; break;
+    }
+  }catch(e){}
+  if(!scanInfo) try{ scanInfo=await (await fetch(`https://raw.githubusercontent.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/main/.github/purchases/scan.json`,{cache:'no-store'})).json() }catch(e){ scanInfo=null }
+  const el=document.getElementById('scanTag'); if(el) el.textContent=scanInfo&&scanInfo.at?'Email scan: '+fmtScanAt(scanInfo.at):'';
+  if(loaded&&view==='home') render();
+}
+function fmtScanAt(iso){const d=new Date(iso); return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
+function nextScan(now=new Date()){ return new Date(now.getFullYear(),now.getMonth()+1,1) } // scheduled for the 1st of each month, mid-morning UK time
+function scanTile(){
+  const s=scanInfo, nx=nextScan().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  if(!s||!s.at) return `<div class="tile"><span class="note">Last email scan</span><b class="timer">Not yet</b><span class="note">Gmail receipts are checked on the 1st of each month. First scan ${esc(nx)}.</span></div>`;
+  const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+  const what=s.receipts?`${pl(s.receipts,'receipt')} found, ${pl(s.added||0,'game')} to add${s.review?`, ${s.review} to check`:''}`:'No new purchases found';
+  const pr=s.pr&&s.open?` <a href="${esc(s.pr)}" target="_blank" rel="noopener">Waiting for you to merge</a>.`:'';
+  return `<div class="tile"><span class="note">Last email scan</span><b class="timer">${esc(fmtScanAt(s.at))}</b><span class="note">${esc(what)}.${pr} Next scan ${esc(nx)}.</span></div>`;
+}
 // ---------- home ----------
 let pick={from:'top',len:'any',id:null};
 function nextRobotRun(now=new Date()){   // cron "17 */6 * * *" in UTC
@@ -1237,12 +1265,13 @@ function homeView(all,fin,back,gapN){
   ${recent.length?rowh('Recently beaten','#finished')+rowscroll(recent):''}
   ${top.length?rowh('Your top 100','#unbeaten','best rated games you haven\'t beaten')+rowscroll(top,{rank}):''}
   <section class="statsec">${rowh(`Your ${Y} in games`)}
-  <div class="tiles">
+  <div class="tiles home6">
     <div class="tile"><span class="note">Beaten in ${Y}</span><b>${ty.n}</b><span class="note">${diff(ty.n,ly.n)} ${Y-1} (${ly.n})</span></div>
     <div class="tile"><span class="note">Hours played in ${Y}</span><b>${ty.exact?'':'~'}${fmtH(ty.h)}</b><span class="note">${Y-1}: ${ly.exact?'':'~'}${fmtH(ly.h)} hours</span></div>
     <div class="tile"><span class="note">Backlog</span><b>${back.length}</b><span class="note">games, about ${Math.round(backH).toLocaleString()} hours to clear${noTtb?` (${noTtb} without a time yet)`:''}${pace?`. At your best pace that's ${fmtN(Math.round(backH/pace*10)/10)} years`:''}</span></div>
     <a class="tile" href="#attention"><span class="note">Needs attention</span><b>${gapN}</b><span class="note">games missing details</span></a>
     <div class="tile"><span class="note">Robot's next check</span><b id="robotTimer" class="timer">${robotLine()}</b><span class="note">It also runs a few minutes after you add games.</span></div>
+    ${scanTile()}
   </div>
   ${countdown(all,fin,back,Y)}
   <div class="hgrid">
