@@ -400,6 +400,17 @@ a.tile:hover{background:var(--glass)}
 .pin{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px;margin:0!important}
 .pin span{color:var(--muted);font-weight:600}
 .pin input{width:100px;min-height:38px;font-variant-numeric:tabular-nums}
+/* wrapped */
+.wrapHero{margin:6px 0 22px;padding:26px 28px;border:1px solid var(--line);border-radius:var(--rcard);background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 18%,transparent),transparent 70%),var(--glass)}
+.wk{margin:0;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:13px;color:light-dark(#8a6a00,var(--gold))}
+.wbig{margin:4px 0 6px;font-size:clamp(26px,4vw,40px);font-weight:800;letter-spacing:-.02em}.wbig b{font-size:clamp(54px,9vw,96px);line-height:1;color:light-dark(#8a6a00,var(--gold));margin-right:10px;font-variant-numeric:tabular-nums}
+.wpick button[aria-current]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 22%,transparent)}
+.ymonths.wmonths{margin:0;height:96px;gap:10px;justify-content:space-between}.ymonths.wmonths i{flex:1;width:auto}.ymonths.wmonths s{width:60%;max-width:26px}.ymonths.wmonths b{font-size:12px;min-height:14px}
+.wmosaic{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}
+.wcov{all:unset;box-sizing:border-box;cursor:pointer;aspect-ratio:2/3;border-radius:5px;overflow:hidden;box-shadow:0 0 0 2px var(--gold)}
+.wcov img{width:100%;height:100%;object-fit:cover;display:block}.wcov.nocov{display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;padding:3px;background:var(--line)}
+.wlist{columns:2 280px;column-gap:32px}.wlist li{break-inside:avoid}
+.wgaps{margin:26px 0}
 /* finished page */
 .yjump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
 .yjump button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:18px;background:var(--glass);font-weight:700;font-size:15px}
@@ -553,6 +564,7 @@ body.ro .beatmini{display:none}
     <a href="#all"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>All</a>
     <a href="#queue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 12h12M4 18h7M16 15.5v5l4-2.5z"/></svg>Queue</a>
     <a href="#finished"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.2 2.6 2.6 4.9-5.4"/></svg>Finished</a>
+    <a href="#wrapped"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.2 5.6 5.8.5-4.4 3.8 1.4 5.8L12 15.7 7 18.7l1.4-5.8L4 9.1l5.8-.5z"/></svg>Wrapped</a>
     <a href="#switch"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><path d="M7.5 10v4M5.5 12h4"/><circle cx="16" cy="11" r=".9"/><circle cx="18" cy="13.2" r=".9"/></svg>Switch</a>
     <p class="navh">Manage</p>
     <a href="#attention"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4zM12 10v4.5M12 17.2v.1"/></svg>Needs attention <span class="badge" id="gapBadge" hidden>0</span></a>
@@ -1041,7 +1053,7 @@ document.addEventListener('click',async e=>{
 });
 
 // ---------- views ----------
-const VIEWS=['home','unbeaten','all','queue','finished','switch','attention','spent','add','history'];
+const VIEWS=['home','unbeaten','all','queue','finished','wrapped','switch','attention','spent','add','history'];
 let view='unbeaten'; const sortState={};
 const COLS={
   rank:{h:'#',n:1},title:{h:'Title'},score:{h:'Steam score',n:1},ttb:{h:'Hours to beat',n:1},
@@ -1084,6 +1096,7 @@ function filtered(list){
 }
 const isFiltered=()=>!!($('#q').value.trim()||platF||(view==='all'&&stF));
 function syncPills(){
+  $('#pills').style.display=view==='wrapped'?'none':'';
   const used=new Set(games.map(g=>g.platform).filter(Boolean));
   const list=platforms().filter(p=>used.has(p));
   $('#pills').innerHTML=`<button class="pill" type="button" data-pf="">All platforms</button>${list.map(p=>`<button class="pill" type="button" data-pf="${esc(p)}">${esc(p)}</button>`).join('')}<button class="pill" type="button" data-pf="-">No platform</button><button class="pill" type="button" data-pf="2x" title="Games you own on more than one platform">Owned twice</button>
@@ -1309,7 +1322,7 @@ function render(){
   $('#stats').innerHTML=`<span><b>${all.length}</b> games</span><span><b>${fin.length}</b> finished</span><span><b>${back.length}</b> to play</span><span>about <b>${Math.round(hrs).toLocaleString()}</b> hours of backlog</span>`;
   const b=$('#gapBadge'); b.textContent=gapN; b.hidden=!gapN;
   for(const a of document.querySelectorAll('#tabs a')) { if(a.id!=='logBeatLink'&&a.getAttribute('href')==='#'+view) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); }
-  $('#toolbar').hidden=view==='add'||view==='home'||view==='queue'||view==='spent'||view==='history'; $('#sort').hidden=view==='unbeaten'||view==='queue'; syncPills();
+  $('#toolbar').hidden=view==='add'||view==='home'||view==='queue'||view==='spent'||view==='history'||view==='wrapped'; $('#sort').hidden=view==='unbeaten'||view==='queue'; syncPills();
   const v=$('#view'); let h=''; const keepQ=$('#qPaste')?$('#qPaste').value:null, keepN=$('#qNote')?$('#qNote').textContent:'';
   const S=sortSel();
   {const hg=heroGame().hero, amb=$('#ambient'); if(amb) amb.style.setProperty('--amb',hg&&/^https:\/\//.test(hg.cover||'')?`url("${hg.cover.replace(/["\\]/g,'')}")`:'none');}
@@ -1408,6 +1421,8 @@ function render(){
       const nx=todo.slice(1,25);
       if(nx.length) h+=rowh('Next up',null,`${todo.length-1} more · select one to jump to it`)+rowscroll(nx,{jump:true});
     }
+  }else if(view==='wrapped'){
+    h=wrappedView(all);
   }else if(view==='spent'){
     h=spentView(filtered(all));
   }else if(view==='history'){
@@ -1633,6 +1648,90 @@ document.addEventListener('click',e=>{
   const hb=e.target.closest('[data-humble]'); if(hb){openHumble(hb.dataset.humble);return}
 });
 
+// ---------- Wrapped: one year in games ----------
+let wrapYear=String(new Date().getFullYear());
+function wrappedView(all){
+  const fin=oneBeat(all.filter(g=>g.completed)), Y=wrapYear;
+  const yrs=[...new Set([...fin.map(g=>g.completed.slice(0,4)),...all.map(g=>(g.purchased||'').slice(0,4))].filter(y=>/^\d{4}$/.test(y)&&y>='2019'))];
+  const thisY=String(new Date().getFullYear()); if(!yrs.includes(thisY)) yrs.push(thisY); yrs.sort().reverse();
+  const inY=(d,y)=>(d||'').startsWith(y);
+  const stats=y=>{const beat=fin.filter(g=>inY(g.completed,y)), bought=all.filter(g=>inY(g.purchased,y)), priced=bought.filter(g=>g.price!=null);
+    return {beat,bought,priced,spent:priced.reduce((t,g)=>t+g.price,0),hours:beat.reduce((t,g)=>t+playedH(g),0)}};
+  const s=stats(Y), P=stats(String(+Y-1)), beat=s.beat.slice().sort((a,b)=>a.completed.localeCompare(b.completed));
+  const pick=(label)=>`<nav class="yjump wpick" aria-label="Pick a year">${yrs.map(y=>`<button type="button" data-wyear="${y}"${y===Y?' aria-current="true"':''}>${y}</button>`).join('')}</nav>`;
+  let h=`<header class="phead"><div><h2 class="view">Wrapped</h2><p class="intro">Your year in games. Pick a year to look back.</p></div></header>${pick()}`;
+  if(!beat.length&&!s.bought.length){return h+empty(`Nothing recorded for ${Y} yet.`)}
+  const dlt=(a,b,f)=>b?(a===b?'same as':a>b?'up from':'down from')+' '+f(b)+' in '+(+Y-1):'';
+  const hx=beat.length&&beat.every(g=>g.played!=null), dated=s.beat.filter(g=>g.dateEst).length;
+  // months
+  const mc=Array(12).fill(0); for(const g of beat) mc[+g.completed.slice(5,7)-1]++;
+  const mx=Math.max(...mc,1), busy=mc.indexOf(Math.max(...mc));
+  const bar=(rows,fmt,max)=>`<div class="sbars">${rows.map(([k,v,t])=>`<div class="sbar"><span class="sy">${esc(k)}</span><span class="st"><i style="width:${v/(max||Math.max(1,...rows.map(r=>r[1])))*100}%"></i></span><span class="sv">${t??fmt(v)}</span></div>`).join('')}</div>`;
+  const btn=g=>`<button type="button" class="dupt" data-edit="${esc(g.id)}">${esc(g.title)}</button>`;
+  const li=(g,x)=>`<li>${btn(g)}<span>${x}</span></li>`;
+  // headline tiles
+  const avgScore=(()=>{const a=beat.filter(g=>g.score!=null);return a.length?a.reduce((t,g)=>t+g.score,0)/a.length:null})();
+  const cleared=beat.filter(g=>g.purchased&&g.purchased.slice(0,4)<Y).length;
+  const bundleN=s.bought.filter(g=>g.priceType==='bundle').length, freeN=s.priced.filter(g=>g.price===0).length;
+  h+=`<section class="wrapHero"><p class="wk">${esc(Y)} in games</p><p class="wbig"><b>${beat.length}</b> game${beat.length===1?'':'s'} beaten</p><p class="note">${beat.length?`${hx?fmtN(Math.round(s.hours)):'About '+Math.round(s.hours)} hours of play${beat.length?`, ${cleared} of them bought in an earlier year`:''}.`:'No beaten games logged for this year.'}${Y===thisY?' The year isn\'t over yet.':''}</p></section>`;
+  h+=`<div class="tiles spentt">
+    <div class="tile"><span class="note">Games beaten</span><b>${beat.length}</b><span class="note">${dlt(beat.length,P.beat.length,String)}</span></div>
+    <div class="tile"><span class="note">Hours played</span><b>${Math.round(s.hours)}</b><span class="note">${hx?'exact hours':'part estimated from length'}${P.hours?', '+dlt(Math.round(s.hours),Math.round(P.hours),String):''}</span></div>
+    <div class="tile"><span class="note">Games added</span><b>${s.bought.length}</b><span class="note">${dlt(s.bought.length,P.bought.length,String)}</span></div>
+    <div class="tile"><span class="note">Spent on games</span><b>${fmtGBP(s.spent,0)}</b><span class="note">${s.priced.length} of ${s.bought.length} priced${P.spent?', '+dlt(Math.round(s.spent),Math.round(P.spent),v=>'£'+v):''}</span></div>
+    <div class="tile"><span class="note">Average score beaten</span><b>${avgScore!=null?avgScore.toFixed(1)+'%':'–'}</b><span class="note">Steam review score</span></div>
+    <div class="tile"><span class="note">Busiest month</span><b>${beat.length?MN[busy]:'–'}</b><span class="note">${beat.length?mc[busy]+' game'+(mc[busy]===1?'':'s')+' beaten':''}</span></div>
+    <div class="tile"><span class="note">Backlog</span><b>${s.bought.length-beat.length>=0?'+':'−'}${Math.abs(s.bought.length-beat.length)}</b><span class="note">${s.bought.length} added, ${beat.length} beaten</span></div>
+    <div class="tile"><span class="note">Free or bundled</span><b>${freeN+bundleN}</b><span class="note">${freeN} free, ${bundleN} from bundles, of ${s.bought.length} added</span></div>
+  </div>`;
+  if(beat.length){
+    h+=`<div class="panel"><h3 class="year" style="margin-top:0">Beaten month by month</h3><div class="ymonths wmonths" aria-label="Games beaten per month">${mc.map((n,i)=>`<i title="${MN[i]}: ${n}"><s style="--h:${n?Math.max(14,n/mx*100):0}%"></s><b>${n||''}</b><em>${MN[i]}</em></i>`).join('')}</div></div>`;
+    const withH=beat.filter(g=>playedH(g)>0), longest=withH.slice().sort((a,b)=>playedH(b)-playedH(a)).slice(0,5);
+    const rated=beat.filter(g=>g.score!=null).sort((a,b)=>b.score-a.score).slice(0,5);
+    const waits=beat.filter(g=>g.purchased).map(g=>({g,d:(toDate(g.completed)-toDate(g.purchased))/864e5})).filter(x=>x.d>=0);
+    const slow=waits.slice().sort((a,b)=>b.d-a.d).slice(0,5), quick=waits.slice().sort((a,b)=>a.d-b.d).slice(0,5);
+    const pl={}; for(const g of beat){const k=g.platform||'No platform set'; pl[k]=(pl[k]||0)+1}
+    const plH={}; for(const g of beat){const k=g.platform||'No platform set'; plH[k]=(plH[k]||0)+playedH(g)}
+    const plRows=Object.entries(pl).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,v,`${v} · ${Math.round(plH[k])} h`]);
+    h+=`<div class="hgrid">
+      <div class="panel"><h3 class="year" style="margin-top:0">Longest games you beat</h3><ol class="slist">${longest.map(g=>li(g,fmtN(Math.round(playedH(g)*10)/10)+' h'+(g.played==null?' <span class="ptag">est.</span>':''))).join('')||'<li class="note">No hours recorded.</li>'}</ol></div>
+      <div class="panel"><h3 class="year" style="margin-top:0">Highest rated you beat</h3><ol class="slist">${rated.map(g=>li(g,g.score.toFixed(1)+'%')).join('')||'<li class="note">No scores yet.</li>'}</ol></div>
+      <div class="panel"><h3 class="year" style="margin-top:0">Longest wait before you beat it</h3><ol class="slist">${slow.map(x=>li(x.g,tookStr(x.g.purchased,x.g.completed))).join('')||'<li class="note">No purchase dates.</li>'}</ol></div>
+      <div class="panel"><h3 class="year" style="margin-top:0">Beaten the quickest after buying</h3><ol class="slist">${quick.map(x=>li(x.g,tookStr(x.g.purchased,x.g.completed))).join('')||'<li class="note">No purchase dates.</li>'}</ol></div>
+      <div class="panel"><h3 class="year" style="margin-top:0">Platforms you beat games on</h3>${bar(plRows,String)}</div>
+      <div class="panel"><h3 class="year" style="margin-top:0">Your beaten games</h3><div class="wmosaic">${beat.map(g=>/^https:\/\//.test(g.cover||'')?`<button type="button" class="wcov" data-edit="${esc(g.id)}" title="${esc(g.title)} · ${esc(fmtDate(g.completed))}"><img src="${esc(g.cover)}" alt="${esc(g.title)}" loading="lazy" onerror="this.parentNode.classList.add('nocov')"></button>`:`<button type="button" class="wcov nocov" data-edit="${esc(g.id)}" title="${esc(g.title)}">${esc(g.title)}</button>`).join('')}</div></div>
+    </div>`;
+    h+=rowh('Everything you beat',null,`${beat.length} in date order`)+`<div class="panel"><ol class="slist wlist">${beat.map(g=>li(g,esc(fmtDate(g.completed))+(g.dateEst?' <span class="ptag">date est.</span>':''))).join('')}</ol></div>`;
+  }
+  if(s.bought.length){
+    const pl={}; for(const g of s.bought){const k=g.platform||'No platform set'; pl[k]=(pl[k]||0)+1}
+    const big=s.priced.slice().sort((a,b)=>b.price-a.price).slice(0,5);
+    const val=beat.filter(g=>g.price!=null&&g.price>0&&playedH(g)>0).map(g=>({g,ph:g.price/playedH(g)})).sort((a,b)=>a.ph-b.ph).slice(0,5);
+    const byM=Array(12).fill(0); for(const g of s.priced) if(g.purchased.length>=7) byM[+g.purchased.slice(5,7)-1]+=g.price;
+    h+=rowh('Spending and new games',null,`${Y} purchases`)+`<div class="hgrid">
+      <div class="panel"><h3 class="year" style="margin-top:0">Spent each month</h3>${bar(byM.map((v,i)=>[MN[i],v]),v=>fmtGBP(v,0))}</div>
+      <div class="panel"><h3 class="year" style="margin-top:0">Games added by platform</h3>${bar(Object.entries(pl).sort((a,b)=>b[1]-a[1]),v=>v+' game'+(v===1?'':'s'))}</div>
+      <div class="panel"><h3 class="year" style="margin-top:0">Most expensive</h3><ol class="slist">${big.map(g=>li(g,fmtGBP(g.price,2))).join('')||'<li class="note">No prices yet.</li>'}</ol></div>
+      <div class="panel"><h3 class="year" style="margin-top:0">Best value you beat (bought and beaten this year or earlier)</h3><ol class="slist">${val.map(x=>li(x.g,fmtGBP(x.ph,2)+'/hour')).join('')||'<li class="note">Nothing priced and beaten.</li>'}</ol></div>
+    </div>`;
+  }
+  // top 100 changes: only what the change log recorded
+  const tl=topLog.filter(e=>(e.date||'').startsWith(Y)), cnt=k=>tl.filter(e=>e.kind===k).length;
+  h+=rowh('Top 100',null,'from the change log');
+  if(tl.length){
+    const up=tl.filter(e=>e.kind==='moved'&&e.nowRank<e.wasRank).sort((a,b)=>(b.wasRank-b.nowRank)-(a.wasRank-a.nowRank)).slice(0,5), ent=tl.filter(e=>e.kind==='in').slice(0,6);
+    h+=`<div class="hgrid"><div class="panel"><h3 class="year" style="margin-top:0">What changed</h3>${bar([['Entered',cnt('in')],['Dropped out',cnt('out')+cnt('removed')],['Beaten',cnt('beaten')],['Moved',cnt('moved')]],v=>v)}<p class="note" style="margin:10px 0 0">The log starts on ${esc(fmtDate(topLog[topLog.length-1].date))}, so earlier changes aren't counted.</p></div>
+      <div class="panel"><h3 class="year" style="margin-top:0">Biggest climbs</h3><ol class="slist">${up.map(e=>`<li>${esc(e.title)}<span>#${e.wasRank} → #${e.nowRank}</span></li>`).join('')||'<li class="note">No climbs logged.</li>'}</ol></div>
+      <div class="panel"><h3 class="year" style="margin-top:0">New in the top 100</h3><ol class="slist">${ent.map(e=>`<li>${esc(e.title)}<span>#${e.nowRank}</span></li>`).join('')||'<li class="note">None logged.</li>'}</ol></div></div>`;
+  }else h+=empty(`No top 100 changes were logged in ${Y}. The log only started recording in ${topLog.length?esc(fmtDate(topLog[topLog.length-1].date)):'December 2026'}.`);
+  // gaps
+  const gaps=[]; if(dated) gaps.push(`${dated} finish date${dated===1?' is':'s are'} estimated`);
+  const noH=beat.filter(g=>g.played==null).length; if(noH) gaps.push(`${noH} beaten game${noH===1?' has':'s have'} no hours of your own, so the typical length is used`);
+  const noP=s.bought.length-s.priced.length; if(noP) gaps.push(`${noP} game${noP===1?'':'s'} added this year ${noP===1?'has':'have'} no price`);
+  gaps.push('"Added" means the purchase date, and the site doesn\'t record when you started a game or how many hours you played in each year');
+  h+=`<p class="note wgaps"><b>Gaps in the data:</b> ${gaps.join('; ')}.</p>`;
+  return h;
+}
 function spentView(all){
   const priced=all.filter(g=>g.price!=null), un=all.filter(g=>g.price==null).sort((a,b)=>(b.purchased||'').localeCompare(a.purchased||'')||a.title.localeCompare(b.title));
   const tot=priced.reduce((t,g)=>t+g.price,0), Y=new Date().getFullYear();
@@ -2095,6 +2194,7 @@ $('#copyTsv').onclick=()=>copy(['Game Title\tDate Purchased\tSteam Score\tTime t
   ...sortRows(games,'score','desc').map(g=>[g.title,fmtDate(g.purchased),fmtN(g.score,2),fmtN(g.ttb),g.platform||'',fmtDate(g.completed),timePassed(g.purchased,g.completed)].join('\t'))].join('\n'),'Copied, paste into your spreadsheet');
 $('#copyJson').onclick=()=>copy(JSON.stringify(games.map(({gaps,...g})=>g),null,1),'Copied JSON');
 document.addEventListener('click',e=>{
+  const wy=e.target.closest('[data-wyear]'); if(wy){wrapYear=wy.dataset.wyear; render(); return}
   const t=e.target.closest('[data-edit],[data-sort],[data-new],#preview,#doAdd,#beatPreview,#beatApply,#swAdd'); if(!t) return;
   if(t.dataset.edit) openEdit(t.dataset.edit);
   else if(t.dataset.sort){const k=t.dataset.sort,cur=sortState[view]||{};
