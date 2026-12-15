@@ -56,6 +56,8 @@ td.t button{all:unset;cursor:pointer;color:var(--ink)}td.t button:hover{text-dec
 .done{color:var(--ok);font-size:13px;margin-left:6px;white-space:nowrap}
 .gap{color:var(--warn);font-size:13px}
 .empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius);margin:12px 0}
+.wnotes{list-style:none;margin:0;padding:0;display:grid;gap:14px}.wnotes p{margin:4px 0 0;white-space:pre-wrap}
+.gnote{margin:4px 0 0;font-size:12px;line-height:1.35;opacity:.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
 label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
@@ -612,6 +614,7 @@ body.ro .beatmini{display:none}
     <label>Date completed<input name="completed" type="date"></label>
     <label>Hours played<input name="played" inputmode="decimal" placeholder="e.g. 7"></label>
     <label>Price paid (£)<input name="price" inputmode="decimal" placeholder="e.g. 24.99"><span class="pquick"><button class="btn small" type="button" id="pFree">Free</button><button class="btn small" type="button" id="pHumble">Humble Choice…</button><span class="note" id="pType"></span></span></label>
+    <label style="grid-column:1/-1">Notes (how you felt about it)<textarea name="notes" rows="3" style="min-height:80px;font-family:inherit"></textarea></label>
     <label style="grid-column:1/-1">Bought in (bundle)<input name="bundle" list="bundleList" placeholder="e.g. Humble Indie Bundle 8 2013-05, blank if bought on its own"><datalist id="bundleList"></datalist></label>
   </div>
   <div class="row">
@@ -638,6 +641,7 @@ body.ro .beatmini{display:none}
   <div class="row"><button class="btn primary" type="button" id="swAdd">Add to Switch</button><span class="note" id="swNote" role="status"></span></div>
 </dialog>
 <dialog id="hDlg" class="wide" aria-labelledby="hDlgT"><div class="dhead"><h2 id="hDlgT">Undo</h2><button class="x" type="button" id="hCancel" aria-label="Close">✕</button></div><div id="hDlgB"></div><div class="row"><button class="btn primary" type="button" id="hGo">Undo it</button><button class="btn" type="button" id="hCancel2" data-hcancel>Cancel</button></div></dialog>
+<dialog id="noteDlg" aria-labelledby="noteT"><h2 id="noteT">How was it?</h2><p class="note" id="noteG"></p><form id="noteForm" method="dialog"><textarea name="n" rows="5" style="min-height:130px;font-family:inherit" placeholder="Your thoughts: how it felt, what stuck with you, would you recommend it..."></textarea><div class="row"><button class="btn primary" type="submit">Save note</button><button class="btn" type="button" id="noteSkip">Skip</button></div><p class="note">You can add or change this later from the game's details.</p></form></dialog>
 <dialog id="hrsDlg" aria-labelledby="hrsT"><h2 id="hrsT">Hours played</h2><p class="note" id="hrsG"></p><form id="hrsForm" method="dialog"><label>Total hours so far<input name="h" type="number" min="0" step="0.5" inputmode="decimal"></label><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="hrsCancel">Cancel</button></form></dialog>
 <dialog id="phDlg" class="wide" aria-labelledby="phT"><div class="dhead"><h2 id="phT">Steam purchase history</h2><button class="x" type="button" id="phClose" aria-label="Close">✕</button></div>
   <p class="note">On Steam, open Account details &gt; View purchase history, scroll to the bottom so every row loads, select the whole page and paste it here. Hardware, wallet top-ups, market and in-game items are skipped. A basket with several games is split evenly between them.</p>
@@ -859,7 +863,7 @@ async function load(){
 // ---------- history: every save to games.json / queue.json is a git commit, so it can be undone ----------
 const H_FILES={'games.json':'Games','queue.json':'Queue'};
 const H_HIDE=new Set(['lookup','fetch','gaps','deleted']); // robot bookkeeping: still undone, just not listed
-const H_LABEL={title:'Title',platform:'Platform',score:'Score',scoreSrc:'Score from',ttb:'Time to beat',purchased:'Bought',completed:'Beaten',played:'Hours played',price:'Price',priceType:'Price type',bundle:'Bundle',cover:'Cover art',art:'Hero art',app:'Steam app',dlc:'Marked as DLC',notDlc:'Not DLC',pre:'Beaten before 2023',dateEst:'Beaten date is a guess',sp:'Steam play'};
+const H_LABEL={title:'Title',platform:'Platform',score:'Score',scoreSrc:'Score from',ttb:'Time to beat',purchased:'Bought',completed:'Beaten',played:'Hours played',price:'Price',priceType:'Price type',bundle:'Bundle',cover:'Cover art',art:'Hero art',app:'Steam app',dlc:'Marked as DLC',notDlc:'Not DLC',pre:'Beaten before 2023',dateEst:'Beaten date is a guess',sp:'Steam play',notes:'Notes'};
 let hFile='games.json', pushMsg=null, hPlan=null; const hState={}, hVers=new Map(), hOpen=new Set();
 const repoApi=p=>`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/${p}`;
 const hHdr=()=>cfg.token?hdr():{'Accept':'application/vnd.github+json'};
@@ -1133,7 +1137,7 @@ function card(g,o){
   const qn=showQ&&view==='unbeaten'&&!done?queue.indexOf(g.id)+1:0, bn=showQ&&view==='unbeaten'&&!done&&!qn&&backlogL.includes(g.id);
   return `<article class="card${done?' done':''}${qn?' inq':''}${bn?' inb':''}${g.id===justDone?' cheer':''}">
 <button class="cover" type="button" ${o.jump?'data-attnjump':'data-edit'}="${esc(g.id)}" title="${esc(g.title)}" style="--h:${hue(g.title)}" aria-label="Edit ${esc(g.title)}${done?', beaten':''}"><span class="art">${/^https:\/\//.test(g.cover||'')?`<span class="ttl" aria-hidden="true">${esc(g.title)}</span><img src="${esc(g.cover)}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="ttl" aria-hidden="true">${esc(g.title)}</span>`}</span><span class="fade" aria-hidden="true"></span><span class="ov" aria-hidden="true"><span class="plat">${esc(g.platform||'No platform')}</span><b class="t">${esc(g.title)}</b><span class="stats2">${g.score!=null?`<span class="sc" title="${g.scoreSrc==='metacritic'?'Metacritic score':'Steam score'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>${g.scoreSrc==='metacritic'?`${g.score.toFixed(0)}<small class="src">MC</small>`:g.score.toFixed(1)}</span>`:''}${g.ttb?`<span title="Time to beat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6zM11 6.5v6.1l4.6 2.8 1-1.7-3.6-2.2V6.5z"/></svg>${esc(fmtN(g.ttb))}H</span>`:''}</span></span><span class="gloss" aria-hidden="true"></span>${qn?`<span class="qtag">Play next #${qn}</span>`:bn?'<span class="qtag b">Backlog</span>':''}${done?`<span class="crown${took?' cyc':''}" title="Beaten ${when}${took?` · ${took} from purchase to beating`:''}">${took?`<span class="cw"><span class="cw1">${when}</span><span class="cw2">${took}</span></span>`:when}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5l4.6 4 4.4-6.5 4.4 6.5 4.6-4-1.8 10.5H4.8zM4.8 19.5h14.4V21H4.8z"/></svg></span>`:''}${r?`<span class="rank">${r}</span>`:''}</button>
-<div class="info"><h3 class="sr">${esc(g.title)}</h3>${o.gaps?`<p class="gap">Missing ${esc(g.gaps.join(', '))}</p><div class="fixes"><button class="btn small" type="button" data-edit="${esc(g.id)}">Fill in</button><button class="btn small" type="button" disabled title="Coming later">Fetch</button></div>`:''}${o.beatBtn&&!g.completed?`<button class="beatbtn" type="button" data-beat="${esc(g.id)}" data-from="${esc(o.beatBtn)}">👑 I've beaten this</button>`:''}</div></article>`;
+<div class="info"><h3 class="sr">${esc(g.title)}</h3>${done&&g.notes&&view==="finished"?`<p class="gnote" title="${esc(g.notes)}">“${esc(g.notes)}”</p>`:''}${o.gaps?`<p class="gap">Missing ${esc(g.gaps.join(', '))}</p><div class="fixes"><button class="btn small" type="button" data-edit="${esc(g.id)}">Fill in</button><button class="btn small" type="button" disabled title="Coming later">Fetch</button></div>`:''}${o.beatBtn&&!g.completed?`<button class="beatbtn" type="button" data-beat="${esc(g.id)}" data-from="${esc(o.beatBtn)}">👑 I've beaten this</button>`:''}</div></article>`;
 }
 const grid=(rows,o={})=>`<div class="cards">${rows.map(g=>card(g,o)).join('')}</div>`;
 const empty=msg=>`<div class="empty">${msg}</div>`;
@@ -1701,6 +1705,8 @@ function wrappedView(all){
       <div class="panel"><h3 class="year" style="margin-top:0">Platforms you beat games on</h3>${bar(plRows,String)}</div>
       <div class="panel"><h3 class="year" style="margin-top:0">Your beaten games</h3><div class="wmosaic">${beat.map(g=>/^https:\/\//.test(g.cover||'')?`<button type="button" class="wcov" data-edit="${esc(g.id)}" title="${esc(g.title)} · ${esc(fmtDate(g.completed))}"><img src="${esc(g.cover)}" alt="${esc(g.title)}" loading="lazy" onerror="this.parentNode.classList.add('nocov')"></button>`:`<button type="button" class="wcov nocov" data-edit="${esc(g.id)}" title="${esc(g.title)}">${esc(g.title)}</button>`).join('')}</div></div>
     </div>`;
+    const noted=beat.filter(g=>g.notes);
+    if(noted.length) h+=rowh('What you thought',null,`${noted.length} note${noted.length===1?'':'s'}`)+`<div class="panel"><ul class="wnotes">${noted.map(g=>`<li><b>${btn(g)}</b> <span class="note">${esc(fmtDate(g.completed))}</span><p>${esc(g.notes)}</p></li>`).join('')}</ul></div>`;
     h+=rowh('Everything you beat',null,`${beat.length} in date order`)+`<div class="panel"><ol class="slist wlist">${beat.map(g=>li(g,esc(fmtDate(g.completed))+(g.dateEst?' <span class="ptag">date est.</span>':''))).join('')}</ol></div>`;
   }
   if(s.bought.length){
@@ -1984,7 +1990,7 @@ function openEdit(id,preset){
   if(!g) return;
   $('#dlgTitle').textContent=id?'Edit game':'New game';
   form.title.value=g.title||''; form.platform.innerHTML=platOptions(g.platform||''); const np=form.querySelector('.newplat'); if(np) np.remove(); form.score.value=g.score??''; form.ttb.value=g.ttb??'';
-  form.purchased.value=g.purchased||''; form.completed.value=g.completed||''; form.played.value=g.played??''; form.price.value=g.price??''; editPT=g.priceType||null; editBundle=g.bundle||null; form.bundle.value=g.bundle||''; $('#bundleList').innerHTML=[...new Set(games.map(x=>x.bundle).filter(Boolean))].sort().map(b=>`<option value="${esc(b)}">`).join(''); $('#pType').textContent=g.priceType==='free'?ptLabel(g):''; $('#pHumble').hidden=!id;
+  form.notes.value=g.notes||''; form.purchased.value=g.purchased||''; form.completed.value=g.completed||''; form.played.value=g.played??''; form.price.value=g.price??''; editPT=g.priceType||null; editBundle=g.bundle||null; form.bundle.value=g.bundle||''; $('#bundleList').innerHTML=[...new Set(games.map(x=>x.bundle).filter(Boolean))].sort().map(b=>`<option value="${esc(b)}">`).join(''); $('#pType').textContent=g.priceType==='free'?ptLabel(g):''; $('#pHumble').hidden=!id;
   $('#notDlcBtn').hidden=!id||!g.dlc; $('#nowBtn').hidden=!id||!!g.completed; $('#nowBtn').textContent=id&&nowId===id?'Stop playing':'Set as now playing'; $('#delGame').hidden=!id; $('#queueBtn').hidden=!id||!!g.completed; $('#queueBtn').textContent=id&&queue.includes(id)?'Remove from queue':'Add to queue';
   $('#dlgNote').textContent=id&&g.gaps.length?'Missing: '+g.gaps.join(', '):'';
   dlg.showModal(); form.title.focus();
@@ -1992,10 +1998,10 @@ function openEdit(id,preset){
 form.addEventListener('submit',e=>{
   e.preventDefault();
   const title=form.title.value.trim(); if(!title){form.title.focus();return}
-  const rec={title,platform:platVal(form.platform),score:num(form.score.value),ttb:num(form.ttb.value),purchased:form.purchased.value||null,completed:form.completed.value||null,played:num(form.played.value),price:money(form.price.value),priceType:form.bundle.value.trim()?'bundle':editPT==='free'&&money(form.price.value)!=null?'free':null,bundle:form.bundle.value.trim()||null};
+  const rec={title,platform:platVal(form.platform),score:num(form.score.value),ttb:num(form.ttb.value),purchased:form.purchased.value||null,completed:form.completed.value||null,played:num(form.played.value),price:money(form.price.value),priceType:form.bundle.value.trim()?'bundle':editPT==='free'&&money(form.price.value)!=null?'free':null,bundle:form.bundle.value.trim()||null,notes:form.notes.value.trim()||null};
   const id=editId||('u'+Date.now().toString(36));
   const prev=over[id]||{}; const was=editId&&games.find(x=>x.id===editId); justDone=rec.completed&&!(was&&was.completed)?id:null; if(was&&was.dateEst&&rec.completed!==was.completed) rec.dateEst=null; save(id,{...prev,...rec,deleted:false}); setTimeout(()=>{justDone=null},1500);
-  dlg.close(); toast(justDone?'Beaten! '+title+' moved to Finished':editId?'Saved':'Added '+title);
+  dlg.close(); toast(justDone?'Beaten! '+title+' moved to Finished':editId?'Saved':'Added '+title); if(justDone&&!rec.notes) openNote(id);
 });
 $('#cancelEdit').onclick=()=>dlg.close();
 $('#pFree').onclick=()=>{form.price.value='0';editPT='free';editBundle=null;form.bundle.value='';$('#pType').textContent='Marked as free'};
@@ -2009,6 +2015,10 @@ $('#notDlcBtn').onclick=()=>{const id=editId; dlg.close(); notDlc(id);};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-notdlc]'); if(b){e.preventDefault(); notDlc(b.dataset.notdlc);}});
 $('#nowBtn').onclick=()=>{const id=editId; dlg.close(); setNow(id);};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nowset]'); if(b){e.preventDefault(); setNow(b.dataset.nowset);}});
+let noteId=null;
+function openNote(id){const g=games.find(x=>x.id===id); if(!g) return; noteId=id; $('#noteG').textContent=g.title; $('#noteForm').n.value=g.notes||''; if(!$('#noteDlg').open) $('#noteDlg').showModal(); $('#noteForm').n.focus();}
+$('#noteSkip').onclick=()=>$('#noteDlg').close();
+$('#noteForm').addEventListener('submit',e=>{e.preventDefault(); const id=noteId; if(!id) return; const v=$('#noteForm').n.value.trim(); if(v) save(id,{...(over[id]||{}),notes:v}); $('#noteDlg').close(); if(v) toast('Note saved');});
 let hrsId=null;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hrs]'); if(!b) return;
   if(!canEdit()){openGh('Paste your token to start editing. It is saved in this browser only.');return}
@@ -2106,7 +2116,7 @@ function beatFromQueue(id,from){
     if(pool.length){const nx=pool[Math.floor(Math.random()*pool.length)]; backlogL=backlogL.filter(x=>x!==nx); queue.push(nx); msg+=` ${games.find(y=>y.id===nx).title} joins Play next.`}
     else if(backlogL.length===0) msg+=' Your Backlog list is empty, so nothing new was added.';
   } else backlogL=backlogL.filter(x=>x!==id);
-  saveQueue(); toast(msg);
+  saveQueue(); toast(msg); openNote(id);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-beat]'); if(b){e.preventDefault();beatFromQueue(b.dataset.beat,b.dataset.from)}});
 function addTitlesToQueue(text){
