@@ -448,6 +448,25 @@ a.tile:hover{background:var(--glass)}
 @media(prefers-reduced-motion:reduce){.ttrack{animation:none}.tview{overflow-x:auto}.tcopy{display:none}}
 .tdot{color:var(--muted);opacity:.6}
 .hometick{margin:14px 0 4px}.hometick:empty{display:none}
+
+/* ===== festive Epic free game panel (December only) ===== */
+.xmas{--xr:light-dark(#b3202a,#d8434d);position:relative;overflow:hidden;display:flex;gap:22px;align-items:center;margin:14px 0 6px;padding:18px 22px;border-radius:var(--rcard);border:1px solid light-dark(rgb(179 32 42/.35),rgb(216 67 77/.4));background:linear-gradient(120deg,light-dark(#fbe9e7,#3a0f13),light-dark(#fff4f1,#1c0a0c));isolation:isolate}
+.xmas::before,.xmas::after{content:"";position:absolute;inset:-100% 0 0;z-index:-1;pointer-events:none;background-repeat:repeat;opacity:.8;animation:snowfall 16s linear infinite}
+.xmas::before{background-image:radial-gradient(2px 2px at 20px 30px,light-dark(#b9c6dc,#fff),transparent),radial-gradient(2px 2px at 90px 120px,light-dark(#b9c6dc,#fff),transparent),radial-gradient(1.5px 1.5px at 160px 60px,light-dark(#b9c6dc,#fff),transparent),radial-gradient(2.5px 2.5px at 230px 160px,light-dark(#b9c6dc,#fff),transparent);background-size:260px 200px}
+.xmas::after{background-image:radial-gradient(1.5px 1.5px at 50px 90px,light-dark(#b9c6dc,#fff),transparent),radial-gradient(2px 2px at 130px 20px,light-dark(#b9c6dc,#fff),transparent),radial-gradient(1.5px 1.5px at 210px 130px,light-dark(#b9c6dc,#fff),transparent);background-size:300px 240px;animation-duration:24s;opacity:.55}
+@keyframes snowfall{to{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){.xmas::before,.xmas::after{animation:none;inset:0}}
+.xmas .xcov{flex:none;width:96px;aspect-ratio:3/4;border-radius:10px;object-fit:cover;background:var(--glass-hi);box-shadow:0 6px 18px rgb(0 0 0/.3)}
+.xmas .xtxt{min-width:0;flex:1}
+.xmas .xk{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--xr)}
+.xmas h3{margin:2px 0 4px;font-size:clamp(20px,2.4vw,28px);line-height:1.15;overflow-wrap:anywhere}
+.xmas .xuntil{color:var(--muted);font-size:14px;margin:0 0 10px}
+.xmas .xbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--xr);color:#fff;font-weight:700;text-decoration:none}
+.xmas .xbtn:hover{opacity:.9}.xmas .xbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.xmas .xgames{display:flex;flex-wrap:wrap;gap:20px 34px;flex:1}
+.xmas .xone{display:flex;gap:16px;align-items:center;min-width:min(100%,300px);flex:1}
+@media(max-width:560px){.xmas{padding:14px}.xmas .xcov{width:72px}}
+
 .news{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:14px}
 .news svg{width:16px;height:16px;flex:none;fill:currentColor}
 .news time{font-size:12px;font-weight:600;opacity:.7;padding:1px 7px;border-radius:8px;background:var(--glass-hi);color:var(--ink)}
@@ -858,7 +877,7 @@ async function load(){
   }
   topLog=(topFile&&topFile.log)||[]; loaded=true;
   if(!$('#storeNote').style.color) statusIdle(); else document.body.classList.toggle('ro',!canEdit());
-  route(); rebuild(); if(Object.keys(over).length) schedulePush(); if(qPending&&canEdit()) saveQueue();
+  loadEpic(); route(); rebuild(); if(Object.keys(over).length) schedulePush(); if(qPending&&canEdit()) saveQueue();
 }
 
 // ---------- history: every save to games.json / queue.json is a git commit, so it can be undone ----------
@@ -1247,6 +1266,22 @@ function countdown(all,fin,back,Y){ // years to clear the backlog at your pace, 
       <li><b>${net>0?'+'+fmtN(Math.round(net)):fmtN(Math.round(net))} a year</b> ${net>0?`the pile grows: you add about ${Math.round(bought)} games a year and beat ${Math.round(pace)}`:`the pile shrinks: you beat more than the ${Math.round(bought)} a year you add`}</li>
     </ul></section>`;
 }
+// ---------- festive Epic free game (1 Dec to 6 Jan) ----------
+let epicFree=null;
+function xmasOn(){const d=new Date(),m=d.getMonth(),n=d.getDate(); return (m===11||(m===0&&n<=6))||/[?&]xmas\b/.test(location.search)}
+async function loadEpic(){
+  if(!xmasOn()) return;
+  try{const r=await fetch('epic-free.json',{cache:'no-store'}); if(r.ok) epicFree=await r.json()}catch(e){return}
+  if(view==='home') render();
+}
+function xmasPanel(){
+  if(!xmasOn()||!epicFree) return '';
+  const now=Date.now(), cur=(epicFree.current||[]).filter(g=>!g.end||new Date(g.end)>now);
+  if(!cur.length) return '';
+  const fmt=d=>new Date(d).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+  const one=g=>`<div class="xone">${g.image?`<img class="xcov" src="${esc(g.image)}" alt="" loading="lazy">`:''}<div class="xtxt"><div class="xk">Free on Epic right now</div><h3>${esc(g.title)}</h3>${g.end?`<p class="xuntil">Free to keep until ${esc(fmt(g.end))}</p>`:''}<a class="xbtn" href="${esc(g.url)}" target="_blank" rel="noopener">Claim it on Epic</a></div></div>`;
+  return `<section class="xmas" aria-label="Free game on the Epic Games Store"><div class="xgames">${cur.map(one).join('')}</div></section>`;
+}
 function homeView(all,fin,back,gapN){
   const Y=new Date().getFullYear(), ty=yearStats(fin,Y), ly=yearStats(fin,Y-1);
   const recent=[...fin].sort((a,b)=>b.completed.localeCompare(a.completed)).slice(0,14);
@@ -1272,6 +1307,7 @@ function homeView(all,fin,back,gapN){
   const ago=d=>{const y=(new Date()-new Date(d))/(365.25*864e5);return y>=1?`${fmtN(Math.round(y*10)/10)} years`:`${Math.round(y*12)} months`};
   const fact=(k,v)=>v?`<li><span class="note">${k}</span><br>${v}</li>`:'';
   return `<h2 class="sr">Home</h2>
+  ${xmasPanel()}
   <div class="hometick">${ticker()}</div>
   ${hero?`${rowh('Continue playing','#queue')}<div class="herorow">${heroCard(hero,fromQueue,isNow)}${beside.map(g=>card(g,{beatBtn:'queue'})).join('')}</div>`:empty('Your queue is empty. Add games to Play next from the Queue tab.')}
   ${rest.length?rowh('Up next','#queue',`${rest.length} more in Play next`)+rowscroll(rest,{beatBtn:'queue'}):''}
