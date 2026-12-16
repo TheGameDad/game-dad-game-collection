@@ -44,7 +44,20 @@ def windows(el, key):
     return out
 
 
+def still_running():
+    """True while the saved free game hasn't ended yet, so there is nothing new to look for."""
+    try:
+        cur = json.load(open(OUT)).get("current") or []
+    except Exception:
+        return False
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+    return bool(cur) and all(i["end"][:19] > now for i in cur)
+
+
 def main():
+    if "--force" not in sys.argv and still_running():
+        print("Current free game hasn't ended yet, nothing to do")
+        return
     data = get(URL)
     els = data["data"]["Catalog"]["searchStore"]["elements"]
     cur, soon = [], []

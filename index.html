@@ -465,7 +465,17 @@ a.tile:hover{background:var(--glass)}
 .xmas .xbtn:hover{opacity:.9}.xmas .xbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .xmas .xgames{display:flex;flex-wrap:wrap;gap:20px 34px;flex:1}
 .xmas .xone{display:flex;gap:16px;align-items:center;min-width:min(100%,300px);flex:1}
-@media(max-width:560px){.xmas{padding:14px}.xmas .xcov{width:72px}}
+.xmas .xwrap{position:relative;flex:none;width:96px;aspect-ratio:1;border-radius:10px;overflow:hidden;background:repeating-linear-gradient(45deg,var(--xr) 0 10px,light-dark(#8f1820,#a8313a) 10px 20px);box-shadow:0 6px 18px rgb(0 0 0/.3)}
+.xmas .xribv,.xmas .xribh{position:absolute;background:light-dark(#f3d27a,#f0c75e)}
+.xmas .xribv{left:44%;width:12%;top:0;bottom:0}.xmas .xribh{top:44%;height:12%;left:0;right:0}
+.xmas .xbow{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:light-dark(#f3d27a,#f0c75e);box-shadow:inset 0 0 0 6px var(--xr),0 0 0 2px light-dark(#c9a23a,#c9a23a)}
+.xmas .xgift .xwrap{animation:giftwiggle 4s ease-in-out infinite}
+@keyframes giftwiggle{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(-4deg)}94%{transform:rotate(4deg)}97%{transform:rotate(-2deg)}}
+.xmas .xreveal .xcov{animation:giftpop .5s ease-out}.xmas .xreveal .xtxt{animation:giftfade .6s ease-out}
+@keyframes giftpop{from{transform:scale(.6) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes giftfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.xmas .xgift .xwrap,.xmas .xreveal .xcov,.xmas .xreveal .xtxt{animation:none}}
+@media(max-width:560px){.xmas{padding:14px}.xmas .xcov,.xmas .xwrap{width:72px}}
 
 .news{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:14px}
 .news svg{width:16px;height:16px;flex:none;fill:currentColor}
@@ -1274,12 +1284,25 @@ async function loadEpic(){
   try{const r=await fetch('epic-free.json',{cache:'no-store'}); if(r.ok) epicFree=await r.json()}catch(e){return}
   if(view==='home') render();
 }
+let giftsOpen=[]; try{giftsOpen=JSON.parse(localStorage.getItem('gp.gifts')||'[]')}catch(e){}
+const giftKey=g=>(g.url||g.title)+'|'+(g.start||'');
+function openGift(i){
+  const g=((epicFree&&epicFree.current)||[])[i]; if(!g) return;
+  const k=giftKey(g); if(!giftsOpen.includes(k)) giftsOpen=[...giftsOpen.slice(-30),k];
+  try{localStorage.setItem('gp.gifts',JSON.stringify(giftsOpen))}catch(e){}
+  justOpened=k; render(); justOpened=null;
+}
+let justOpened=null;
 function xmasPanel(){
   if(!xmasOn()||!epicFree) return '';
-  const now=Date.now(), cur=(epicFree.current||[]).filter(g=>!g.end||new Date(g.end)>now);
+  const now=Date.now(), all=epicFree.current||[], cur=all.filter(g=>!g.end||new Date(g.end)>now);
   if(!cur.length) return '';
   const fmt=d=>new Date(d).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
-  const one=g=>`<div class="xone">${g.image?`<img class="xcov" src="${esc(g.image)}" alt="" loading="lazy">`:''}<div class="xtxt"><div class="xk">Free on Epic right now</div><h3>${esc(g.title)}</h3>${g.end?`<p class="xuntil">Free to keep until ${esc(fmt(g.end))}</p>`:''}<a class="xbtn" href="${esc(g.url)}" target="_blank" rel="noopener">Claim it on Epic</a></div></div>`;
+  const one=g=>{
+    const k=giftKey(g);
+    if(!giftsOpen.includes(k)) return `<div class="xone xgift"><div class="xwrap" aria-hidden="true"><span class="xribv"></span><span class="xribh"></span><span class="xbow"></span></div><div class="xtxt"><div class="xk">A new gift awaits</div><h3>Something free from Epic</h3><p class="xuntil">Go on, unwrap it.</p><button type="button" class="xbtn" onclick="openGift(${all.indexOf(g)})">Open your gift</button></div></div>`;
+    return `<div class="xone${k===justOpened?' xreveal':''}">${g.image?`<img class="xcov" src="${esc(g.image)}" alt="" loading="lazy">`:''}<div class="xtxt"><div class="xk">Free on Epic right now</div><h3>${esc(g.title)}</h3>${g.end?`<p class="xuntil">Free to keep until ${esc(fmt(g.end))}</p>`:''}<a class="xbtn" href="${esc(g.url)}" target="_blank" rel="noopener">Claim it on Epic</a></div></div>`;
+  };
   return `<section class="xmas" aria-label="Free game on the Epic Games Store"><div class="xgames">${cur.map(one).join('')}</div></section>`;
 }
 function homeView(all,fin,back,gapN){
