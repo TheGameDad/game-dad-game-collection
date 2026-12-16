@@ -2,7 +2,7 @@ name: Epic free games
 
 on:
   schedule:
-    - cron: "10 */3 * * *"   # Epic swaps its free games at 15:00 UTC; checking every 3 hours catches it
+    - cron: "20 16,17,18 * * *"   # Epic swaps at 16:00 UTC in the data; checks shortly after, with two retries; the script does nothing until the saved game has ended
   workflow_dispatch:
 
 permissions:
@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-      - run: python .github/scripts/epic_free.py
+      - run: python .github/scripts/epic_free.py ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
       - name: Commit if changed
         run: |
           git config user.name "game-robot"
