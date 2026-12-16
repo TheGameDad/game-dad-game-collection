@@ -65,6 +65,7 @@
   "umxj41emj8qoo",
   "uaud3g9n06t1i",
   "63",
+  "umxqcv1s8c0qt",
   "64",
   "65",
   "66",
@@ -99,8 +100,7 @@
   "uaud2jc0f9dxm",
   "100",
   "55",
-  "101",
-  "umxj4b36r3gsa"
+  "101"
  ],
  "titles": {
   "1": "Stardew Valley",
@@ -195,17 +195,38 @@
   "umxj697r5834r": "Metroid Prime Remastered",
   "umxj41emj8qoo": "Until Then",
   "uaud3g9n06t1i": "Age of Empires II HD",
+  "umxqcv1s8c0qt": "Beat Saber",
   "umxj41emjvi0v": "SONIC X SHADOW GENERATIONS",
   "umxj41emjb1zx": "Squeakross: Home Squeak Home",
   "umxj41emjt8q8": "Star★Vaders",
   "uaudb9knc2k7p": "Don't Starve Together",
   "uaudlvq51zn49": "Townscaper",
   "uaudfshatwsqk": "Trine 2",
-  "uaud2jc0f9dxm": "The Binding of Isaac",
-  "umxj4b36r3gsa": "Nine Sols"
+  "uaud2jc0f9dxm": "The Binding of Isaac"
  },
- "updated": "2026-12-14T16:32:13.785Z",
+ "updated": "2026-12-16T16:42:07.401Z",
  "log": [
+  {
+   "kind": "in",
+   "id": "umxqcv1s8c0qt",
+   "title": "Beat Saber",
+   "date": "2026-12-16",
+   "at": "2026-12-16T16:42:07.401Z",
+   "nowRank": 65,
+   "wasRank": null
+  },
+  {
+   "kind": "out",
+   "id": "umxj4b36r3gsa",
+   "title": "Nine Sols",
+   "date": "2026-12-16",
+   "at": "2026-12-16T16:42:07.401Z",
+   "wasRank": 100,
+   "nowRank": 101,
+   "by": [
+    "Beat Saber"
+   ]
+  },
   {
    "kind": "moved",
    "id": "75",
