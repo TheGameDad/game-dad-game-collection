@@ -56,7 +56,7 @@ Only add what the email says clearly: the title, the date, and what was paid.
   adding in this run, it's covered there. Otherwise check the library: an existing record
   is left alone by the script. If it isn't in the library and you can't tell where the key
   came from, put it on the review list with your best guess marked as a guess.
-- Anything unclear goes on the **review list** in the pull request body and is not added:
+- Anything unclear goes on the **review list** (the `check` lines in `scan.json`) and is not added:
   unknown titles, totals that mix games and DLC you can't tell apart, refunds, gifts sent
   to someone else, bundles whose games you can't list.
 - Never invent a price. If the game is clear but the price isn't, add it with
