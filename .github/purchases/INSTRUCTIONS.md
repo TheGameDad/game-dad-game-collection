@@ -1,22 +1,23 @@
 # Monthly purchase scan
 
 A scheduled Claude task runs this on the 1st of each month. It reads James's Gmail for
-game purchase receipts since the last scan and opens a pull request that adds the new
-games to `games.json` with price and date. James reviews and merges it himself. Merging
-pushes `games.json` to main, which starts the fill robot (`.github/workflows/fill.yml`)
-to look up score, time to beat and cover.
+game purchase receipts since the last scan and commits the new games straight to `main`
+(`games.json`, with price and date). No pull request and no merging: James asked for it
+to sort itself out. Pushing `games.json` to main starts the fill robot
+(`.github/workflows/fill.yml`), which looks up score, time to beat and cover. Every run
+also commits `.github/purchases/scan.json`, which the site's "Last email scan" tile and
+the Home panel "From the last email scan" read, so James can see what happened even when
+nothing was found. Anything unclear is listed there instead of being guessed.
 
-Every run opens a pull request, even when nothing new was found, because the site's
-"Last email scan" tile reads the newest scan pull request (see step 5).
+Because main is changed directly, be conservative: only add what a receipt states
+clearly (step 3). James can undo any scan from the site's History page.
 
 ## 1. Work out the window
 
 - Read `.github/purchases/seen.json` on main: `lastScan` is the date of the last merged
   scan and `msgs` the Gmail message ids already handled.
-- Look for open pull requests from earlier scans (title starts "Email scan"). If one is
-  open, read `.github/purchases/seen.json` from its branch too and pass it to the script
-  with `--seen-also`, so its receipts aren't added twice. Mention the open one in the
-  new pull request.
+- If an old "Email scan" pull request is still open, read its `.github/purchases/seen.json`
+  too and pass it to the script with `--seen-also`, so its receipts aren't added twice.
 - Window: from 3 days before `lastScan` (or from the 1st of last month if there is none)
   to today. The overlap is safe because handled message ids are skipped.
 
@@ -73,32 +74,35 @@ The script skips DLC, soundtracks and hardware, skips games already in the libra
 fills a missing price or date on them), splits totals, adds new records for the robot,
 and updates `seen.json`. It prints a Markdown summary.
 
-## 4. Scan status file
+## 4. Status file
 
-Write `.github/purchases/scan.json` on your branch:
+Write `.github/purchases/scan.json`:
 
 ```
 {"at": "<now, ISO 8601 UTC>", "from": "YYYY-MM-DD", "to": "YYYY-MM-DD",
  "receipts": <game receipts found>, "added": <games added or filled in>,
- "review": <items on the review list>}
+ "review": <number of items in check>,
+ "games": ["titles added, as the script printed them"],
+ "check": ["one plain sentence per review-list item or guess, no emails or account details"]}
 ```
 
-## 5. Pull request (every run)
+`check` is shown on Home, so keep each line short and say clearly what is a guess.
 
-Commit `games.json`, `.github/purchases/seen.json` and `.github/purchases/scan.json` on
-your branch and open a pull request against main:
+## 5. Commit to main (every run, even when nothing was found)
 
-- Title: `Email scan <to date>: <N> new games` (or `Email scan <to date>: nothing new`).
-- Body: the attribution lines your instructions require; then this line exactly, filled
-  in, which the site reads for its "Last email scan" tile:
-  `<!-- scan {"at":"...","from":"...","to":"...","receipts":N,"added":N,"review":N} -->`
-  then one sentence on the window, the script's summary, then `### Please check` with the
-  review list (each item: store, date, what the email says, your guess marked as a guess,
-  and the email's `viewUrl`).
-- Assign TheGameDad and request his review. Never merge it: James merges. A "nothing
-  new" pull request can simply be merged or closed by him.
+1. `git fetch origin main`, start from it, then write the files: `games.json` and
+   `.github/purchases/seen.json` (only if the script changed them) and `scan.json`.
+2. Commit with the message `Email scan <to date>: <N> new games` (or `nothing new`) and
+   `git push origin HEAD:main`. If the push is rejected because main moved, fetch, rebase
+   your one commit onto it, and push again (up to 3 times). Never force-push.
+3. Do not touch any other file. Check `git diff --stat origin/main` shows only those files.
+4. If pushing to main is refused (permissions or branch rules), do not work around it:
+   push the same commit to a branch, open a pull request titled
+   `Email scan <date>: <N> new games`, assign TheGameDad, try auto-merge with
+   `gh api -X PUT repos/TheGameDad/game-dad-game-collection/pulls/<n>/ccr/auto_merge -f merge_method=squash`,
+   and say in your summary that it needs James. Never merge it yourself.
 
 ## 6. Report
 
-Finish with a short summary: the window, games added, what's on the review list, and the
-pull request link.
+Finish with a short summary: the window, games added, anything in `check`, and the commit
+link.
