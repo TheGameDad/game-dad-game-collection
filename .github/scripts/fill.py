@@ -128,6 +128,9 @@ def title_variants(title):
     t = re.sub(r"\s+", " ", t).strip(" -:")
     if t and t != title:
         out.append(t)
+    plain = re.sub(r"\s+", " ", re.sub(r"[:\-–—™®]", " ", t or title)).strip()   # "Star Wars: Jedi Knight - Jedi Academy" -> no punctuation
+    if plain and plain not in out and plain != title:
+        out.append(plain)
     return out
 
 
@@ -206,6 +209,15 @@ def steam_covers(appids):
 
 _hltb = None
 _hltb_cache = {}
+def url_ok(url):
+    try:
+        req = urllib.request.Request(url, headers=UA, method="HEAD")
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
 def hltb_hours(title):
     return hltb_info(title)[0]
 
@@ -505,6 +517,35 @@ def main():
             u["cover"] = img
         if h and (not g.get("ttb") or g.get("ttb") == g.get("score")):
             u["ttb"] = h
+        time.sleep(0.8)
+    # rescue pass: any game still without art (any platform) gets a Steam store match, Steam's landscape header, or HLTB art
+    RESCUE_DAYS = 7
+    def has_cover(g):
+        return g.get("cover") or (updates.get(str(g["id"])) or {}).get("cover")
+    missing = [g for g in games if not has_cover(g)
+               and not (datetime.date.today() - datetime.date.fromisoformat((g.get("lookup") or {}).get("rescue", "2000-01-01"))).days < RESCUE_DAYS][:60]
+    print(f"{len(missing)} games still without art: rescue pass")
+    for g in missing:
+        u = updates.setdefault(str(g["id"]), {})
+        base_lookup = u.get("lookup") or g.get("lookup") or {}
+        u["lookup"] = {**base_lookup, "rescue": TODAY}
+        aid = g.get("appid") or u.get("appid")
+        if not aid:
+            hit = steam_find(g["title"])   # e.g. Amazon/EA/Ubisoft copies of games that are also on Steam
+            if hit and hit.get("_score", 0) >= 0.9:
+                aid = hit["id"]
+        if aid:
+            got = steam_covers([aid]).get(aid)
+            for cand in (got, f"https://cdn.akamai.steamstatic.com/steam/apps/{aid}/library_600x900.jpg",
+                         f"https://cdn.akamai.steamstatic.com/steam/apps/{aid}/header.jpg"):
+                if cand and url_ok(cand):
+                    u["cover"] = cand
+                    break
+        if not u.get("cover"):
+            _, img = hltb_info(g["title"])
+            if img:
+                u["cover"] = img
+        print("  rescue:", g["title"], "->", u.get("cover") or "nothing found")
         time.sleep(0.8)
     for g in games:   # Fetch requests are done once this run has tried everything
         if g.get("fetch"):
