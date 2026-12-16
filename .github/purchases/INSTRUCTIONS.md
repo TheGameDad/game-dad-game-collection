@@ -60,7 +60,7 @@ Only add what the email says clearly: the title, the date, and what was paid.
   unknown titles, totals that mix games and DLC you can't tell apart, refunds, gifts sent
   to someone else, bundles whose games you can't list.
 - Never invent a price. If the game is clear but the price isn't, add it with
-  `total_gbp: null` and list it under "Please check".
+  `total_gbp: null` and list it in `check`.
 - A refund in the window cancels that purchase: leave it out and mention it.
 
 Write the entries to `/tmp/purchases.json` in the shape described at the top of
