@@ -471,7 +471,7 @@ a.tile:hover{background:var(--glass)}
 .xmas .xribv{left:calc(50% - 22px);width:44px;top:0;bottom:0}.xmas .xribh{top:calc(50% - 22px);height:44px;left:0;right:0}
 .xmas .xopen{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 26px;border:0;border-radius:14px;cursor:pointer;color:#fff;font:inherit;background:var(--xr);box-shadow:0 0 0 3px light-dark(#f3d27a,#f0c75e),0 8px 24px rgb(0 0 0/.4)}
 .xmas .xrewrap{position:absolute;right:14px;bottom:8px;border:0;background:none;color:var(--muted);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:6px}.xmas .xrewrap:hover{color:var(--ink)}
-.xmas .xopen b{font-size:clamp(18px,2.4vw,24px);line-height:1.15}
+.xmas .xopen b{font-size:clamp(20px,2.6vw,28px);line-height:1.15;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .xmas .xopen span{font-size:14px;opacity:.9}
 .xmas .xopen:hover{filter:brightness(1.08)}.xmas .xopen:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .xmas.xwrapped .xopen{animation:giftwiggle 4s ease-in-out infinite}
@@ -1305,7 +1305,7 @@ function xmasPanel(){
   if(!xmasOn()||!epicFree) return '';
   const now=Date.now(), cur=(epicFree.current||[]).filter(g=>!g.end||new Date(g.end)>now);
   if(!cur.length) return '';
-  if(cur.some(g=>!giftsOpen.includes(giftKey(g)))) return `<section class="xmas xwrapped" aria-label="A gift from the Epic Games Store"><span class="xribv" aria-hidden="true"></span><span class="xribh" aria-hidden="true"></span><button type="button" class="xopen" onclick="openGift()"><b>A new gift awaits</b><span>Open your gift</span></button></section>`;
+  if(cur.some(g=>!giftsOpen.includes(giftKey(g)))) return `<section class="xmas xwrapped" aria-label="A gift from the Epic Games Store"><span class="xribv" aria-hidden="true"></span><span class="xribh" aria-hidden="true"></span><button type="button" class="xopen" onclick="openGift()"><b>OPEN YOUR GIFT</b></button></section>`;
   const fmt=d=>new Date(d).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
   const one=g=>`<div class="xone${justOpened?' xreveal':''}">${g.image?`<img class="xcov" src="${esc(g.image)}" alt="" loading="lazy">`:''}<div class="xtxt"><div class="xk">Free on Epic right now</div><h3>${esc(g.title)}</h3>${g.end?`<p class="xuntil">Free to keep until ${esc(fmt(g.end))}</p>`:''}<a class="xbtn" href="${esc(g.url)}" target="_blank" rel="noopener">Claim it on Epic</a></div></div>`;
   return `<section class="xmas" aria-label="Free game on the Epic Games Store"><div class="xgames">${cur.map(one).join('')}</div><button type="button" class="xrewrap" onclick="rewrapGift()">Wrap it again</button></section>`;
