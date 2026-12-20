@@ -1,15 +1,15 @@
 {
  "current": [
   {
-   "title": "1000xRESIST",
-   "image": "https://cdn1.epicgames.com/spt-assets/5c9efe4c33014823b7975b59edc59d5d/1000xresist-14ezl.jpg",
-   "wide": "https://cdn1.epicgames.com/spt-assets/5c9efe4c33014823b7975b59edc59d5d/1000xresist-1igwe.jpg",
-   "url": "https://store.epicgames.com/en-GB/p/1000xresist-fd0537",
+   "title": "Graveyard Keeper",
+   "image": "https://cdn1.epicgames.com/spt-assets/63b9c2996a694b0f8e0d5c6809437352/graveyard-keeper-hmbzj.png",
+   "wide": "https://cdn1.epicgames.com/spt-assets/63b9c2996a694b0f8e0d5c6809437352/graveyard-keeper-1edcw.png",
+   "url": "https://store.epicgames.com/en-GB/p/graveyard-keeper-fa5116",
    "seller": "Epic Dev Test Account",
-   "start": "2026-12-19T16:00:00.000Z",
-   "end": "2026-12-20T16:00:00.000Z"
+   "start": "2026-12-20T16:00:00.000Z",
+   "end": "2026-12-21T16:00:00.000Z"
   }
  ],
  "upcoming": [],
- "updated": "2026-12-19T16:48:11Z"
+ "updated": "2026-12-20T17:03:49Z"
 }
