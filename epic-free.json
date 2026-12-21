@@ -1,15 +1,15 @@
 {
  "current": [
   {
-   "title": "Graveyard Keeper",
-   "image": "https://cdn1.epicgames.com/spt-assets/63b9c2996a694b0f8e0d5c6809437352/graveyard-keeper-hmbzj.png",
-   "wide": "https://cdn1.epicgames.com/spt-assets/63b9c2996a694b0f8e0d5c6809437352/graveyard-keeper-1edcw.png",
-   "url": "https://store.epicgames.com/en-GB/p/graveyard-keeper-fa5116",
+   "title": "Demonic Mahjong",
+   "image": "https://cdn1.epicgames.com/spt-assets/deab0f327953498eadab2da419bd91f6/demonic-mahjong-j76ge.png",
+   "wide": "https://cdn1.epicgames.com/spt-assets/deab0f327953498eadab2da419bd91f6/demonic-mahjong-185x7.png",
+   "url": "https://store.epicgames.com/en-GB/p/demonic-mahjong-b2778d",
    "seller": "Epic Dev Test Account",
-   "start": "2026-12-20T16:00:00.000Z",
-   "end": "2026-12-21T16:00:00.000Z"
+   "start": "2026-12-21T16:00:00.000Z",
+   "end": "2026-12-22T16:00:00.000Z"
   }
  ],
  "upcoming": [],
- "updated": "2026-12-20T17:03:49Z"
+ "updated": "2026-12-21T16:57:54Z"
 }
