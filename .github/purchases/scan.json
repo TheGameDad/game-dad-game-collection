@@ -1,1 +1,44 @@
-{"at": "2026-12-16T16:39:11Z", "from": "2026-11-01", "to": "2026-12-16", "receipts": 4, "added": 4, "review": 0, "games": ["ASTRONEER", "Beat Saber", "The Last Clockwinder", "Skull and Bones Deluxe Edition"], "check": ["Beat Saber and The Last Clockwinder are set to Steam Frame because they're VR games. That's a guess, so change the platform if you play them elsewhere.", "Astroneer came as a bundle with Oxygen Not Included (which you already own), so only Astroneer was added, at the £2.24 the receipt shows."]}
+{
+ "at": "2027-01-01T09:34:46Z",
+ "from": "2026-12-13",
+ "to": "2027-01-01",
+ "receipts": 16,
+ "added": 27,
+ "review": 5,
+ "games": [
+  "Lost Planet: Extreme Condition",
+  "Max Payne Bundle",
+  "FINAL FANTASY VII REMAKE INTERGRADE",
+  "BRINK",
+  "SUPERHOT VR",
+  "DOOM: The Dark Ages",
+  "Echo Point Nova",
+  "Neva",
+  "Star Trucker",
+  "Die in the Dungeon",
+  "Enigma of Fear",
+  "Cuisineer",
+  "Turnip Boy Robs a Bank",
+  "Dwarves: Glory, Death, and Loot",
+  "Demonic Mahjong",
+  "Dungeon Clawler",
+  "My Time at Sandrock",
+  "PlateUp!",
+  "1000xRESIST",
+  "Sea of Stars: Sunset Edition",
+  "DEATHLOOP",
+  "UNBEATABLE",
+  "Monument Valley 3",
+  "Alien: Isolation",
+  "The Survivalists",
+  "Another Crab's Treasure",
+  "PAYDAY 3"
+ ],
+ "check": [
+  "Max Payne Bundle added as one record; it is really Max Payne and Max Payne 2, so you may want to split it.",
+  "BRINK: receipt says 'BRINK Traveler', added as BRINK (\u00a35.97).",
+  "SUPERHOT VR (\u00a35.99): the Complete SUPERHOT Bundle receipt listed only SUPERHOT VR, so other games in it may be missing.",
+  "Humble Choice December: the 9 game titles come from press coverage, not the email (guess); price split evenly from \u00a311.49.",
+  "Many Epic giveaway receipts (13, all \u00a30) were added as free; 5 were already owned on Steam."
+ ]
+}
